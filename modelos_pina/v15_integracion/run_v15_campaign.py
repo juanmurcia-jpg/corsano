@@ -313,28 +313,24 @@ def run_all(blocks=None):
     # =========================================================================
     # BLOCK A: Core Optimal Designs + Dual-Solver Parity (HiGHS vs SCIP)
     # =========================================================================
-    if "A" in todo or "H" in todo or "I" in todo or "K" in todo:
+    if "A" in todo or "A_core" not in db:
         print("\n=== [BLOCK A] Core Optimal Designs (20.7 kg/t, TRM 4,150, NO BiB exempt) ===", flush=True)
-        # 1. Central NO-spec (500k bot, 3000 m3 vin)
         c_ns = mv.V15Config(allow_specialties=False, allow_carr=False, time_limit=35, gap=0.01)
         s_ns = mv.build_and_solve_v15(c_ns)
         live["central_no_spec"] = s_ns
         print(f"  Central NO-spec: obj={s_ns['obj']:.1f} (gap {s_ns['gap']*100:.2f}%) | FCI={s_ns['tea']['FCI_MM']:.1f} | VPN={s_ns['tea']['NPV_MM']:.1f} | MIRR={s_ns['tea']['MIRR_pct']:.2f}%", flush=True)
 
-        # 2. Central WITH-spec FLAGSHIP (500k bot, 3000 m3 vin, W1+V1+V2/V3)
         c_v15 = mv.V15Config(allow_specialties=True, allow_carr=False, time_limit=45, gap=0.01)
         s_v15 = mv.build_and_solve_v15(c_v15)
         live["central_v15"] = s_v15
         print(f"  Central v15 FLAGSHIP: obj={s_v15['obj']:.1f} (gap {s_v15['gap']*100:.2f}%) | FCI={s_v15['tea']['FCI_MM']:.1f} | VPN={s_v15['tea']['NPV_MM']:.1f} | MIRR={s_v15['tea']['MIRR_pct']:.2f}%", flush=True)
 
-        # 3. Scale B Full Fruit (6,146 t/yr uncapped wine, 3,000 m3 vinegar or uncapped vinegar, WITH-spec)
         c_sb = mv.V15Config(wine_demand_bottles=None, vin_demand_m3=6000.0, allow_specialties=True,
                             spec_abs_cap_m3=1500.0, allow_carr=False, time_limit=45, gap=0.01)
         s_sb = mv.build_and_solve_v15(c_sb)
         live["scale_b_full_v15"] = s_sb
         print(f"  Scale B Full v15: obj={s_sb['obj']:.1f} (gap {s_sb['gap']*100:.2f}%) | fruit={s_sb['products']['fruta_t']:.0f} t | FCI={s_sb['tea']['FCI_MM']:.1f} | VPN={s_sb['tea']['NPV_MM']:.1f} | MIRR={s_sb['tea']['MIRR_pct']:.2f}%", flush=True)
 
-        # 4. Exact Cross-Solver Parity (SCIP vs HiGHS on identical optimal topology)
         fix_opt = dict(s_v15["sizes"], turno3=s_v15["turno3"])
         s_scip = mv.build_and_solve_v15(mv.V15Config(allow_specialties=True, fix=fix_opt, time_limit=15, gap=0.001, solver="scip"))
         parity_pct = abs(s_v15["obj"] - s_scip["obj"]) / max(abs(s_v15["obj"]), 1.0) * 100.0
@@ -347,6 +343,14 @@ def run_all(blocks=None):
             solver_parity=dict(highs_obj=s_v15["obj"], scip_obj=s_scip["obj"], diff_pct=parity_pct),
         )
         _save_db(db)
+    else:
+        # Reconstruct live TEA case dicts in <2s from already-saved optimal designs in A_core
+        for k_core in ("central_no_spec", "central_v15", "scale_b_full_v15"):
+            s_saved = db["A_core"][k_core]
+            cfg_r = mv.V15Config(**{**s_saved["cfg"], "fix": dict(s_saved["sizes"], turno3=s_saved["turno3"]),
+                                    "time_limit": 8, "gap": 0.001, "solver": "scip"})
+            live[k_core] = mv.build_and_solve_v15(cfg_r)
+        print("  [Rehydrated live A_core designs from cifras_v15.json in <2s]", flush=True)
 
     hint_v15 = dict(live["central_v15"]["sizes"], turno3=live["central_v15"]["turno3"]) if "central_v15" in live else None
     hint_ns = dict(live["central_no_spec"]["sizes"], turno3=live["central_no_spec"]["turno3"]) if "central_no_spec" in live else None
@@ -788,9 +792,9 @@ def run_all(blocks=None):
         for mode in ("T0_Conv_IPA", "T1_Hibrida_UF_IPA", "T2_UF_SinSolvente", "T3_UF_Caliente_Liquido"):
             fmin = ms.find_min_scale_threshold(mode=mode)
             r_3 = ms.eval_bioproduct_scale_module(mode=mode, F_pineapple_th=3.0)
-            hub_thresholds[mode] = dict(F_min_th=round(float(fmin), 2), TAC_3th_USD_kg=round(r_3["TAC_USD_kg"], 2),
-                                        NPV_3th_MUSD=round(r_3["NPV_MUSD"], 2))
-        for topo in ("C0_Cal_Conv", "C1_TOA_Reactiva", "C2_BMED_Liq50", "C3a_SSF_SMB_Diesel"):
+            hub_thresholds[mode] = dict(F_min_th=round(float(fmin), 2), TAC_3th_USD_kg=round(float(r_3["TAC_kg"]), 2),
+                                        NPV_3th_MUSD=round(float(r_3["NPV_M"]), 2))
+        for topo in ("C0_Conv_Cal", "C1_Extr_TOA", "C2_BMED_Liq50", "C3a_SSF_SMB_Red", "C3b_SSF_SMB_OffGrid"):
             fmin_c = ms.find_citric_min_scale_threshold(topology=topo)
             hub_thresholds[topo] = dict(F_min_th=round(float(fmin_c), 2))
         # RO 20% preconcentration (M8) design for fluvial Hub-and-Spoke
@@ -823,6 +827,23 @@ def run_all(blocks=None):
     if "K" in todo:
         print("\n=== [BLOCK K] Generating Reconciled Live-Formula Excel TEA Workbooks ===", flush=True)
         excel_files = {}
+        if "_case_cert" not in live:
+            st2_up = db.get("H_stage2_dynamic", {}).get("central_v15", {}).get("stage2_upgrades", {})
+            c_cert = dict(live["central_v15"]["tea"]["case"])
+            c_cert["equipment"] = list(c_cert["equipment"]) + [
+                mv.make_cop_eq("Stage-2 ZNI genset/UPS-ATS (<30 s)", st2_up.get("d_pec_genset_MM", 16.8) * 1e6),
+                mv.make_cop_eq("Stage-2 Tropical chiller upgrade", st2_up.get("d_pec_chiller_MM", 10.0) * 1e6),
+            ]
+            if st2_up.get("d_pec_oak316_MM", 0.0) > 0:
+                c_cert["equipment"].append(mv.make_cop_eq("Stage-2 SS316L oak surge", st2_up["d_pec_oak316_MM"] * 1e6))
+            c_cert["raw"] = list(c_cert["raw"]) + [
+                dict(name="Extraordinary holiday shifts (peak months)", qty_year=1.0, price=st2_up.get("holiday_opex_MM", 9.0) * 1e6)
+            ]
+            extra_wc_v23 = live["central_v15"]["ledger"]["rev_breakdown_MM"]["v23"] * 1e6 / 12.0
+            live["_case_cert"] = c_cert
+            live["_mc_v15_excel"] = _tea_mc_prcc_tornado(c_cert, extra_wc=extra_wc_v23, n_iter=1000, seed=2026)["_mc_for_excel"]
+            live["_mc_ns_excel"] = _tea_mc_prcc_tornado(live["central_no_spec"]["tea"]["case"], extra_wc=0.0, n_iter=1000, seed=2026)["_mc_for_excel"]
+
         # 1. Central v15 Certified Stage 2
         c_cert = live["_case_cert"]
         ev_cert = tb.evaluate(c_cert, mv.C)
