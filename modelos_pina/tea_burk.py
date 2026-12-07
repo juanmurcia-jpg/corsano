@@ -24,7 +24,7 @@ COMMON = dict(
     Fi=1.3, no_listados=0.10, flete=0.05, OSBL=0.23, civil=0.15, EPC=0.30, contingencia=0.20,
     supervision=0.6, mantenimiento=0.05, impuestos_locales=0.03, WC_meses=1.0, interes_WC=0.10,
     tasa=0.10, anios=10, renta=0.35, tope_perdidas=1.0, vendido=0.95, inv=(0.3, 0.7), tasa_op1=0.5,
-    IPP_base=182.84, IPP_2024=172.0, TRM=4000.0,     # IPP 2026 de la plantilla; IPP 2024 y TRM [S]
+    IPP_base=182.84, IPP_2024=172.0, TRM=4150.0,     # v15 base canónica unificada (CEPCI 800, TRM 4 150 COP/USD)
     agua_COP_t=28_000.0, ARD_COP_t=1_620.98,
     elec_COP_kWh=1_400.0,          # ZNI, generación diésel [S] (la plantilla de asaí usa 1 029 COP/kWh de red)
     calor_COP_MJ=159.0,            # GLP en caldera al 85 % (2 812,5 COP/lb de la plantilla) [derivado]

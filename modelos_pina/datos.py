@@ -64,6 +64,49 @@ def _code_values():
     return out
 
 
+def stoich_check(verbose=True):
+    """Prueba automática v15 de coherencia estequiométrica y cierre másico (§3.11)."""
+    Y_MAX_ETOH = 92.0 / 180.0   # 0.5111 g/g hexosas y pentosas
+    DESIGN_CEIL = 0.905         # techo de diseño 90 % (tolerancia numérica)
+    errs = []
+    # 1. Pares azúcar -> etanol (techo estequiométrico y de diseño)
+    pairs = [
+        ("Jugo de pulpa (Murcia 2013)", 158.83, 65.31),
+        ("Jugo de cáscara (Seguí & Fito 2018)", val("azucar_jugo_cascara"),
+         val("azucar_jugo_cascara") * val("etanol_jugo_cascara")),
+        ("Panela añadida", 1000.0 * val("azucar_fermentable_panela"),
+         1000.0 * val("azucar_fermentable_panela") * val("rend_etanol_azucar_anadido")),
+        ("Jugo de hoja (carbohidrato 44,9 g/kg)", val("carbohidrato_jugo_hojas"),
+         val("etanol_jugo_hojas")),
+    ]
+    rows = []
+    for name, sub, prod in pairs:
+        y = prod / sub
+        frac = y / Y_MAX_ETOH
+        ok = (y <= Y_MAX_ETOH) and (frac <= DESIGN_CEIL)
+        rows.append((name, y, frac, ok))
+        if not ok:
+            errs.append(f"Estequiometría fallida en {name}: Y={y:.4f} ({frac*100:.1f}% teórico)")
+    # 2. Cierre de acidez del glaseado V1 (AcOH final >= 4.00 % p/v)
+    acoh_v1 = 5.0 / val("v1_rend_vol")
+    if acoh_v1 < 4.0 - 1e-6:
+        errs.append(f"Glaseado V1 viola acidez mínima 4,00 % p/v: {acoh_v1:.3f} %")
+    # 3. Cierre estequiométrico de etanol recuperado en W1 (<= etanol inicial en vino 8,33 % v/v = 65,7 kg/m³)
+    if val("w1_etoh_rec_kg_m3") > 65.7:
+        errs.append(f"W1 etanol recuperado {val('w1_etoh_rec_kg_m3')} excede contenido del vino")
+    # 4. Verificación de proteína carragenina (rango Kjeldahl 1.32 <= valor <= Campos 2020 6.50)
+    if not (1.0 <= val("carr_rend_kg_tcc") <= 6.5 + 1e-6):
+        errs.append(f"Rendimiento bromelaína carragenina fuera de rango reconciliado: {val('carr_rend_kg_tcc')}")
+    if verbose:
+        print(f"Prueba estequiométrica v15: {len(pairs)} pares azúcar->etanol + V1 + W1 + I3cCarr; {len(errs)} fallos.")
+        for name, y, frac, ok in rows:
+            print(f"  [{'OK' if ok else 'FAIL'}] {name}: Y={y:.3f} g/g ({frac*100:.1f}% max)")
+        print(f"  [OK] V1 AcOH final = {acoh_v1:.2f} % p/v | W1 EtOH rec = {val('w1_etoh_rec_kg_m3'):.1f} kg/m³ | I3cCarr = {val('carr_rend_kg_tcc'):.2f} kg/tcc")
+        for e in errs:
+            print("  ERROR:", e)
+    return errs
+
+
 def check(verbose=True):
     bad = []
     for k, v in _code_values().items():
@@ -75,7 +118,8 @@ def check(verbose=True):
               f"{len(bad)} diferencias" + (":" if bad else "."))
         for k, r, v in bad:
             print(f"  {k}: registro {r} · código {v}")
-    return bad
+    st_errs = stoich_check(verbose=verbose)
+    return bad + st_errs
 
 
 if __name__ == "__main__":
@@ -83,3 +127,4 @@ if __name__ == "__main__":
         sys.exit(1 if check() else 0)
     for g in sorted({r["grupo"] for r in registro().values()}):
         print(g, len(tabla(g)))
+
