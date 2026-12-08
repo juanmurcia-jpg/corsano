@@ -23,10 +23,10 @@ elec_extraccion_hojas,hojas,18.0,,,,,kWh/t hojas,L,Liao et al. 2026 (65 MJ/t),
 costo_acopio_hojas,hojas,35400,25000,35400,80000,PERT,COP/t hojas,S,"localizacion.py (escenario estilizado, planta central en el sitio con vía)",corte 15 000 COP/t + flete; todo [S]
 diesel_acopio_hojas,hojas,200.0,,,,,MJ/t hojas,L,Liao et al. 2022 (200 kJ/kg de residuo húmedo),
 azucar_jugo_hojas,hojas,27.0,,,,,g/L,L,"Chen et al. 2020 (glucosa 10,6 + xilosa 16,4 g/L; azúcares libres)",
-carbohidrato_jugo_hojas,hojas,44.9,,,,,g/kg,L,"Liao et al. 2022 tabla 1 (6,2 % TS menos proteína 14 %, ceniza 10,02 %, grasa 3,5 % por diferencia)",v15: base estequiométrica cerrada
+carbohidrato_jugo_hojas,hojas,44.9,,,,,g/kg,L,"Liao et al. (2022, Table 1): 6.2% TS minus 14% protein, 10.02% ash, 3.5% fat by difference",Closed stoichiometric basis
 glucosa_jugo_hojas,hojas,10.6,,,,,g/L,L,Chen et al. 2020,
 xilosa_jugo_hojas,hojas,16.4,,,,,g/L,L,Chen et al. 2020,
-etanol_jugo_hojas,hojas,20.7,6.5,20.7,20.7,PERT,kg/t jugo,L/S,"90 % del máximo estequiométrico sobre 44,9 g/kg carbohidrato; fuente Chen 2020: 21,8 (95 %); piso 6,5 compatible con levadura",v15: cierre estequiométrico comité
+etanol_jugo_hojas,hojas,20.7,6.5,20.7,20.7,PERT,kg/t juice,L/S,"90% of stoichiometric maximum on 44.9 g/kg carbohydrate (Chen et al. 2020: 21.8 kg/t, 95%); lower bound 6.5 kg/t compatible with reported yeast",Stoichiometric closure verified
 levadura_jugo_hojas,hojas,16.1,,,,,kg MS/t jugo,L,"Chen et al. 2020 (3,1 t de 192,5 t) [MARCADO: no cierra junto con etanol]",solo usada si activa etanol de hoja
 t_ferm_hojas,hojas,12.0,,,,,h,L,Chen et al. 2020 (35 °C),
 biogas_jugo_hojas,hojas,17.1,,,,,m³/t jugo,L,"Liao et al. 2026 (13 m³/t hojas ÷ 0,76)",
@@ -49,7 +49,7 @@ vc_citrico,hub,0.6,,,,,USD/kg,S,"derivado de SuperPro: servicios, cal y H2SO4, s
 vc_xantana,hub,4.0,,,,,USD/kg,S,"derivado de SuperPro: servicios (3,2 USD/kg) y sales",
 precio_citrico,hub,8000.0,6000,8000,10000,,COP/kg,S,SuperPro 2 USD/kg × 4 000 COP/USD,
 precio_xantana,hub,36000.0,28000,36000,44000,,COP/kg,S,SuperPro 9 USD/kg × 4 000 COP/USD,
-precio_fruta_kg,precios,400,200,400,800,PERT,COP,S,tea_lineas.M,
+precio_fruta_kg,precios,400,200,400,800,PERT,COP/kg,S,Reject pineapple farm-gate price in Bajo Atrato (tea_lineas.M assumption),
 precio_vino_L,precios,1600,1200,1600,3000,PERT,COP,T/S,tea_lineas.M (TEA por línea),
 precio_vinagre_L,precios,2200,1500,2200,4000,PERT,COP,S,tea_lineas.M,
 precio_bromelaina_kg,precios,300000,120000,300000,600000,PERT,COP,S,tea_lineas.M,
@@ -61,7 +61,7 @@ precio_calor_MJ,precios,159,110,159,220,PERT,COP,S,tea_lineas.M (GLP),
 precio_vino_dimensionado,precios,3000.0,2100,3000,3900,PERT,COP/L,S,dimensionamiento.WINE_PRICE; Monte Carlo ±30 %,
 precio_levadura_seca,precios,2000.0,1200,2000,3000,PERT,COP/kg,L/S,"Liao et al. 2022 (0,5 USD/kg, pienso)",
 valor_excedente_elec,precios,700.0,0,700,1400,PERT,COP/kWh,S,excedente vendido a la red local de la ZNI (50 % del costo diésel),
-TRM,precios,4150.0,,,,,COP/USD,T/S,"base canónica unificada v15 (CEPCI 800, TRM 4 150 COP/USD)",armonizado con biopro_sim v6.4 y M1-M11
+TRM,precios,4150.0,,,,,COP/USD,T/S,"Unified canonical 2026 baseline (CEPCI 800, TRM 4,150 COP/USD)",armonizado con biopro_sim v6.4 y M1-M11
 tasa_descuento,finanzas,0.1,0.06,0.1,0.18,PERT,1/año,S,plantilla de Burk,
 horizonte,finanzas,10,,,,,años,S,plantilla de Burk,
 lang_equivalente,finanzas,3.14,,,,,—,L,factores de CapEx de la plantilla (Sinnott y Towler 2022),
@@ -144,52 +144,51 @@ pvp_vino_botella,precios,16000,10000,16000,25000,PERT,COP por botella de 750 mL,
 margen_distribucion_vino,precios,0.35,0.25,0.35,0.50,,fracción sobre el precio de fábrica,S,distribuidor y comercio,v12
 costo_empaque_botella,precios,2400,1600,2400,3500,PERT,COP por botella,S,"botella de 750 mL a 0,23–0,50 USD FOB (proveedores internacionales) más flete, tapa, etiqueta y caja",v12
 demanda_vino_botellas,precios,500000,250000,500000,2000000,discreta,botellas/año,S,sin estudio de mercado del vino de piña embotellado,v12: tope de ventas de vino; barrido en E9
-ef_botella,acv,0.5,0.3,0.5,0.8,,kg CO2e por botella,S,"orden de magnitud; la botella es de los mayores impactos del vino (García García et al. 2023; Zhang y Rosentrater 2019)",v12
+ef_botella,acv,0.5,0.3,0.5,0.8,,kg CO2e por botella,S,orden de magnitud; la botella es de los mayores impactos del vino (García García et al. 2023; Zhang y Rosentrater 2019),v12
 renta_general,impuestos,0.35,,,,,fracción,L,Estatuto Tributario art. 240,v12
 anio_arranque,impuestos,2030,,,,,año,T,decisión del autor,v12: año 1 de operación
 uvt_2026,impuestos,52374,,,,,COP,L,"DIAN, Resolución 000238 de 2025",v12
-tope_uvt_pequena,impuestos,204995,,,,,UVT de ingresos ordinarios,L,"Decreto 957 de 2019 (manufactura; verificar el sector)",v12: tamaño de empresa por ingresos
-tope_uvt_mediana,impuestos,1736565,,,,,UVT de ingresos ordinarios,L,"Decreto 957 de 2019 (manufactura; verificar el sector)",v12
-zomac_mipyme_prorroga,impuestos,0.25,,,,,fracción de la tarifa general,S,"Proyecto de Ley 435 de 2025 Cámara (no aprobado al cierre): MiPymes ZOMAC hasta 2033",v12: escenario; con la ley vigente la tarifa es plena desde 2028
-tau_llenado_max,bodega,6.0,3.0,6.0,12.0,PERT,h,S,"criterio de diseño: mosto sin inocular expuesto a oxidación (Moresi 1989b fija el tiempo de fermentación antes de dimensionar; la piña pardea en horas)",v12: tiempo máximo de llenado directo de un fermentador; si no se cumple se reserva V_F en el almacén de mosto
+tope_uvt_pequena,impuestos,204995,,,,,UVT de ingresos ordinarios,L,Decreto 957 de 2019 (manufactura; verificar el sector),v12: tamaño de empresa por ingresos
+tope_uvt_mediana,impuestos,1736565,,,,,UVT de ingresos ordinarios,L,Decreto 957 de 2019 (manufactura; verificar el sector),v12
+zomac_mipyme_prorroga,impuestos,0.25,,,,,fracción de la tarifa general,S,Proyecto de Ley 435 de 2025 Cámara (no aprobado al cierre): MiPymes ZOMAC hasta 2033,v12: escenario; con la ley vigente la tarifa es plena desde 2028
+tau_llenado_max,bodega,6.0,3.0,6.0,12.0,PERT,h,S,criterio de diseño: mosto sin inocular expuesto a oxidación (Moresi 1989b fija el tiempo de fermentación antes de dimensionar; la piña pardea en horas),v12: tiempo máximo de llenado directo de un fermentador; si no se cumple se reserva V_F en el almacén de mosto
 cop_bomba_calor,energia,3.0,2.5,3.0,3.5,triangular,—,L/S,"Arpagaus et al. 2018 (bombas de calor de alta temperatura): COP 2,5–4 para elevar ≈ 40–50 K; fuente ≈ 30 °C (acetificador), sumidero ≤ 80 °C (secador)",v13: bomba de calor del acetificador al secador [verificar]
 costo_bomba_calor_kWt,energia,700,400,700,1000,triangular,USD/kWt de compra a 100 kWt,S,"orden de magnitud de bombas de calor industriales (Arpagaus et al. 2018; IEA 2022); exponente 0,7",v13 [verificar]
-pci_ar_corona_MJ_t,energia,2033.5,,,,,MJ útil/t corona,C,"biopro_sim v6.4: coronas prensadas al 50 % hum. (P-503P), PCI_ar=6,78 MJ/kg, eta caldera=80 %",v15: cierre termodinámico C3
-pinch_pec_ref_MM,energia,220.0,,,,,MM COP,C,"biopro_sim v6.4: red de integración térmica Pinch (ref Escala B)",v15: recupera hasta 20 % calor secado
-flete_fluvial_esp_L,precios,450.0,200,450,900,PERT,COP/L,C/S,"biopro_sim v6.4: flete fluvial y logística comercial de salida desde Bajo Atrato",v15: especialidades envasadas
-w1_precio_L,especialidades,12500.0,9500,12500,15000,PERT,COP/L ex-planta,S,"biopro_sim v6.4: vino desalcoholizado <0,5 % v/v (exento impuesto consumo)",v15: validar en WP1
-w1_opex_L,especialidades,320.0,,,,,COP/L,L/S,"biopro_sim v6.4: CO2 + manoproteínas + N2 + pasteurización túnel / aséptico",v15
-w1_rend_vol,especialidades,0.92,,,,,L/L vino,L,"Morata (2022, cap. 28); Catarino y Mendes (2011)",v15
-w1_etoh_rec_kg_m3,especialidades,62.6,,,,,kg EtOH/m³ vino,C,"biopro_sim v6.4: 41,9 kg/t_pulpa ÷ 0,669 m³/t_pulpa; valorado en 0 COP/L",v15: balance cerrado
-w1_elec_kWh_m3,especialidades,47.8,,,,,kWh/m³ vino,C,"biopro_sim v6.4: bombas vacío + condensador P-210 + túnel P-211",v15
-w1_calor_MJ_m3,especialidades,358.7,,,,,MJ/m³ vino,C,"biopro_sim v6.4: rectificación al vacío P-210 + túnel P-211",v15
-w1_pec_ref_MM,especialidades,1050.0,,,,,MM COP,C,"biopro_sim v6.4: P-210 vacío (750 MM) + P-211 túnel/aséptico (300 MM) ref 510,7 m³/año",v15
-w1_tope_frac,especialidades,0.30,0.10,0.30,0.45,PERT,fracción vino,S,"biopro_sim v6.4: absorción comercial máxima de W1",v15
-v1_precio_L,especialidades,16000.0,12000,16000,20000,PERT,COP/L ex-planta,S,"biopro_sim v6.4: glaseado balsámico de piña 250 mL PET squeeze",v15: validar en WP1
-v1_rend_vol,especialidades,1.25,,,,,L/L vinagre base,C,"biopro_sim v6.4: cierre exacto 5,0 % → 4,00 % p/v AcOH",v15
-v1_azucar_kg_m3,especialidades,545.0,,,,,kg/m³ base,C,"biopro_sim v6.4: formulación 38 °Brix",v15
-v1_ingr_opex_L,especialidades,2400.0,,,,,COP/L glaseado,C/S,"biopro_sim v6.4: azúcar/jarabe + xantana/pectina/aromáticos",v15
-v1_empaque_L,especialidades,5200.0,,,,,COP/L glaseado,C,"biopro_sim v6.4: frasco PET squeeze 250 mL (1 300 COP/ud)",v15
-v1_calor_MJ_m3,especialidades,950.0,,,,,MJ/m³ base,C,"biopro_sim v6.4: paila al vacío P-407",v15
-v1_gwp_kg_m3,especialidades,900.0,,,,,kg CO2e/m³ base,L/S,"biopro_sim v6.4: azúcar externo + PET",v15
-v1_pec_ref_MM,especialidades,420.0,,,,,MM COP,C,"biopro_sim v6.4: P-407 ref 373,1 m³_base/año",v15
-v1_tope_frac,especialidades,0.30,0.10,0.30,0.45,PERT,fracción vinagre,S,"biopro_sim v6.4: cota proporcional V_1 <= cap * V_vin",v15
-v23_precio_L,especialidades,13000.0,9500,13000,16000,PERT,COP/L ex-planta,S,"biopro_sim v6.4: vinagre envejecido 30 d Q. humboldtii + fibra 500 mL",v15: validar en WP1
-v23_rend_vol,especialidades,0.98,,,,,L/L vinagre base,C,"biopro_sim v6.4: mermas de filtración y maduración",v15
-v23_ingr_opex_L,especialidades,450.0,,,,,COP/L gourmet,C/S,"biopro_sim v6.4: virutas Q. humboldtii 5 g/L + botánicos",v15
-v23_empaque_L,especialidades,4200.0,,,,,COP/L gourmet,C,"biopro_sim v6.4: botella vidrio 500 mL (2 100 COP/ud)",v15
-v23_fibra_kg_m3,especialidades,5.0,,,,,kg harina/m³ base,C,"biopro_sim v6.4: deducción de harina propia I4a (y_v23 <= y_secador)",v15
-v23_gwp_kg_m3,especialidades,880.0,,,,,kg CO2e/m³ base,L/S,"biopro_sim v6.4: botella vidrio 500 mL",v15
-v23_pec_ref_MM,especialidades,580.0,,,,,MM COP,C,"biopro_sim v6.4: batería AISI 316L 30 d + micro-O2 + llenadora 500 mL ref 373,1 m³_base/año",v15
-v23_tope_frac,especialidades,0.30,0.10,0.30,0.45,PERT,fracción vinagre,S,"biopro_sim v6.4: cota proporcional V_23 <= cap * V_vin",v15
-carr_rend_kg_tcc,bromelaina,3.00,1.32,3.00,6.50,PERT,kg/t cáscara+corazón,L,"Campos et al. (2019): 3,00 complejo activo; 1,32 proteína pura Kjeldahl; 6,50 Campos (2020)",v15: validar en WP5
-carr_precio_kg,bromelaina,300000.0,150000,300000,450000,PERT,COP/kg,S,"Campos et al. (2019); biopro_sim v6.4 (USD 72-75/kg)",v15
-carr_sd_ret,bromelaina,0.85,,,,,fracción actividad,L,"biopro_sim v6.4: retención en secado por aspersión con 15 % maltodextrina",v15
-carr_dosis_kg_m3,bromelaina,2.50,,,,,kg/m³ jugo,L,"Campos et al. (2019): 0,25 % p/v carragenina a 4 °C",v15
-carr_recup_azucar,bromelaina,0.96,,,,,fracción azúcares,L,"biopro_sim v6.4: 96 % sobrenadante recuperado hacia S4 vinagre",v15
-carr_ppt_pec_ref_MM,bromelaina,320.0,,,,,MM COP,C,"biopro_sim v6.4: tanque frío 4 °C + centrífuga (sin UF cerámica)",v15
-carr_sd_pec_ref_MM,bromelaina,520.0,,,,,MM COP,C,"biopro_sim v6.4: secador por aspersión ref Escala B",v15
-carr_lyo_pec_ref_MM,bromelaina,1050.0,,,,,MM COP,C,"biopro_sim v6.4: liofilizador compacto ref Escala B",v15
-t_anoxia_crit_s,dinamica_zni,30.0,,,,,s,C,"biopro_sim v6.4: 6-EDO umbral letal de corte de aireación Acetobacter",v15: exige UPS/ATS rápido
-hl_hg_min,dinamica_zni,1.25,,,,,—,C,"biopro_sim v6.4: margen mínimo de estabilidad térmica 4-EDO/7-EDO a 32 °C",v15
-
+pci_ar_corona_MJ_t,energia,2033.5,,,,,MJ útil/t corona,L/S,"Pressed crowns at 50% moisture (P-503P), LHV_ar = 2,033.5 MJ/t wet basis",v15: cierre termodinámico C3
+pinch_pec_ref_MM,energia,220.0,,,,,MM COP,S,"Pinch heat exchanger network (I5b, reference 3 t/h basis)",v15: recupera hasta 20 % calor secado
+flete_fluvial_esp_L,precios,450.0,200,450,900,PERT,COP/L,S,Fluvial and commercial outbound freight from Bajo Atrato (assumption),v15: especialidades envasadas
+w1_precio_L,especialidades,12500.0,9500,12500,15000,PERT,COP/L ex-planta,S,Dealcoholized wine <0.5% v/v factory price (exploratory scenario assumption),v15: validar en WP1
+w1_opex_L,especialidades,320.0,,,,,COP/L,S,"CO2, mannoproteins, N2, and tunnel pasteurization operating cost (assumption)",v15
+w1_rend_vol,especialidades,0.92,,,,,L/L vino,L,"Morata (2022, ch. 28); Catarino & Mendes (2011)",v15
+w1_etoh_rec_kg_m3,especialidades,62.6,,,,,kg EtOH/m³ vino,L/S,Rectified ethanol recovered during vacuum dealcoholization (valued at 0 COP/L),v15: balance cerrado
+w1_elec_kWh_m3,especialidades,47.8,,,,,kWh/m³ vino,S,"Vacuum pumps, condenser (P-210), and tunnel pasteurizer (P-211) power",v15
+w1_calor_MJ_m3,especialidades,358.7,,,,,MJ/m³ vino,S,Vacuum rectification (P-210) and pasteurization (P-211) thermal duty,v15
+w1_pec_ref_MM,especialidades,1050.0,,,,,MM COP,S,Vacuum rectifier P-210 + aseptic/tunnel line P-211 reference PEC,v15
+w1_tope_frac,especialidades,0.30,0.10,0.30,0.45,PERT,fracción vino,S,Exploratory maximum commercial absorption cap for W1,v15
+v1_precio_L,especialidades,16000.0,12000,16000,20000,PERT,COP/L ex-planta,S,Pineapple balsamic glaze (250 mL PET squeeze) factory price (exploratory assumption),v15: validar en WP1
+v1_rend_vol,especialidades,1.25,,,,,L/L vinagre base,S,"Culinary formulation volume expansion (5.00% / 1.25 = 4.00% w/v AcOH, NTC 2188 floor)",v15
+v1_azucar_kg_m3,especialidades,545.0,,,,,kg/m³ base,S,38 Brix culinary syrup formulation sugar addition,v15
+v1_ingr_opex_L,especialidades,2400.0,,,,,COP/L glaseado,S,"Sugar/must syrup, hydrocolloid stabilizer, and botanicals (assumption)",v15
+v1_empaque_L,especialidades,5200.0,,,,,COP/L glaseado,S,"250 mL PET squeeze bottle packaging (1,300 COP/unit)",v15
+v1_calor_MJ_m3,especialidades,950.0,,,,,MJ/m³ base,S,Jacketed vacuum cooking pan P-407 thermal duty,v15
+v1_gwp_kg_m3,especialidades,900.0,,,,,kg CO2e/m³ base,L/S,External sugar and PET packaging footprint (exploratory scenario),v15
+v1_pec_ref_MM,especialidades,420.0,,,,,MM COP,S,Jacketed vacuum formulation pan P-407 reference PEC,v15
+v1_tope_frac,especialidades,0.30,0.10,0.30,0.45,PERT,fracción vinagre,S,Exploratory proportional market cap V1 <= cap * V_vin,v15
+v23_precio_L,especialidades,13000.0,9500,13000,16000,PERT,COP/L ex-planta,S,Oak-aged gourmet vinegar (500 mL glass) factory price (exploratory assumption),v15: validar en WP1
+v23_rend_vol,especialidades,0.98,,,,,L/L vinagre base,S,Filtration and 30-day aging volumetric yield,v15
+v23_ingr_opex_L,especialidades,450.0,,,,,COP/L gourmet,S,"FSC/FDA food-contact toasted oak chips (Q. petraea / Q. alba, 5 g/L) + botanicals",v15
+v23_empaque_L,especialidades,4200.0,,,,,COP/L gourmet,S,"500 mL glass bottle packaging (2,100 COP/unit)",v15
+v23_fibra_kg_m3,especialidades,5.0,,,,,kg harina/m³ base,S,"Internal pineapple peel fiber addition (5 kg/m3, coupled via y_V23 <= y_dryer)",v15
+v23_gwp_kg_m3,especialidades,880.0,,,,,kg CO2e/m³ base,L/S,500 mL glass bottle packaging footprint,v15
+v23_pec_ref_MM,especialidades,580.0,,,,,MM COP,S,"AISI 316L 30-day aging battery, micro-O2, and 500 mL bottler reference PEC",v15
+v23_tope_frac,especialidades,0.30,0.10,0.30,0.45,PERT,fracción vinagre,S,Exploratory proportional market cap V2/V3 <= cap * V_vin,v15
+carr_rend_kg_tcc,bromelaina,3.00,1.32,3.00,6.50,PERT,kg/t cáscara+corazón,L,Campos et al. (2019): 3.00 kg/t complex; 1.32 kg/t pure Kjeldahl protein,v15: validar en WP5
+carr_precio_kg,bromelaina,300000.0,150000,300000,450000,PERT,COP/kg,S,Campos et al. (2019); exploratory crude bromelain price (USD 72-75/kg),v15
+carr_sd_ret,bromelaina,0.85,,,,,fracción actividad,L,Spray-drying enzymatic activity retention with 15% maltodextrin,v15
+carr_dosis_kg_m3,bromelaina,2.50,,,,,kg/m³ jugo,L,Campos et al. (2019): 0.25% w/v kappa-carrageenan at 4 C,v15
+carr_recup_azucar,bromelaina,0.96,,,,,fracción azúcares,L,Supernatant fermentable sugar recovery routed to vinegar (96%),v15
+carr_ppt_pec_ref_MM,bromelaina,320.0,,,,,MM COP,S,4 C precipitation tank and centrifuge PEC (no ceramic UF),v15
+carr_sd_pec_ref_MM,bromelaina,520.0,,,,,MM COP,S,Spray dryer reference PEC (3 t/h basis),v15
+carr_lyo_pec_ref_MM,bromelaina,1050.0,,,,,MM COP,S,Compact freeze-dryer (lyophilizer) reference PEC,v15
+t_anoxia_crit_s,dinamica_zni,30.0,,,,,s,S,"6-ODE parametric aeration-cut sensitivity threshold (Acetobacter, cf. Emde 2017)",v15: exige UPS/ATS rápido
+hl_hg_min,dinamica_zni,1.25,,,,,—,S,Minimum cooling-to-heat stability ratio (4-ODE/7-ODE at 32 C),v15

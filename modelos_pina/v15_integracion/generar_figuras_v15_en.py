@@ -77,7 +77,7 @@ def fig_01_architecture_pfd(db):
 
     # Stage 1 banner
     ax.add_patch(mpatches.Rectangle((1, 18), 98, 35, facecolor="#F8FAFC", edgecolor=PAL["navy"], lw=1.2, ls="--"))
-    ax.text(2.2, 51.3, "STAGE 1: UNIFIED WHOLE-PLANT CONTINUOUS-TIME SEASONAL MILP (v15) + EXACT BURK TEA RECONCILIATION (0.00% GAP)",
+    ax.text(2.2, 51.3, "STAGE 1: WHOLE-PLANT CONTINUOUS-TIME SEASONAL MILP + EXACT BURK TEA RECONCILIATION (0.00% GAP)",
             fontsize=9.2, fontweight="bold", color=PAL["navy"])
 
     # Feedstock
@@ -98,36 +98,37 @@ def fig_01_architecture_pfd(db):
 
     # Specialty & Market Products
     box(45, 39, 24, 9.5, "WINE PORTFOLIO (LAW 1816)",
-        f"Classic 8.33%: {pr['vino_bot_m3']:.0f} m3 ({pr['botellas_clasico']/1e3:.0f}k bot)\nFull Excise (NO BiB loophole)\nW1 (<0.5%): {pr['w1_out_m3']:.0f} m3 (excise-exempt;\nactivates under 2026 Fiscal Shock!)",
+        f"Classic 8.33%: {pr['vino_bot_m3']:.0f} m3 ({pr['botellas_clasico']/1e3:.0f}k bot)\nFull Excise (NO BiB loophole)\nW1 (<0.5%, exploratory): {pr['w1_out_m3']:.0f} m3\n(activates under 2026 Fiscal Shock)",
         "#EFF6FF", PAL["sky"], tc=PAL["navy"])
-    box(45, 28, 24, 9.5, "VINEGAR & SPECIALTIES (EXEMPT)",
-        f"Bulk 5% Vinegar: {pr['vinagre_granel_m3']:,.0f} m3/yr\nV1 Balsamic Glaze (4.00%): {pr['v1_out_m3']:,.0f} m3/yr\nV2/V3 Oak-Aged + Fiber: {pr['v23_out_m3']:,.0f} m3/yr\nCoupled: y_V23 <= y_Dryer (-{pr['harina_a_v23_t']:.1f} t flour)",
+    box(45, 28, 24, 9.5, "VINEGAR & EXPLORATORY SPEC.",
+        f"Bulk 5% Vinegar: {pr['vinagre_granel_m3']:,.0f} m3/yr\nV1 Balsamic Glaze (4.00%): {pr['v1_out_m3']:,.0f} m3/yr\nV2/V3 FSC Oak + Fiber: {pr['v23_out_m3']:,.0f} m3/yr\nCoupled: y_V23 <= y_Dryer (-{pr['harina_a_v23_t']:.1f} t flour)",
         "#F0FDFA", PAL["teal"], tc=PAL["navy"])
     box(45, 19.5, 24, 7.2, "FLOUR & ENERGY / LCA",
         f"Dietary Flour Sold: {pr['harina_vendida_t']:.1f} t/yr\nNet Elec: {pr['elec_net_kWh']/1e3:.0f} MWh | LPG: {pr['heat_glp_MJ']/1e3:.0f} GJ\nNet GWP: {pr['gwp_net_t']:,.0f} t CO2e/yr",
         "#F0FDF4", PAL["forest"], tc=PAL["navy"])
 
-    # Economic output E1
-    box(73.5, 26, 23.5, 21, "STAGE 1 OPTIMUM (E1)",
-        f"FCI_MILP = FCI_TEA\n{ce2['FCI_E1_MM']:,.0f} MM COP (0.00% gap)\nContrib gap: 0.00%\n\nRevenue: {sol['tea']['revenue_MM']:,.0f} MM/yr\nEBITDA: {sol['tea']['ebitda_MM']:,.0f} MM/yr\nNPV (E1): {ce2['NPV_E1_MM']:,.0f} MM COP\nMIRR (E1): {sol['tea']['MIRR_pct']:.2f}%",
+    # Economic output Stage 1
+    ns_tea = db["A_core"]["central_no_spec"]["tea"]
+    box(73.5, 26, 23.5, 21, "STAGE 1 RESULTS",
+        f"FCI_MILP = FCI_TEA (0.00% gap)\n\nBase Case (No Spec.):\nFCI: {ns_tea['FCI_MM']:,.0f} | NPV: {ns_tea['NPV_MM']:,.0f} MM\nMIRR: {ns_tea['MIRR_pct']:.2f}%\n\nExploratory Spec. Scenario:\nFCI: {ce2['FCI_E1_MM']:,.0f} | NPV: {ce2['NPV_E1_MM']:,.0f} MM",
         PAL["amber"], "#92400E", tc="white")
 
     # Stage 2 banner
     ax.add_patch(mpatches.Rectangle((1, 1.5), 98, 14.5, facecolor="#FEF2F2", edgecolor=PAL["crimson"], lw=1.4))
-    ax.text(2.2, 14.3, "STAGE 2: CLOSED-LOOP DYNAMIC ZNI CERTIFICATION (biopro_sim v6.4) -> FEEDS INFRASTRUCTURE & SPOILAGE BACK INTO TEA",
+    ax.text(2.2, 14.3, "STAGE 2: DYNAMIC ZNI OPERABILITY FEEDBACK (4/7/6-ODE + PYTHON DES) -> UPGRADES & SPOILAGE BACK INTO TEA",
             fontsize=9.0, fontweight="bold", color=PAL["crimson"])
 
-    box(3, 3, 21, 9.8, "4-EDO & 7-EDO THERMAL",
+    box(3, 3, 21, 9.8, "4-ODE & 7-ODE THERMAL",
         f"P-206 & P-404 ({st2['acetifier_nom_m3']:.0f} m3)\nChiller 7.5 C: HL/HG={st2['p404_7ode']['chiller_normal']['HL_HG_ratio']:.2f} (OK)\nTower 28 C: FAILS (>33.5 C)\nI2f 17 C Refuted",
         "white", PAL["crimson"], tc=PAL["navy"])
-    box(26.5, 3, 21, 9.8, "6-EDO ANOXIC BLACKOUT",
-        f"Acetobacter O2 depletion\n5 s Genset/UPS: {st2['anoxic_6ode']['genset_5s']['survival_pct']:.0f}% surv.\n45 s Blackout: {st2['anoxic_6ode']['blackout_45s']['survival_pct']:.1f}% (FAIL)\nMandatory ATS <= 30 s",
+    box(26.5, 3, 21, 9.8, "6-ODE ANOXIC SENSITIVITY",
+        f"Acetobacter O2 depletion\n5 s Genset/UPS: {st2['anoxic_6ode']['genset_5s']['survival_pct']:.0f}% surv.\n45 s Outage: {st2['anoxic_6ode']['blackout_45s']['survival_pct']:.1f}% (FAIL)\nTarget ATS <= 30 s",
         "white", PAL["crimson"], tc=PAL["navy"])
-    box(50, 3, 21, 9.8, "DES-INOSIM (N=30 CRN)",
-        f"Peak May + 7-d warm-up\nVBA Off-Peak P95: {st2['des_peak_may'][1]['peak_kw_p95']:.1f} kW\nSpoilage: {st2['des_peak_may'][1]['spoilage_t']:.1f} t\n16 h Fluvial: {st2['des_peak_may'][2]['spoilage_t']:.1f} t",
+    box(50, 3, 21, 9.8, "PYTHON DES (N=30 CRN)",
+        f"Peak May + 7-d warm-up\nOff-Peak P95: {st2['des_peak_may'][1]['peak_kw_p95']:.1f} kW\nSpoilage: {st2['des_peak_may'][1]['spoilage_t']:.1f} t\n16 h Fluvial: {st2['des_peak_may'][2]['spoilage_t']:.1f} t",
         "white", PAL["crimson"], tc=PAL["navy"])
-    box(73.5, 3, 23.5, 9.8, "CERTIFIED E2 BANKABILITY",
-        f"Delta FCI: +{st2['stage2_upgrades']['d_fci_total_MM']:.0f} MM -> {ce2['FCI_E2_MM']:,.0f} MM\nNPV (E2): {ce2['NPV_E2_MM']:,.0f} MM COP\nMIRR (E2): {ce2['MIRR_E2_pct']:.2f}%\nFluvial 16h: {ce2['NPV_E2_fluvial16h_MM']:,.0f} MM",
+    box(73.5, 3, 23.5, 9.8, "STAGE-2 ADJUSTED TEA",
+        f"Delta FCI: +{st2['stage2_upgrades']['d_fci_total_MM']:.0f} MM -> {ce2['FCI_E2_MM']:,.0f} MM\nExpl. NPV (S2): {ce2['NPV_E2_MM']:,.0f} MM\nExpl. MIRR (S2): {ce2['MIRR_E2_pct']:.2f}%\nFluvial 16h: {ce2['NPV_E2_fluvial16h_MM']:,.0f} MM",
         PAL["crimson"], "#7F1D1D", tc="white")
 
     # Arrows
@@ -141,7 +142,7 @@ def fig_01_architecture_pfd(db):
     arrow(47.7, 7.9, 49.8, 7.9, col=PAL["crimson"], lw=1.6)
     arrow(71.2, 7.9, 73.3, 7.9, col=PAL["crimson"], lw=1.6)
 
-    ax.set_title("Figure 1. Unified Two-Stage Biorefinery Architecture (MILP v15 <-> biopro_sim v6.4 Closed-Loop ZNI Certification)",
+    ax.set_title("Figure 3.8. Two-Stage Biorefinery Architecture (MILP Stage 1 Coupled to Stage-2 Dynamic ZNI Operability & Burk TEA)",
                  fontsize=11.5, fontweight="bold", pad=6, color=PAL["navy"])
     _save(fig, "fig_v15_01_architecture_pfd.png")
 
@@ -324,34 +325,34 @@ def fig_05_stage2_zni_dynamics(db):
                 f"HL/HG={b.get_height():.2f}\nTmax={t_:.1f} C", ha="center", fontsize=8.0, fontweight="bold")
     ax.set_ylabel("Cooling-to-Heat Ratio (HL / HG)")
     ax.set_ylim(0, max(hlhg) * 1.28)
-    ax.set_title(f"(A) 7-EDO Non-Isothermal Stability (P-404, {st2['acetifier_nom_m3']:.0f} m3)")
+    ax.set_title(f"(A) 7-ODE Non-Isothermal Stability (P-404, {st2['acetifier_nom_m3']:.0f} m3)")
     ax.legend(fontsize=8.0)
 
-    # (B) 6-EDO Anoxic Outage Mortality
+    # (B) 6-ODE Anoxic Outage Sensitivity
     ax = axes[0, 1]
-    sc_an = ["Normal\n(0 s)", "Genset/UPS\n(5 s)", "Unmitigated\nBlackout (45 s)"]
+    sc_an = ["Normal\n(0 s)", "Genset/UPS\n(5 s)", "Unmitigated\nOutage (45 s)"]
     keys_an = ["normal_0s", "genset_5s", "blackout_45s"]
     surv = [anx[k]["survival_pct"] for k in keys_an]
     cols_an = [PAL["forest"], PAL["teal"], PAL["crimson"]]
     bars = ax.bar(sc_an, surv, color=cols_an, width=0.50)
-    ax.axhline(50.0, color=PAL["amber"], ls="--", lw=1.3, label="Lethal Threshold (ATS <= 30 s mandatory)")
+    ax.axhline(50.0, color=PAL["amber"], ls="--", lw=1.3, label="Critical Threshold (ATS <= 30 s target)")
     for b, k in zip(bars, keys_an):
         st_txt = "PASS" if anx[k]["completed"] else "ABORT"
         ax.text(b.get_x() + b.get_width() / 2, b.get_height() + 2.5,
                 f"{b.get_height():.1f}%\n({st_txt})", ha="center", fontsize=8.2, fontweight="bold")
     ax.set_ylabel("Post-Outage Acetobacter Survival (%)")
     ax.set_ylim(0, 118)
-    ax.set_title("(B) 6-EDO Anoxic Blackout Mortality Under ZNI Power Cuts")
+    ax.set_title("(B) 6-ODE Anoxic Outage Sensitivity Under ZNI Cuts")
     ax.legend(fontsize=8.0, loc="lower left")
 
-    # (C) DES-INOSIM Peak-Shaving & 16 h Fluvial Stress
+    # (C) Python DES Peak-Shaving & 16 h Fluvial Stress
     ax = axes[1, 0]
-    d_labs = ["Unmitigated\n(No Shaving)", "VBA Off-Peak\n+ Holiday Shift", "VBA Off-Peak +\n16 h Fluvial Stress"]
+    d_labs = ["Unmitigated\n(No Shaving)", "Off-Peak Rule\n+ Holiday Shift", "Off-Peak Rule +\n16 h Fluvial Stress"]
     pk_p95 = [r["peak_kw_p95"] for r in des]
     spoil = [r["spoilage_t"] for r in des]
     x = np.arange(3)
     ax.bar(x - 0.18, pk_p95, 0.34, color=PAL["navy"], label="Peak Power P95 (kW)")
-    ax.axhline(95.0, color=PAL["crimson"], ls="--", lw=1.3, label="ZNI Microgrid Cap (95 kW)")
+    ax.axhline(95.0, color=PAL["crimson"], ls="--", lw=1.3, label="ZNI Genset Cap (95 kW)")
     ax_r = ax.twinx()
     ax_r.bar(x + 0.18, spoil, 0.34, color=PAL["amber"], label="Peak-Month Spoilage (t)")
     ax_r.spines["top"].set_visible(False)
@@ -363,12 +364,12 @@ def fig_05_stage2_zni_dynamics(db):
     ax_r.set_ylim(0, max(spoil) * 1.28)
     ax.set_ylabel("Peak Electrical Power P95 (kW)", color=PAL["navy"])
     ax_r.set_ylabel("May Peak-Month Spoilage (t)", color="#92400E")
-    ax.set_title("(C) DES-INOSIM Peak-Shaving & Fluvial Stress (N=30 CRN)")
+    ax.set_title("(C) Python DES Peak-Shaving & Fluvial Stress (N=30 CRN)")
     ax.legend(fontsize=7.6, loc="upper right")
 
-    # (D) Closed-Loop E1 -> E2 Certified NPV Bridge
+    # (D) Stage 1 -> Stage 2 Adjusted NPV Bridge (Exploratory Scenarios)
     ax = axes[1, 1]
-    br_labs = ["Stage 1\nMILP NPV", "Stage 2 ZNI\nCertified NPV", "Stage 2 + 16 h\nFluvial Stress", "Scale B Full\nCertified E2"]
+    br_labs = ["Stage 1\nExpl. NPV", "Stage 2 ZNI\nAdjusted NPV", "Stage 2 + 16 h\nFluvial Stress", "Scale B Full\nStage-2 NPV"]
     sb_e2 = db["H_stage2_dynamic"]["scale_b_full_v15"]["certified_e2_tea"]
     br_vals = [ce2["NPV_E1_MM"] / 1000.0, ce2["NPV_E2_MM"] / 1000.0,
                ce2["NPV_E2_fluvial16h_MM"] / 1000.0, sb_e2["NPV_E2_MM"] / 1000.0]
@@ -379,9 +380,9 @@ def fig_05_stage2_zni_dynamics(db):
                 f"{b.get_height():.1f} B", ha="center", fontsize=8.5, fontweight="bold")
     ax.set_ylabel("Net Present Value (Billion COP 2026)")
     ax.set_ylim(0, max(br_vals) * 1.18)
-    ax.set_title("(D) Closed-Loop Stage 1 -> Stage 2 Certified Bankability")
+    ax.set_title("(D) Stage 1 -> Stage 2 Adjusted TEA (Exploratory Scenario)")
 
-    fig.suptitle("Figure 5. Closed-Loop Stage-2 Dynamic ZNI Certification (4-EDO/7-EDO/6-EDO + DES-INOSIM N=30 CRN)",
+    fig.suptitle("Stage-2 Dynamic ZNI Operability Analysis (4-ODE/7-ODE/6-ODE + Python DES N=30 CRN)",
                  fontsize=11.0, fontweight="bold", y=1.01)
     fig.tight_layout()
     _save(fig, "fig_v15_05_stage2_zni_dynamics.png")
@@ -510,10 +511,11 @@ def fig_07_carr_multiscale_hub(db):
     ax3.set_yticks(y_h); ax3.set_yticklabels(h_labs, fontsize=7.6)
     ax3.set_xlim(0, max(h_vals) * 1.25)
     ax3.set_xlabel("Minimum Profitable Plant Scale F_min (t/h fruit)")
-    ax3.set_title("(C) Hub-and-Spoke Thresholds (M8/M10/M11)")
+    ax3.set_title("(C) Hub-and-Spoke Thresholds (MS-RO/Xan/Cit)")
     ax3.legend(fontsize=7.6, loc="lower right")
 
-    fig.suptitle("Figure 7. Green Bromelain Phase Map (Option B), Multi-Scale Saturation, and Fluvial Hub-and-Spoke Thresholds",
+    fig.subplots_adjust(wspace=0.48)
+    fig.suptitle("Green Bromelain Phase Map (Option B), Multi-Scale Saturation, and Fluvial Hub-and-Spoke Thresholds",
                  fontsize=11.0, fontweight="bold", y=1.02)
     _save(fig, "fig_v15_07_carr_multiscale_hub.png")
 

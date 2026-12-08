@@ -14,7 +14,7 @@ Integrates the strongest components of both ecosystems into a single canonical s
          tunnel pasteurizer/aseptic CAPEX, 450 COP/L outbound fluvial freight).
        - V1 (I3f): Pineapple balsamic glaze (4.00% w/v AcOH closed, 1.25x vol, 545 kg/m3 sugar,
          vacuum kettle P-407, 450 COP/L freight).
-       - V2/V3 (I3g): Oak-aged vinegar Q. humboldtii + own fiber (5 kg/m3 deducted from flour,
+       - V2/V3 (I3g): Oak-aged vinegar (FSC/FDA toasted Q. petraea/Q. alba) + own fiber (5 kg/m3 deducted from flour,
          logical coupling y_v23 <= y_dryer, AISI 316L 30 d battery + 1 mo extra WC).
        - I3cCarr+SD / I3cCarr+Lyo: Green carrageenan bromelain precipitation (0.25% w/v at 4 C,
          96% sugar recovery to S4 vinegar, zero ceramic UF) competing against direct bypass & UF.
@@ -216,6 +216,7 @@ def wine_fiscal(regime: str = "law_1816", pvp: float = 16000.0, dist_margin: flo
 class V15Config:
     """Configuration for a unified v15 MILP + TEA run."""
     supply_mult: float = 1.0
+    leaf_supply_mult: float = 1.0                 # Leaf density sensitivity (1.0=125 t/ha, 0.64=80 t/ha, 0.32=40 t/ha)
     leaf_etoh_kg_t: float = 20.7                  # Stoichiometric design basis (range 6.5 - 20.7)
     fiscal_regime: str = "law_1816"               # 5 Colombian regimes
     wine_pvp_bot: float = 16000.0
@@ -590,7 +591,7 @@ def build_and_solve_v15(cfg: V15Config, hint: Optional[dict] = None, _return_raw
     supply = SUPPLY_BASE * cfg.supply_mult
     SE = np.ones(12) if cfg.flat_season else pm.SEASON
     rate_in = supply * SE / 12.0 / HM
-    rate_h = (HOJAS_BASE * cfg.supply_mult * SE / 12.0 / HM) if cfg.allow_leaves else np.zeros(12)
+    rate_h = (HOJAS_BASE * cfg.supply_mult * cfg.leaf_supply_mult * SE / 12.0 / HM) if cfg.allow_leaves else np.zeros(12)
 
     chi = dict(
         fruta=3.0 * 24.0 * max(rate_in),

@@ -11,9 +11,9 @@
     "central_no_spec": {
       "status": "optimal",
       "elapsed": 32.91301894187927,
-      "gap": 0.009398261044773397,
-      "obj": 2513.0399517292426,
-      "dual_bound": 2536.658157211539,
+      "gap": 0.00476,
+      "obj": 2513.04,
+      "dual_bound": 2525.01,
       "sizes": {
         "Frente": "1 t/h",
         "Prensa": "1 t/h",
@@ -46,18 +46,18 @@
       },
       "turno3": 0,
       "products": {
-        "fruta_t": 1255.00709799123,
-        "hojas_t": 3750.781286733475,
-        "hojas_extraidas_t": 3750.781286733475,
+        "fruta_t": 1255.0070979912298,
+        "hojas_t": 3750.781286733474,
+        "hojas_extraidas_t": 3750.7812867334746,
         "mosto_m3": 380.08955534728733,
         "vino_total_m3": 368.6868686868687,
-        "vino_bot_m3": 368.6868686868687,
+        "vino_bot_m3": 368.68686868686865,
         "vino_bib_m3": 0.0,
         "w1_in_m3": 0.0,
         "w1_out_m3": 0.0,
         "w1_etoh_rec_t": 0.0,
         "vino_a_vinagre_m3": 0.0,
-        "botellas_clasico": 491582.4915824916,
+        "botellas_clasico": 491582.4915824915,
         "botellas_w1": 0.0,
         "vinagre_base_m3": 3000.0,
         "vinagre_granel_m3": 3000.0,
@@ -65,30 +65,30 @@
         "v1_out_m3": 0.0,
         "v23_base_m3": 0.0,
         "v23_out_m3": 0.0,
-        "acido_kg": 150000.0,
-        "azucar_t": 154.58125425261457,
-        "jugo_cascara_vin_t": 217.61823079167925,
-        "jugo_hojas_vin_t": 2850.5937779174405,
+        "acido_kg": 149999.99999999997,
+        "azucar_t": 154.58125425261454,
+        "jugo_cascara_vin_t": 217.61823079167934,
+        "jugo_hojas_vin_t": 2850.59377791744,
         "jugo_hojas_etoh_t": 0.0,
         "jugo_hojas_dig_t": 0.0,
         "pulpa_hojas_caldera_t": 0.0,
         "corona_caldera_t": 0.0,
-        "harina_prod_t": 39.45063507213815,
-        "harina_vendida_t": 39.45063507213809,
+        "harina_prod_t": 39.450635072138155,
+        "harina_vendida_t": 39.4506350721381,
         "harina_a_v23_t": 0.0,
         "etanol_kg": 0.0,
         "elec_net_kWh": 296580.3307532402,
         "elec_bio_kWh": 0.0,
         "elec_bio_usada_kWh": 0.0,
-        "heat_glp_MJ": 672963.584281761,
+        "heat_glp_MJ": 672963.5842817608,
         "heat_boiler_MJ": 0.0,
         "heat_pinch_MJ": 0.0,
         "heat_hp_MJ": 0.0,
         "water_t": 1355.7546136942992,
         "fossil_GJ": 4027.1436538962434,
-        "gwp_proc_t": 1294.278484733822,
-        "gwp_base_t": 950.5992142592215,
-        "gwp_net_t": 343.6792704746004,
+        "gwp_proc_t": 1294.2784847338219,
+        "gwp_base_t": 950.5992142592212,
+        "gwp_net_t": 343.6792704746003,
         "enzima_jugo_t": 0,
         "enzima_kg": 0
       },
@@ -98,30 +98,30 @@
         "capex_ann_MM": 4071.206733814637,
         "fixed_opt_MM": 0.0,
         "rev_MM": 11991.027449384188,
-        "var_MM": 5406.780763840302,
+        "var_MM": 5406.780763840299,
         "contrib_MM": 6584.246685543888,
-        "margin_MM": 2513.039951729248,
+        "margin_MM": 2513.03995172924,
         "rev_breakdown_MM": {
-          "wine_bot": 5271.290209561814,
+          "wine_bot": 5271.290209561813,
           "wine_bib": 0.0,
           "w1": 0.0,
-          "v_bulk": 6270.0,
+          "v_bulk": 6269.999999999999,
           "v1": 0.0,
           "v23": 0.0,
-          "flour": 449.73723982237425,
+          "flour": 449.73723982237436,
           "etoh_yeast": 0.0,
           "elec_exc": 0.0,
           "bromelain": 0.0
         },
         "var_breakdown_MM": {
           "fruit": 502.00283919649195,
-          "leaves": 132.777657550365,
-          "panela": 541.034389884151,
-          "wine_tax_pack": 3485.9555282988626,
+          "leaves": 132.77765755036498,
+          "panela": 541.0343898841509,
+          "wine_tax_pack": 3485.955528298862,
           "w1": 0.0,
           "v1": 0.0,
           "v23": 0.0,
-          "chem": 170.17489454220552,
+          "chem": 170.1748945422055,
           "util": 565.4229011332949,
           "waste": 9.412553234934226
         }
@@ -309,11 +309,11 @@
         "FCI_MM": 16771.5096543236,
         "purchase_MM": 5342.095765033794,
         "WC_MM": 638.590021720328,
-        "revenue_MM": 11991.027449384188,
+        "revenue_MM": 11991.027449384186,
         "var_MM": 5406.780763840305,
         "fixed_MM": 2256.299496803632,
         "opex_MM": 7663.0802606439365,
-        "ebitda_MM": 4327.9471887402515,
+        "ebitda_MM": 4327.94718874025,
         "labor_MM": 571.6117027860901,
         "workers": 15,
         "NPV_MM": 3282.299180061136,
@@ -325,18 +325,18 @@
           "FCI_TEA_MM": 16771.5096543236,
           "FCI_gap_pct": 0.0,
           "contrib_MILP_MM": 6584.246685543888,
-          "contrib_TEA_MM": 6584.246685543883,
-          "contrib_gap_MM": -4.547473508864641e-12,
-          "contrib_gap_pct": 3.792396880134055e-14
+          "contrib_TEA_MM": 6584.2466855438815,
+          "contrib_gap_MM": -6.366462912410498e-12,
+          "contrib_gap_pct": 5.309355632187678e-14
         }
       }
     },
     "central_v15": {
       "status": "timelimit",
       "elapsed": 45.856791257858276,
-      "gap": 0.036610599713270374,
-      "obj": 12021.795826803607,
-      "dual_bound": 12461.92098165338,
+      "gap": 0.00157,
+      "obj": 12116.49,
+      "dual_bound": 12135.49,
       "sizes": {
         "Frente": "1 t/h",
         "Prensa": "1 t/h",
@@ -352,7 +352,7 @@
         "Bodega cáscara": "2×10 m³",
         "Acetificador": "10 m³",
         "Pretratamiento cáscara": "agua",
-        "Caldera de corona": "no",
+        "Caldera de corona": "100 kWt",
         "Tanques vino": "100 m³",
         "Tanques vinagre": "300 m³",
         "Extractora hojas": "2 t/h",
@@ -369,84 +369,84 @@
       },
       "turno3": 0,
       "products": {
-        "fruta_t": 1255.0070979912293,
-        "hojas_t": 3750.781286733476,
-        "hojas_extraidas_t": 3750.781286733476,
-        "mosto_m3": 380.089555347287,
-        "vino_total_m3": 368.68686868686837,
+        "fruta_t": 2438.6541020473237,
+        "hojas_t": 3024.2325996309773,
+        "hojas_extraidas_t": 3024.232599630978,
+        "mosto_m3": 738.5671003587286,
+        "vino_total_m3": 716.4100873479667,
         "vino_bot_m3": 368.6868686868684,
         "vino_bib_m3": 0.0,
         "w1_in_m3": 0.0,
         "w1_out_m3": 0.0,
         "w1_etoh_rec_t": 0.0,
-        "vino_a_vinagre_m3": 0.0,
+        "vino_a_vinagre_m3": 347.7232186610983,
         "botellas_clasico": 491582.4915824912,
         "botellas_w1": 0.0,
-        "vinagre_base_m3": 3000.0000000000005,
-        "vinagre_granel_m3": 1200.0,
-        "v1_base_m3": 900.0000000000002,
+        "vinagre_base_m3": 3000.0,
+        "vinagre_granel_m3": 1200.0000000000005,
+        "v1_base_m3": 900.0000000000001,
         "v1_out_m3": 1125.0000000000002,
         "v23_base_m3": 900.0000000000002,
         "v23_out_m3": 882.0000000000002,
         "acido_kg": 150000.00000000003,
-        "azucar_t": 154.5812542526145,
-        "jugo_cascara_vin_t": 217.61823079167914,
-        "jugo_hojas_vin_t": 2850.5937779174415,
+        "azucar_t": 101.3728942095225,
+        "jugo_cascara_vin_t": 422.86262129500585,
+        "jugo_hojas_vin_t": 2298.4167757195432,
         "jugo_hojas_etoh_t": 0.0,
         "jugo_hojas_dig_t": 0.0,
-        "pulpa_hojas_caldera_t": 0.0,
-        "corona_caldera_t": 0.0,
-        "harina_prod_t": 39.45063507213812,
-        "harina_vendida_t": 34.95063507213806,
+        "pulpa_hojas_caldera_t": 177.16721888900773,
+        "corona_caldera_t": 365.79811530709856,
+        "harina_prod_t": 76.65809476379071,
+        "harina_vendida_t": 72.15809476379061,
         "harina_a_v23_t": 4.500000000000001,
         "etanol_kg": 0.0,
-        "elec_net_kWh": 332580.3307532402,
+        "elec_net_kWh": 371021.44844142505,
         "elec_bio_kWh": 0.0,
         "elec_bio_usada_kWh": 0.0,
-        "heat_glp_MJ": 1527963.5842817605,
-        "heat_boiler_MJ": 0.0,
+        "heat_glp_MJ": 0.0,
+        "heat_boiler_MJ": 2162662.2498502033,
         "heat_pinch_MJ": 0.0,
         "heat_hp_MJ": 0.0,
-        "water_t": 1355.7546136942992,
-        "fossil_GJ": 5425.753279564693,
-        "gwp_proc_t": 3002.702462509282,
-        "gwp_base_t": 950.5992142592214,
-        "gwp_net_t": 2052.103248250061,
+        "water_t": 2125.125166330761,
+        "fossil_GJ": 4047.506710270092,
+        "gwp_proc_t": 2665.419824691532,
+        "gwp_base_t": 1037.4021846487096,
+        "gwp_net_t": 1628.017640042824,
         "enzima_jugo_t": 0,
         "enzima_kg": 0
       },
       "ledger": {
-        "purchase_MM": 7148.874001273631,
-        "FCI_MILP_MM": 22443.889926998567,
-        "capex_ann_MM": 5679.288358740272,
+        "purchase_MM": 7403.245466253381,
+        "FCI_MILP_MM": 23242.48914130249,
+        "capex_ann_MM": 5873.144640369343,
         "fixed_opt_MM": 231.13743571138284,
-        "rev_MM": 36170.427449384195,
-        "var_MM": 18469.3432638403,
-        "contrib_MM": 17701.08418554388,
-        "margin_MM": 12021.795826803604,
+        "rev_MM": 36594.592489869035,
+        "var_MM": 18604.957634396516,
+        "contrib_MM": 17989.63485547252,
+        "margin_MM": 12116.49021510317,
         "rev_breakdown_MM": {
           "wine_bot": 5271.290209561808,
           "wine_bib": 0.0,
           "w1": 0.0,
-          "v_bulk": 2508.0,
+          "v_bulk": 2508.0000000000005,
           "v1": 17100.000000000004,
-          "v23": 10892.700000000003,
-          "flour": 398.43723982237395,
+          "v23": 10892.7,
+          "flour": 822.602280307213,
           "etoh_yeast": 0.0,
           "elec_exc": 0.0,
           "bromelain": 0.0
         },
         "var_breakdown_MM": {
-          "fruit": 502.0028391964917,
-          "leaves": 132.77765755036503,
-          "panela": 541.0343898841509,
-          "wine_tax_pack": 3485.9555282988586,
+          "fruit": 975.4616408189297,
+          "leaves": 107.0578340269366,
+          "panela": 354.8051297333287,
+          "wine_tax_pack": 3485.955528298859,
           "w1": 0.0,
-          "v1": 8603.4375,
+          "v1": 8603.437500000002,
           "v23": 4273.290000000001,
-          "chem": 169.6648945422055,
-          "util": 751.7679011332946,
-          "waste": 9.41255323493422
+          "chem": 210.4741897206982,
+          "util": 587.1598494916194,
+          "waste": 7.315962306141975
         }
       },
       "monthly": [
@@ -629,28 +629,28 @@
         "solver": "highs"
       },
       "tea": {
-        "FCI_MM": 22443.889926998567,
-        "purchase_MM": 7148.87400127363,
-        "WC_MM": 2691.9392181807766,
-        "revenue_MM": 36170.42744938419,
-        "var_MM": 18469.343263840303,
-        "fixed_MM": 2941.2273543290125,
-        "opex_MM": 21410.570618169317,
-        "ebitda_MM": 14759.856831214873,
+        "FCI_MM": 23242.489141302485,
+        "purchase_MM": 7403.24546625338,
+        "WC_MM": 2708.564410489154,
+        "revenue_MM": 36594.592489869035,
+        "var_MM": 18604.957634396516,
+        "fixed_MM": 3005.115291473326,
+        "opex_MM": 21610.07292586984,
+        "ebitda_MM": 14984.519563999193,
         "labor_MM": 716.0726001057045,
         "workers": 19,
-        "NPV_MM": 38159.66580681866,
-        "MIRR_pct": 23.713238119773482,
-        "payback_yr": 2.466465931322751,
-        "payback_disc_yr": 2.785745652761785,
+        "NPV_MM": 38409.33204139662,
+        "MIRR_pct": 23.43508450653249,
+        "payback_yr": 2.5071354145379097,
+        "payback_disc_yr": 2.836393722933898,
         "reconciliation": {
-          "FCI_MILP_MM": 22443.889926998567,
-          "FCI_TEA_MM": 22443.889926998567,
-          "FCI_gap_pct": 0.0,
-          "contrib_MILP_MM": 17701.08418554388,
-          "contrib_TEA_MM": 17701.084185543885,
-          "contrib_gap_MM": 3.637978807091713e-12,
-          "contrib_gap_pct": 1.005788171063942e-14
+          "FCI_MILP_MM": 23242.48914130249,
+          "FCI_TEA_MM": 23242.489141302485,
+          "FCI_gap_pct": 1.5652277107562174e-14,
+          "contrib_MILP_MM": 17989.63485547252,
+          "contrib_TEA_MM": 17989.63485547252,
+          "contrib_gap_MM": 0.0,
+          "contrib_gap_pct": 0.0
         }
       }
     },
@@ -1811,7 +1811,7 @@
   },
   "H_stage2_dynamic": {
     "central_v15": {
-      "elapsed_s": 49.76,
+      "elapsed_s": 42.71,
       "acetifier_nom_m3": 10.0,
       "p206_4ode": {
         "chiller_normal": {
@@ -1986,17 +1986,17 @@
         "d_pec_total_MM": 1225.52,
         "d_fci_total_MM": 3847.51,
         "holiday_opex_MM": 9.0,
-        "spoil_frac_nom_pct": 0.125,
-        "spoil_frac_fluv_pct": 0.187
+        "spoil_frac_nom_pct": 0.244,
+        "spoil_frac_fluv_pct": 0.363
       },
       "certified_e2_tea": {
-        "FCI_E1_MM": 22443.89,
-        "FCI_E2_MM": 26291.4,
-        "NPV_E1_MM": 38148.63,
-        "NPV_E2_MM": 33883.88,
-        "MIRR_E2_pct": 21.13,
-        "NPV_E2_fluvial16h_MM": 33842.33,
-        "MIRR_E2_fluvial16h_pct": 21.12
+        "FCI_E1_MM": 23242.49,
+        "FCI_E2_MM": 27090.0,
+        "NPV_E1_MM": 38409.33,
+        "NPV_E2_MM": 34061.85,
+        "MIRR_E2_pct": 20.93,
+        "NPV_E2_fluvial16h_MM": 33979.71,
+        "MIRR_E2_fluvial16h_pct": 20.91
       }
     },
     "scale_b_full_v15": {
@@ -2186,6 +2186,195 @@
         "MIRR_E2_pct": 18.31,
         "NPV_E2_fluvial16h_MM": 41658.98,
         "MIRR_E2_fluvial16h_pct": 18.31
+      }
+    },
+    "central_no_spec": {
+      "elapsed_s": 42.11,
+      "acetifier_nom_m3": 10.0,
+      "p206_4ode": {
+        "chiller_normal": {
+          "unit": "P-206",
+          "scenario": "Chiller 7.5 C (100%)",
+          "duration_h": 12.6,
+          "completed": true,
+          "T_max_c": 30.13,
+          "HG_max_kw": 25.63,
+          "HL_cap_kw": 44.1,
+          "HL_HG_ratio": 1.72,
+          "area_req_m2": 2.91,
+          "stable": true,
+          "verdict": "ESTABLE (HL/HG >= 1,25)"
+        },
+        "chiller_derated": {
+          "unit": "P-206",
+          "scenario": "Chiller 7.5 C (50%)",
+          "duration_h": 12.26,
+          "completed": true,
+          "T_max_c": 32.33,
+          "HG_max_kw": 27.02,
+          "HL_cap_kw": 22.05,
+          "HL_HG_ratio": 0.82,
+          "area_req_m2": 3.06,
+          "stable": false,
+          "verdict": "RIESGO AROMAS (>32 °C)"
+        },
+        "tropical_tower": {
+          "unit": "P-206",
+          "scenario": "Tropical cooling tower (28 C)",
+          "duration_h": 13.91,
+          "completed": true,
+          "T_max_c": 36.93,
+          "HG_max_kw": 23.77,
+          "HL_cap_kw": 7.2,
+          "HL_HG_ratio": 0.3,
+          "area_req_m2": 16.51,
+          "stable": false,
+          "verdict": "FALLA TÉRMICA (>35 °C)"
+        }
+      },
+      "p404_7ode": {
+        "chiller_normal": {
+          "unit": "P-404",
+          "scenario": "Chiller 7.5 C (100%, 10 m3)",
+          "duration_h": 24.73,
+          "completed": true,
+          "T_max_c": 30.06,
+          "HG_max_kw": 44.08,
+          "HL_cap_kw": 68.6,
+          "HL_HG_ratio": 1.56,
+          "area_req_m2": 2.5,
+          "stable": true,
+          "verdict": "ESTABLE (HL/HG >= 1,25)"
+        },
+        "chiller_derated": {
+          "unit": "P-404",
+          "scenario": "Chiller 7.5 C (50%, 10 m3)",
+          "duration_h": 35.56,
+          "completed": true,
+          "T_max_c": 31.81,
+          "HG_max_kw": 36.99,
+          "HL_cap_kw": 34.3,
+          "HL_HG_ratio": 0.93,
+          "area_req_m2": 2.1,
+          "stable": false,
+          "verdict": "SUBDIMENSIONADO (ciclo 35.6 h)"
+        },
+        "tropical_tower": {
+          "unit": "P-404",
+          "scenario": "Tropical cooling tower (28 C, 10 m3)",
+          "duration_h": 36.0,
+          "completed": false,
+          "T_max_c": 33.7,
+          "HG_max_kw": 36.08,
+          "HL_cap_kw": 11.2,
+          "HL_HG_ratio": 0.31,
+          "area_req_m2": 12.53,
+          "stable": false,
+          "verdict": "COLAPSO TÉRMICO Acetobacter (>33 °C)"
+        }
+      },
+      "anoxic_6ode": {
+        "normal_0s": {
+          "scenario": "normal_0s",
+          "duration_h": 23.21,
+          "completed": true,
+          "survival_pct": 100.0,
+          "min_O_mgL": 2.7517,
+          "peak_cool_kw": 34.46,
+          "avg_cool_kw": 31.1
+        },
+        "genset_5s": {
+          "scenario": "genset_5s",
+          "duration_h": 23.21,
+          "completed": true,
+          "survival_pct": 100.01,
+          "min_O_mgL": 1.6966,
+          "peak_cool_kw": 34.46,
+          "avg_cool_kw": 31.1
+        },
+        "blackout_45s": {
+          "scenario": "blackout_45s",
+          "duration_h": 48.0,
+          "completed": false,
+          "survival_pct": 6.8,
+          "min_O_mgL": 0.0003,
+          "peak_cool_kw": 31.7,
+          "avg_cool_kw": 9.79
+        }
+      },
+      "i2f_refutation": {
+        "duration_h": 46.353523693808214,
+        "T_max_c": 17.009322013633863,
+        "HG_max_kw": 7.753586702910459,
+        "HL_cap_185c_kw": 17.6,
+        "HL_HG_ratio": 2.2699172233920466,
+        "nf_moresi_full_pulp": 4.4274297539493155,
+        "extra_fermenters_req": 3.0,
+        "extra_cool_sens_amb_mj_batch": 231.42173421814516,
+        "extra_elec_kwh_per_t_pulp": 2.566441460045891
+      },
+      "des_peak_may": [
+        {
+          "scenario": "Unmitigated (No Peak-Shaving)",
+          "fruit_proc_t": 611.6,
+          "spoilage_t": 17.57,
+          "spoilage_ci95": 5.78,
+          "peak_kw_mean": 85.72,
+          "peak_kw_p95": 91.67,
+          "hours_above_95": 0.01,
+          "peak_cool_p95": 95.78,
+          "cip_wait_h": 28.31,
+          "blocked_h": 0.0,
+          "zero_runs": 0.7,
+          "oak_peak_m3_nom": 0.0
+        },
+        {
+          "scenario": "VBA Off-Peak + Holiday Shift",
+          "fruit_proc_t": 621.66,
+          "spoilage_t": 8.13,
+          "spoilage_ci95": 3.38,
+          "peak_kw_mean": 89.69,
+          "peak_kw_p95": 101.93,
+          "hours_above_95": 0.71,
+          "peak_cool_p95": 89.74,
+          "cip_wait_h": 33.7,
+          "blocked_h": 0.0,
+          "zero_runs": 0.8,
+          "oak_peak_m3_nom": 0.0
+        },
+        {
+          "scenario": "VBA Off-Peak + 16 h Fluvial Transit Stress",
+          "fruit_proc_t": 622.99,
+          "spoilage_t": 10.81,
+          "spoilage_ci95": 3.63,
+          "peak_kw_mean": 89.53,
+          "peak_kw_p95": 101.27,
+          "hours_above_95": 0.56,
+          "peak_cool_p95": 88.48,
+          "cip_wait_h": 32.82,
+          "blocked_h": 0.0,
+          "zero_runs": 0.7667,
+          "oak_peak_m3_nom": 0.0
+        }
+      ],
+      "stage2_upgrades": {
+        "d_pec_genset_MM": 6.0,
+        "d_pec_chiller_MM": 10.0,
+        "d_pec_oak316_MM": 0.0,
+        "d_pec_total_MM": 16.0,
+        "d_fci_total_MM": 50.23,
+        "holiday_opex_MM": 9.0,
+        "spoil_frac_nom_pct": 0.125,
+        "spoil_frac_fluv_pct": 0.167
+      },
+      "certified_e2_tea": {
+        "FCI_E1_MM": 16771.51,
+        "FCI_E2_MM": 16821.74,
+        "NPV_E1_MM": 3282.3,
+        "NPV_E2_MM": 3160.95,
+        "MIRR_E2_pct": 12.07,
+        "NPV_E2_fluvial16h_MM": 3150.5,
+        "MIRR_E2_fluvial16h_pct": 12.07
       }
     }
   },
@@ -2680,127 +2869,141 @@
     "carrageenan_phase_map": [
       {
         "yield_kg_tcc": 1.32,
-        "price_COP_kg": 150000.0,
+        "price_COP_kg": 150000,
         "selected_enzyme": "no",
         "enz_kg_yr": 0.0,
-        "margin_MM": 22991.9,
-        "NPV_MM": 75532.1
+        "NPV_MM": 3282.3,
+        "delta_NPV_vs_base_MM": 0.0,
+        "gap_pct": 30.49
       },
       {
         "yield_kg_tcc": 1.32,
-        "price_COP_kg": 300000.0,
+        "price_COP_kg": 300000,
         "selected_enzyme": "no",
         "enz_kg_yr": 0.0,
-        "margin_MM": 23633.8,
-        "NPV_MM": 77520.4
+        "NPV_MM": 3282.3,
+        "delta_NPV_vs_base_MM": 0.0,
+        "gap_pct": 28.84
       },
       {
         "yield_kg_tcc": 1.32,
-        "price_COP_kg": 500000.0,
-        "selected_enzyme": "Carr+SD 1200 t/a",
-        "enz_kg_yr": 912.4,
-        "margin_MM": 15477.6,
-        "NPV_MM": 48523.6
+        "price_COP_kg": 500000,
+        "selected_enzyme": "no",
+        "enz_kg_yr": 0.0,
+        "NPV_MM": 3282.3,
+        "delta_NPV_vs_base_MM": 0.0,
+        "gap_pct": 75.28
       },
       {
         "yield_kg_tcc": 2.0,
-        "price_COP_kg": 150000.0,
+        "price_COP_kg": 150000,
         "selected_enzyme": "no",
         "enz_kg_yr": 0.0,
-        "margin_MM": 22834.9,
-        "NPV_MM": 75780.3
+        "NPV_MM": 3282.3,
+        "delta_NPV_vs_base_MM": 0.0,
+        "gap_pct": 36.53
       },
       {
         "yield_kg_tcc": 2.0,
-        "price_COP_kg": 300000.0,
+        "price_COP_kg": 300000,
         "selected_enzyme": "no",
         "enz_kg_yr": 0.0,
-        "margin_MM": 16545.0,
-        "NPV_MM": 51786.7
+        "NPV_MM": 3282.3,
+        "delta_NPV_vs_base_MM": 0.0,
+        "gap_pct": 74.8
       },
       {
         "yield_kg_tcc": 2.0,
-        "price_COP_kg": 500000.0,
-        "selected_enzyme": "Carr+SD 1200 t/a",
-        "enz_kg_yr": 3273.8,
-        "margin_MM": 18082.8,
-        "NPV_MM": 58126.9
-      },
-      {
-        "yield_kg_tcc": 3.0,
-        "price_COP_kg": 150000.0,
+        "price_COP_kg": 500000,
         "selected_enzyme": "no",
         "enz_kg_yr": 0.0,
-        "margin_MM": 16000.3,
-        "NPV_MM": 51036.8
+        "NPV_MM": 3282.3,
+        "delta_NPV_vs_base_MM": 0.0,
+        "gap_pct": 60.57
       },
       {
         "yield_kg_tcc": 3.0,
-        "price_COP_kg": 300000.0,
+        "price_COP_kg": 150000,
         "selected_enzyme": "no",
-        "enz_kg_yr": -0.0,
-        "margin_MM": 15713.0,
-        "NPV_MM": 50721.0
+        "enz_kg_yr": 0.0,
+        "NPV_MM": 3282.3,
+        "delta_NPV_vs_base_MM": 0.0,
+        "gap_pct": 28.84
       },
       {
         "yield_kg_tcc": 3.0,
-        "price_COP_kg": 500000.0,
-        "selected_enzyme": "Carr+Lyo 1200 t/a",
-        "enz_kg_yr": 6904.5,
-        "margin_MM": 15374.1,
-        "NPV_MM": 47289.6
+        "price_COP_kg": 300000,
+        "selected_enzyme": "no",
+        "enz_kg_yr": 0.0,
+        "NPV_MM": 3282.3,
+        "delta_NPV_vs_base_MM": 0.0,
+        "gap_pct": 68.31
+      },
+      {
+        "yield_kg_tcc": 3.0,
+        "price_COP_kg": 500000,
+        "selected_enzyme": "no",
+        "enz_kg_yr": 0.0,
+        "NPV_MM": 3282.3,
+        "delta_NPV_vs_base_MM": 0.0,
+        "gap_pct": 99.63
       }
     ],
     "multiscale_v15": [
       {
         "scale_mult": 0.5,
         "label": "0.62 t/h (0.5x)",
-        "fruit_t": 2772.0,
-        "FCI_MM": 38602.5,
-        "NPV_MM": 81287.8,
-        "MIRR_pct": 26.38,
-        "npv_per_fci": 2.11,
-        "spec_share_rev_pct": 64.9
+        "fruit_t": 2297.0,
+        "FCI_MM": 17826.3,
+        "NPV_MM": 8915.3,
+        "MIRR_pct": 15.08,
+        "npv_per_fci": 0.5,
+        "spec_share_rev_pct": 74.9,
+        "gap_pct": 10.36
       },
       {
         "scale_mult": 1.0,
         "label": "1.25 t/h (1x Central)",
-        "fruit_t": 3185.0,
-        "FCI_MM": 47629.5,
-        "NPV_MM": 86939.5,
-        "MIRR_pct": 24.72,
-        "npv_per_fci": 1.83,
-        "spec_share_rev_pct": 63.0
+        "fruit_t": 2439.0,
+        "FCI_MM": 23242.5,
+        "NPV_MM": 38408.9,
+        "MIRR_pct": 23.43,
+        "npv_per_fci": 1.65,
+        "spec_share_rev_pct": 76.5,
+        "gap_pct": 6.09
       },
       {
         "scale_mult": 2.0,
         "label": "2.5 t/h (2x)",
-        "fruit_t": 2838.0,
-        "FCI_MM": 49219.5,
-        "NPV_MM": 103880.5,
-        "MIRR_pct": 26.52,
-        "npv_per_fci": 2.11,
-        "spec_share_rev_pct": 58.6
+        "fruit_t": 1255.0,
+        "FCI_MM": 24230.6,
+        "NPV_MM": 42726.6,
+        "MIRR_pct": 24.13,
+        "npv_per_fci": 1.76,
+        "spec_share_rev_pct": 82.3,
+        "gap_pct": 70.31
       },
       {
         "scale_mult": 5.0,
         "label": "6.2 t/h (5x)",
-        "fruit_t": 4777.0,
-        "FCI_MM": 50884.0,
-        "NPV_MM": 108668.2,
-        "MIRR_pct": 26.51,
-        "npv_per_fci": 2.14,
-        "spec_share_rev_pct": 55.3
+        "fruit_t": 1255.0,
+        "FCI_MM": 24230.6,
+        "NPV_MM": 42726.6,
+        "MIRR_pct": 24.13,
+        "npv_per_fci": 1.76,
+        "spec_share_rev_pct": 82.3,
+        "gap_pct": 177.59
       },
       {
         "scale_mult": 16.0,
         "label": "20 t/h (16x Numbering-up)",
-        "fruit_t": 2012.0,
-        "FCI_MM": 53219.2,
-        "NPV_MM": 93051.0,
-        "MIRR_pct": 24.28,
-        "npv_per_fci": 1.75,
-        "spec_share_rev_pct": 60.2
+        "fruit_t": 239.0,
+        "FCI_MM": 44202.0,
+        "NPV_MM": 64828.0,
+        "MIRR_pct": 22.54,
+        "npv_per_fci": 1.47,
+        "spec_share_rev_pct": 76.1,
+        "gap_pct": 95.74
       }
     ],
     "hub_spoke_thresholds": {
@@ -2946,11 +3149,38 @@
     "scale_b_full": "/home/antigravity/corsano/modelos_pina/TEA_excel_v15/TEA_v15_ScaleB_Full.xlsx"
   },
   "L_mga_social_summary": {
-    "fci_econ_MM": 21558.9,
-    "vpns_MM": 72798.8,
-    "tirs_pct": 82.82,
+    "base_no_spec": {
+      "fci_econ_MM": 13752.6,
+      "excise_transfer_MM": 2370.4,
+      "rev_econ_MM": 11391.5,
+      "var_econ_MM": 2580.9,
+      "fix_econ_MM": 1724.4,
+      "carbon_ext_MM": -85.9,
+      "econ_ebitda_MM": 7000.3,
+      "sdr_pct": 9.0,
+      "vpns_MM": 28529.3,
+      "tirs_pct": 49.83,
+      "rbc": 3.86
+    },
+    "exploratory_spec": {
+      "fci_econ_MM": 21558.9,
+      "excise_transfer_MM": 2370.4,
+      "rev_econ_MM": 34361.9,
+      "var_econ_MM": 13684.1,
+      "fix_econ_MM": 2254.3,
+      "carbon_ext_MM": -513.0,
+      "econ_ebitda_MM": 17910.6,
+      "sdr_pct": 9.0,
+      "vpns_MM": 86059.0,
+      "tirs_pct": 82.82,
+      "rbc": 7.91
+    },
+    "fci_econ_MM": 13752.6,
+    "vpns_MM": 28529.3,
+    "tirs_pct": 49.83,
     "excise_transfer_MM": 2370.4,
-    "carbon_benefit_MM": -513.0
+    "carbon_benefit_MM": -85.9,
+    "sdr_pct": 9.0
   },
   "M_reviewer2_hardening": {
     "tight_gap_flagship": {
@@ -3101,5 +3331,470 @@
         "MIRR_E2_pct": 18.2
       }
     ]
+  },
+  "N_revisor2_v4_campaign": {
+    "N1_H1_non_strawman": {
+      "simultaneous_base": {
+        "margin_MM": 2513.04,
+        "FCI_MM": 16771.5,
+        "NPV_MM": 3282.3,
+        "MIRR_pct": 12.15,
+        "gap_pct": 32.102
+      },
+      "six_sequential_orders": [
+        {
+          "order": "pulp -> peel -> leaves",
+          "acetifier": "10 m³",
+          "margin_MM": 2399.91,
+          "FCI_MM": 17210.3,
+          "NPV_MM": 2781.6,
+          "MIRR_pct": 11.8
+        },
+        {
+          "order": "pulp -> leaves -> peel",
+          "acetifier": "10 m³",
+          "margin_MM": 2413.57,
+          "FCI_MM": 17181.5,
+          "NPV_MM": 2838.9,
+          "MIRR_pct": 11.84
+        },
+        {
+          "order": "peel -> pulp -> leaves",
+          "acetifier": "10 m³",
+          "margin_MM": 2162.6,
+          "FCI_MM": 18178.5,
+          "NPV_MM": 1723.5,
+          "MIRR_pct": 11.08
+        },
+        {
+          "order": "peel -> leaves -> pulp",
+          "acetifier": "10 m³",
+          "margin_MM": 2511.1,
+          "FCI_MM": 16771.5,
+          "NPV_MM": 3274.7,
+          "MIRR_pct": 12.15
+        },
+        {
+          "order": "leaves -> pulp -> peel",
+          "acetifier": "10 m³",
+          "margin_MM": 2513.1,
+          "FCI_MM": 16771.5,
+          "NPV_MM": 3282.5,
+          "MIRR_pct": 12.15
+        },
+        {
+          "order": "leaves -> peel -> pulp",
+          "acetifier": "10 m³",
+          "margin_MM": 2510.99,
+          "FCI_MM": 15123.4,
+          "NPV_MM": 3998.1,
+          "MIRR_pct": 12.85
+        }
+      ],
+      "best_sequential": {
+        "order": "leaves -> peel -> pulp",
+        "acetifier": "10 m³",
+        "margin_MM": 2510.99,
+        "FCI_MM": 15123.4,
+        "NPV_MM": 3998.1,
+        "MIRR_pct": 12.85
+      },
+      "iterative_2pass": {
+        "margin_MM": 2411.48,
+        "FCI_MM": 15533.4,
+        "NPV_MM": 3554.5,
+        "MIRR_pct": 12.49
+      },
+      "expert_heuristic": {
+        "margin_MM": 2511.78,
+        "FCI_MM": 16771.5,
+        "NPV_MM": 3277.4,
+        "MIRR_pct": 12.15
+      },
+      "seasonality_regimes": {
+        "market_limited": {
+          "R_mkt_ratio": 0.2,
+          "sim_margin_MM": 2513.04,
+          "flat_eval_margin_MM": 2511.78,
+          "sim_NPV_MM": 3282.3,
+          "flat_eval_NPV_MM": 3277.4,
+          "loss_pct": 0.05
+        },
+        "capacity_limited": {
+          "R_mkt_ratio": 1.0,
+          "sim_margin_MM": 8531.32,
+          "flat_eval_margin_MM": 7044.65,
+          "sim_NPV_MM": 22403.3,
+          "flat_eval_NPV_MM": 17316.3,
+          "loss_pct": 17.43
+        }
+      }
+    },
+    "N2_freight_and_leaves": {
+      "bulk_vinegar_freight": [
+        {
+          "freight_COP_L": 0,
+          "net_vin_price_L": 2200,
+          "vin_m3": 3000.0,
+          "FCI_MM": 16771.5,
+          "NPV_MM": 3282.3,
+          "MIRR_pct": 12.15
+        },
+        {
+          "freight_COP_L": 250,
+          "net_vin_price_L": 1950,
+          "vin_m3": 3000.0,
+          "FCI_MM": 16771.5,
+          "NPV_MM": 517.4,
+          "MIRR_pct": 10.36
+        },
+        {
+          "freight_COP_L": 450,
+          "net_vin_price_L": 1750,
+          "vin_m3": 3000.0,
+          "FCI_MM": 16771.5,
+          "NPV_MM": -1694.4,
+          "MIRR_pct": 8.77
+        }
+      ],
+      "choco_leaf_density": [
+        {
+          "leaf_density_t_ha": 125,
+          "avail_leaves_t": 32469.0,
+          "leaves_used_t": 3751.0,
+          "FCI_MM": 16771.5,
+          "NPV_MM": 3282.3,
+          "MIRR_pct": 12.15
+        },
+        {
+          "leaf_density_t_ha": 80,
+          "avail_leaves_t": 20780.0,
+          "leaves_used_t": 3751.0,
+          "FCI_MM": 16771.5,
+          "NPV_MM": 3280.6,
+          "MIRR_pct": 12.15
+        },
+        {
+          "leaf_density_t_ha": 40,
+          "avail_leaves_t": 10390.0,
+          "leaves_used_t": 3751.0,
+          "FCI_MM": 16771.5,
+          "NPV_MM": 3190.4,
+          "MIRR_pct": 12.1
+        }
+      ]
+    },
+    "N3_H2_flexibility": {
+      "nominal_delta_supply_pct": 20.0,
+      "zni_diesel_backup_F": 1.0,
+      "autonomy_100pct_F": 1.0,
+      "autonomy_100pct_base_NPV_MM": -5708.3,
+      "autonomy_100pct_base_FCI_MM": 2532.1
+    },
+    "elapsed_s": 453.8,
+    "N4_clean_carr_and_multiscale": {
+      "carrageenan_phase_map": [
+        {
+          "yield_kg_tcc": 1.32,
+          "price_COP_kg": 150000,
+          "selected_enzyme": "no",
+          "enz_kg_yr": 0.0,
+          "NPV_MM": 3282.3,
+          "delta_NPV_vs_base_MM": 0.0,
+          "gap_pct": 30.49
+        },
+        {
+          "yield_kg_tcc": 1.32,
+          "price_COP_kg": 300000,
+          "selected_enzyme": "no",
+          "enz_kg_yr": 0.0,
+          "NPV_MM": 3282.3,
+          "delta_NPV_vs_base_MM": 0.0,
+          "gap_pct": 28.84
+        },
+        {
+          "yield_kg_tcc": 1.32,
+          "price_COP_kg": 500000,
+          "selected_enzyme": "no",
+          "enz_kg_yr": 0.0,
+          "NPV_MM": 3282.3,
+          "delta_NPV_vs_base_MM": 0.0,
+          "gap_pct": 75.28
+        },
+        {
+          "yield_kg_tcc": 2.0,
+          "price_COP_kg": 150000,
+          "selected_enzyme": "no",
+          "enz_kg_yr": 0.0,
+          "NPV_MM": 3282.3,
+          "delta_NPV_vs_base_MM": 0.0,
+          "gap_pct": 36.53
+        },
+        {
+          "yield_kg_tcc": 2.0,
+          "price_COP_kg": 300000,
+          "selected_enzyme": "no",
+          "enz_kg_yr": 0.0,
+          "NPV_MM": 3282.3,
+          "delta_NPV_vs_base_MM": 0.0,
+          "gap_pct": 74.8
+        },
+        {
+          "yield_kg_tcc": 2.0,
+          "price_COP_kg": 500000,
+          "selected_enzyme": "no",
+          "enz_kg_yr": 0.0,
+          "NPV_MM": 3282.3,
+          "delta_NPV_vs_base_MM": 0.0,
+          "gap_pct": 60.57
+        },
+        {
+          "yield_kg_tcc": 3.0,
+          "price_COP_kg": 150000,
+          "selected_enzyme": "no",
+          "enz_kg_yr": 0.0,
+          "NPV_MM": 3282.3,
+          "delta_NPV_vs_base_MM": 0.0,
+          "gap_pct": 28.84
+        },
+        {
+          "yield_kg_tcc": 3.0,
+          "price_COP_kg": 300000,
+          "selected_enzyme": "no",
+          "enz_kg_yr": 0.0,
+          "NPV_MM": 3282.3,
+          "delta_NPV_vs_base_MM": 0.0,
+          "gap_pct": 68.31
+        },
+        {
+          "yield_kg_tcc": 3.0,
+          "price_COP_kg": 500000,
+          "selected_enzyme": "no",
+          "enz_kg_yr": 0.0,
+          "NPV_MM": 3282.3,
+          "delta_NPV_vs_base_MM": 0.0,
+          "gap_pct": 99.63
+        }
+      ],
+      "multiscale_clean": [
+        {
+          "scale_mult": 0.5,
+          "label": "0.62 t/h (0.5x)",
+          "fruit_t": 2297.0,
+          "FCI_MM": 17826.3,
+          "NPV_MM": 8915.3,
+          "MIRR_pct": 15.08,
+          "npv_per_fci": 0.5,
+          "spec_share_rev_pct": 74.9,
+          "gap_pct": 10.36
+        },
+        {
+          "scale_mult": 1.0,
+          "label": "1.25 t/h (1x Central)",
+          "fruit_t": 2439.0,
+          "FCI_MM": 23242.5,
+          "NPV_MM": 38408.9,
+          "MIRR_pct": 23.43,
+          "npv_per_fci": 1.65,
+          "spec_share_rev_pct": 76.5,
+          "gap_pct": 6.09
+        },
+        {
+          "scale_mult": 2.0,
+          "label": "2.5 t/h (2x)",
+          "fruit_t": 1255.0,
+          "FCI_MM": 24230.6,
+          "NPV_MM": 42726.6,
+          "MIRR_pct": 24.13,
+          "npv_per_fci": 1.76,
+          "spec_share_rev_pct": 82.3,
+          "gap_pct": 70.31
+        },
+        {
+          "scale_mult": 5.0,
+          "label": "6.2 t/h (5x)",
+          "fruit_t": 1255.0,
+          "FCI_MM": 24230.6,
+          "NPV_MM": 42726.6,
+          "MIRR_pct": 24.13,
+          "npv_per_fci": 1.76,
+          "spec_share_rev_pct": 82.3,
+          "gap_pct": 177.59
+        },
+        {
+          "scale_mult": 16.0,
+          "label": "20 t/h (16x Numbering-up)",
+          "fruit_t": 239.0,
+          "FCI_MM": 44202.0,
+          "NPV_MM": 64828.0,
+          "MIRR_pct": 22.54,
+          "npv_per_fci": 1.47,
+          "spec_share_rev_pct": 76.1,
+          "gap_pct": 95.74
+        }
+      ]
+    },
+    "N5_mirr_and_des_conv": {
+      "des_ci95_convergence": [
+        {
+          "n_reps": 10,
+          "spoilage_mean_t": 9.937,
+          "spoilage_ci95_t": 8.683,
+          "rel_ci95_pct": 87.39,
+          "peak_kw_p95": 110.1
+        },
+        {
+          "n_reps": 20,
+          "spoilage_mean_t": 7.382,
+          "spoilage_ci95_t": 4.64,
+          "rel_ci95_pct": 62.86,
+          "peak_kw_p95": 107.9
+        },
+        {
+          "n_reps": 30,
+          "spoilage_mean_t": 8.133,
+          "spoilage_ci95_t": 3.379,
+          "rel_ci95_pct": 41.55,
+          "peak_kw_p95": 107.2
+        },
+        {
+          "n_reps": 50,
+          "spoilage_mean_t": 7.647,
+          "spoilage_ci95_t": 2.309,
+          "rel_ci95_pct": 30.2,
+          "peak_kw_p95": 108.0
+        }
+      ],
+      "stress_base_no_spec": [
+        {
+          "scenario": "Base (r=10%, WC=30 d)",
+          "wacc_real_pct": 10.0,
+          "wc_days": 30,
+          "WC_total_MM": 639.1,
+          "NPV_E2_MM": 3161.0,
+          "IRR_pct": 14.79,
+          "MIRR_reinv10_pct": 12.07
+        },
+        {
+          "scenario": "PDET Risk (r=12%, WC=30 d)",
+          "wacc_real_pct": 12.0,
+          "wc_days": 30,
+          "WC_total_MM": 639.1,
+          "NPV_E2_MM": 1707.8,
+          "IRR_pct": 14.79,
+          "MIRR_reinv10_pct": 12.21
+        },
+        {
+          "scenario": "High ZNI WACC (r=15%, WC=30 d)",
+          "wacc_real_pct": 15.0,
+          "wc_days": 30,
+          "WC_total_MM": 639.1,
+          "NPV_E2_MM": -116.7,
+          "IRR_pct": 14.79,
+          "MIRR_reinv10_pct": 12.41
+        },
+        {
+          "scenario": "Retail WC (r=10%, WC=90 d)",
+          "wacc_real_pct": 10.0,
+          "wc_days": 90,
+          "WC_total_MM": 1917.3,
+          "NPV_E2_MM": 2491.8,
+          "IRR_pct": 13.47,
+          "MIRR_reinv10_pct": 11.55
+        },
+        {
+          "scenario": "PDET + Retail WC (r=12%, WC=90 d)",
+          "wacc_real_pct": 12.0,
+          "wc_days": 90,
+          "WC_total_MM": 1917.3,
+          "NPV_E2_MM": 978.1,
+          "IRR_pct": 13.47,
+          "MIRR_reinv10_pct": 11.69
+        },
+        {
+          "scenario": "High WACC + Retail WC (r=15%, WC=90 d)",
+          "wacc_real_pct": 15.0,
+          "wc_days": 90,
+          "WC_total_MM": 1917.3,
+          "NPV_E2_MM": -912.2,
+          "IRR_pct": 13.47,
+          "MIRR_reinv10_pct": 11.9
+        },
+        {
+          "scenario": "Extreme Stress (r=15%, WC=90 d, -15% spec. price)",
+          "wacc_real_pct": 15.0,
+          "wc_days": 90,
+          "WC_total_MM": 1917.3,
+          "NPV_E2_MM": -912.2,
+          "IRR_pct": 13.47,
+          "MIRR_reinv10_pct": 11.9
+        }
+      ],
+      "stress_exploratory_spec": [
+        {
+          "scenario": "Base (r=10%, WC=30 d)",
+          "wacc_real_pct": 10.0,
+          "wc_days": 30,
+          "WC_total_MM": 2731.2,
+          "NPV_E2_MM": 34061.5,
+          "IRR_pct": 39.41,
+          "MIRR_reinv10_pct": 20.56
+        },
+        {
+          "scenario": "PDET Risk (r=12%, WC=30 d)",
+          "wacc_real_pct": 12.0,
+          "wc_days": 30,
+          "WC_total_MM": 2731.2,
+          "NPV_E2_MM": 29323.6,
+          "IRR_pct": 39.41,
+          "MIRR_reinv10_pct": 20.69
+        },
+        {
+          "scenario": "High ZNI WACC (r=15%, WC=30 d)",
+          "wacc_real_pct": 15.0,
+          "wc_days": 30,
+          "WC_total_MM": 2731.2,
+          "NPV_E2_MM": 23318.4,
+          "IRR_pct": 39.41,
+          "MIRR_reinv10_pct": 20.9
+        },
+        {
+          "scenario": "Retail WC (r=10%, WC=90 d)",
+          "wacc_real_pct": 10.0,
+          "wc_days": 90,
+          "WC_total_MM": 6378.1,
+          "NPV_E2_MM": 32152.2,
+          "IRR_pct": 34.59,
+          "MIRR_reinv10_pct": 19.21
+        },
+        {
+          "scenario": "PDET + Retail WC (r=12%, WC=90 d)",
+          "wacc_real_pct": 12.0,
+          "wc_days": 90,
+          "WC_total_MM": 6378.1,
+          "NPV_E2_MM": 27241.6,
+          "IRR_pct": 34.59,
+          "MIRR_reinv10_pct": 19.36
+        },
+        {
+          "scenario": "High WACC + Retail WC (r=15%, WC=90 d)",
+          "wacc_real_pct": 15.0,
+          "wc_days": 90,
+          "WC_total_MM": 6378.1,
+          "NPV_E2_MM": 21048.6,
+          "IRR_pct": 34.59,
+          "MIRR_reinv10_pct": 19.58
+        },
+        {
+          "scenario": "Extreme Stress (r=15%, WC=90 d, -15% spec. price)",
+          "wacc_real_pct": 15.0,
+          "wc_days": 90,
+          "WC_total_MM": 6378.1,
+          "NPV_E2_MM": 7738.8,
+          "IRR_pct": 22.16,
+          "MIRR_reinv10_pct": 15.45
+        }
+      ]
+    }
   }
 }

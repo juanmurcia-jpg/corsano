@@ -86,7 +86,7 @@ def build_figure():
     ax.text(0.5, 0.968, "Dissertation Structural Traceability: Hypotheses, Objectives, Chapters, and Contributions",
             ha="center", va="center", fontsize=14.5, fontweight="bold", color=NAVY, family="DejaVu Sans")
     ax.text(0.5, 0.938,
-            "Unified Version 3 (Model Architecture v15)  ·  5 Confirmed Hypotheses (H1–H5)  ·  7 Objectives (O1–O7)  ·  6 Chapters + 6 Appendices  ·  13 Contributions (C1–C8, V1–V5)",
+            "Unified Reconciled Base Case + Exploratory Scenarios  ·  4 Hypotheses (H1–H4)  ·  6 Objectives (O1–O6)  ·  6 Chapters + 6 Appendices  ·  13 Contributions (C1–C13)",
             ha="center", va="center", fontsize=8.8, style="italic", color=SLATE, family="DejaVu Sans")
 
     # Column geometry (generous Col 4 width so no text nears right border)
@@ -106,49 +106,47 @@ def build_figure():
         ax.text(cx + cw / 2, 0.897, label, ha="center", va="center",
                 fontsize=8.2, fontweight="bold", color="white", zorder=4, family="DejaVu Sans")
 
-    # Nodes data
+    # Nodes data (Unified Base Case central + Exploratory Scenarios in Sec. 5.12; C1-C13 without V1 collision)
     H_nodes = [
-        ("H1", "Simultaneous vs. Sequential", "Whole-plant MILP > sequential (-545 vs +38,160 MM)", CRIMSON, "#FFF7F7"),
-        ("H2", "Off-Grid Autonomy Cost", "Monotone fossil cut 0–100% (+38.2B to -2.6B COP)", CRIMSON, "#FFF7F7"),
-        ("H3", "Margin–Net GWP Pareto", "Non-dominated front (+2,052 to -1,401 t CO2e/yr)", CRIMSON, "#FFF7F7"),
-        ("H4", "Demand & Fiscal Shield", "Markets + legal specialties beat 2026 excise shock", CRIMSON, "#FFF7F7"),
-        ("H5·v15", "Closed-Loop ZNI Stage 2", "4/7/6-EDO + DES-INOSIM (HL/HG=1.56, <=30s UPS)", PURPLE, "#F5F3FF"),
+        ("H1", "Simultaneous vs. Sequential", "Whole-plant MILP > 6 orders, 2-pass & expert; regime rule", CRIMSON, "#FFF7F7"),
+        ("H2", "Off-Grid Autonomy & Flex.", "Fossil cut 0–100% cost + Swaney–Grossmann flex. index", CRIMSON, "#FFF7F7"),
+        ("H3", "Margin–Net GWP Pareto", "Non-dominated front; abatement <= 250k COP/t CO2e", CRIMSON, "#FFF7F7"),
+        ("H4", "Demand & Fiscal Regime", "Markets & Law 1816 govern base; exploratory pivot", CRIMSON, "#FFF7F7"),
     ]
 
     O_nodes = [
-        ("O1", "Feedstocks & Registry", "6,146 t fruit + 32,469 t leaves; 193 audited params", BLUE, "#F8FAFC"),
-        ("O2", "Kinetics & Unit Models", "M1–M4 trains, 4/7/6-EDO, W1/V1/V2-V3, I3cCarr", BLUE, "#F8FAFC"),
-        ("O3", "Exact GDP->MILP Core", "Continuous-time 24p MILP, Moresi linear, HiGHS=SCIP", BLUE, "#F8FAFC"),
-        ("O4", "TEA, LCA, Risk & Social", "Burk Excel, AR6 LCA, 2-stage stoch, LHS-PRCC, EVEI", BLUE, "#F8FAFC"),
-        ("O5", "Bajo Atrato Optimum", "Balances, H1–H5 proofs, multiscale U/D1/D2/T", BLUE, "#F8FAFC"),
-        ("O6", "Design Rules & Policy", "ZOMAC/PDET policy, transferability, DoE WP1–WP8", BLUE, "#F8FAFC"),
-        ("O7·v15", "0% Closure, E2 & MGA", "0.0000% FCI gap, Stage-2 cert, Hub F_min, MGA VPNS", PURPLE, "#F5F3FF"),
+        ("O1", "Feedstocks & Registry", "6,146 t fruit + leaves; 193 audited params & provenance", BLUE, "#F8FAFC"),
+        ("O2", "Kinetics & Unit Models", "M1–M4 trains, 4/7/6-ODE operability, MS-RO/Xan/Cit", BLUE, "#F8FAFC"),
+        ("O3", "Exact GDP->MILP Core", "24-period MILP, endogenous tanks, 0.0000% closure", BLUE, "#F8FAFC"),
+        ("O4", "TEA, LCA, Risk & MGA", "Burk Excel, AR6 LCA, 2-stage stoch, LHS-PRCC, MGA 9%", BLUE, "#F8FAFC"),
+        ("O5", "Bajo Atrato & Scenarios", "Reconciled Base Optimum, H1–H4, Sec. 5.12 ZNI/Spec.", BLUE, "#F8FAFC"),
+        ("O6", "Design Rules & Roadmap", "Regime rule, ZOMAC/PDET policy, phased WP1–WP8", BLUE, "#F8FAFC"),
     ]
 
     CH_nodes = [
-        ("Ch. 1", "Introduction & Framing", "Fig 1.1 choropleth maps, ZNI gap, H1–H5, O1–O7", NAVY, "#F8FAFC"),
+        ("Ch. 1", "Introduction & Framing", "Fig 1.1 choropleth maps, ZNI gap, H1–H4, O1–O6", NAVY, "#F8FAFC"),
         ("Ch. 2", "Data & Unit Models", "Secs 2.1–2.8 (incl. 2.5.6 ODEs, 2.6.8 Spec/Hub); Eqs 2.1–2.7", NAVY, "#F8FAFC"),
-        ("Ch. 3", "Simultaneous MILP", "Secs 3.1–3.14 (incl. 3.14 v15 loop); Eqs 3.1–3.37; Fig 3.8", NAVY, "#F8FAFC"),
-        ("Ch. 4", "Sustainability & Risk", "Secs 4.1–4.8 (incl. 2026 law, MGA); Eqs 4.1–4.7", NAVY, "#F8FAFC"),
-        ("Ch. 5", "Bajo Atrato Results", "Secs 5.1–5.12 (14 v15 tables, Figs 5.1–5.27); E2 NPV +33.9B", NAVY, "#F8FAFC"),
-        ("Ch. 6", "Discussion & Roadmap", "Secs 6.1–6.7; Table 6.1 DoE WP1–WP8; v12->v15 closure", NAVY, "#F8FAFC"),
-        ("App.A–F", "Formulation & Packages", "Eqs A.1–A.35, 193 refs, Excel TEA, MGA, SuperPro v15", PURPLE, "#F5F3FF"),
+        ("Ch. 3", "Simultaneous MILP", "Secs 3.1–3.14 (tank closure, Stage 1/2); Eqs 3.1–3.37", NAVY, "#F8FAFC"),
+        ("Ch. 4", "Sustainability & Risk", "Secs 4.1–4.8 (AR6 CH4=27, MGA 9% SDR); Eqs 4.1–4.7", NAVY, "#F8FAFC"),
+        ("Ch. 5", "Bajo Atrato Results", "Secs 5.1–5.11 Base Case + Sec. 5.12 Exploratory Scenarios", NAVY, "#F8FAFC"),
+        ("Ch. 6", "Discussion & Roadmap", "Secs 6.1–6.7; unified 2026–2030 roadmap (WP1–WP8)", NAVY, "#F8FAFC"),
+        ("App.A–F", "Formulation & Packages", "Eqs A.1–A.35, 192 refs, Excel TEA, MGA 9%, SuperPro pkg", PURPLE, "#F5F3FF"),
     ]
 
     C_nodes = [
         ("C1", "Whole-plant 4 fractions + leaves + wine opts", TEAL, "#F0FDFA"),
         ("C2", "ZNI energy coupled (boiler, biogas, autonomy)", TEAL, "#F0FDFA"),
         ("C3", "Sugar hub & gasification tested & refuted", TEAL, "#F0FDFA"),
-        ("C4", "Market risk (stoch/CVaR) vs energy flexibility", TEAL, "#F0FDFA"),
+        ("C4", "Market risk (stoch/CVaR) & S–G flexibility", TEAL, "#F0FDFA"),
         ("C5", "Spreadsheet TEA + no-plant LCA + social", TEAL, "#F0FDFA"),
-        ("C6 ★", "Central: Exact seasonal MILP + Moresi linear", TEAL, "#CCFBF1"),
+        ("C6 ★", "Central: Exact MILP + regime seasonality rule", TEAL, "#CCFBF1"),
         ("C7", "Hierarchical design cost & kinetic coupling", TEAL, "#F0FDFA"),
         ("C8", "Audited parameter registry & auto-checks", TEAL, "#F0FDFA"),
-        ("V1·v15", "0.0000% MILP-TEA closure & HiGHS=SCIP", PURPLE, "#F5F3FF"),
-        ("V2·v15", "Legal fiscal shield (W1/V1/V2-V3, no BiB)", PURPLE, "#F5F3FF"),
-        ("V3·v15", "Closed-loop E1<->E2 ZNI (ODEs+DES 16h)", PURPLE, "#F5F3FF"),
-        ("V4·v15", "Green carrageenan I3cCarr & Hub M8/M10/M11", PURPLE, "#F5F3FF"),
-        ("V5·v15", "DNP MGA Phase II (+72.8B) + SuperPro + DoE", PURPLE, "#F5F3FF"),
+        ("C9", "0.0000% MILP–TEA internal closure & HiGHS/SCIP", PURPLE, "#F5F3FF"),
+        ("C10", "Exploratory legal specialties (W1/V1/V2-V3)", PURPLE, "#F5F3FF"),
+        ("C11", "Stage 1<->2 ZNI operability (ODEs + Python DES)", PURPLE, "#F5F3FF"),
+        ("C12", "Green carrageenan I3cCarr & Hub MS-RO/Xan/Cit", PURPLE, "#F5F3FF"),
+        ("C13", "DNP MGA Phase II (9% SDR) + SuperPro + WP1–WP8", PURPLE, "#F5F3FF"),
     ]
 
     # Layout y-positions uniformly within [0.165, 0.862]
@@ -179,18 +177,15 @@ def build_figure():
 
     # Edges: H -> O
     edges_HO = [
-        ("H1", "O2"), ("H1", "O3"), ("H1", "O5"),
+        ("H1", "O2"), ("H1", "O3"), ("H1", "O5"), ("H1", "O6"),
         ("H2", "O3"), ("H2", "O4"), ("H2", "O5"),
         ("H3", "O3"), ("H3", "O4"), ("H3", "O5"),
-        ("H4", "O4"), ("H4", "O5"), ("H4", "O7"),
-        ("H5", "O2"), ("H5", "O3"), ("H5", "O7"),
+        ("H4", "O4"), ("H4", "O5"), ("H4", "O6"),
     ]
     for a, b in edges_HO:
         _, x1, y1, col = pos_H[a]
         x2, _, y2, _ = pos_O[b]
-        is_v15 = (a == "H5" or b == "O7")
-        draw_bezier(ax, x1, y1, x2, y2, PURPLE if is_v15 else CRIMSON,
-                    alpha=0.48 if is_v15 else 0.28, lw=1.4 if is_v15 else 1.05)
+        draw_bezier(ax, x1, y1, x2, y2, CRIMSON, alpha=0.32, lw=1.15)
 
     # Edges: O -> CH
     edges_OCH = [
@@ -198,33 +193,30 @@ def build_figure():
         ("O2", "Ch. 2"), ("O2", "App.A–F"),
         ("O3", "Ch. 3"), ("O3", "App.A–F"),
         ("O4", "Ch. 4"), ("O4", "App.A–F"),
-        ("O5", "Ch. 5"),
+        ("O5", "Ch. 5"), ("O5", "App.A–F"),
         ("O6", "Ch. 6"),
-        ("O7", "Ch. 2"), ("O7", "Ch. 3"), ("O7", "Ch. 4"), ("O7", "Ch. 5"), ("O7", "Ch. 6"), ("O7", "App.A–F"),
     ]
     for a, b in edges_OCH:
         _, x1, y1, col = pos_O[a]
         x2, _, y2, _ = pos_CH[b]
-        is_v15 = (a == "O7")
-        draw_bezier(ax, x1, y1, x2, y2, PURPLE if is_v15 else BLUE,
-                    alpha=0.45 if is_v15 else 0.30, lw=1.35 if is_v15 else 1.1)
+        draw_bezier(ax, x1, y1, x2, y2, BLUE, alpha=0.32, lw=1.15)
 
     # Edges: CH -> C
     edges_CHC = [
         ("Ch. 1", "C1"), ("Ch. 1", "C8"),
-        ("Ch. 2", "C1"), ("Ch. 2", "C2"), ("Ch. 2", "C3"), ("Ch. 2", "C7"), ("Ch. 2", "C8"), ("Ch. 2", "V3"), ("Ch. 2", "V4"),
-        ("Ch. 3", "C1"), ("Ch. 3", "C2"), ("Ch. 3", "C6"), ("Ch. 3", "C8"), ("Ch. 3", "V1"), ("Ch. 3", "V2"), ("Ch. 3", "V3"),
-        ("Ch. 4", "C4"), ("Ch. 4", "C5"), ("Ch. 4", "V2"), ("Ch. 4", "V5"),
-        ("Ch. 5", "C3"), ("Ch. 5", "C4"), ("Ch. 5", "C5"), ("Ch. 5", "C6"), ("Ch. 5", "V1"), ("Ch. 5", "V2"), ("Ch. 5", "V3"), ("Ch. 5", "V4"), ("Ch. 5", "V5"),
-        ("Ch. 6", "C3"), ("Ch. 6", "V5"),
-        ("App.A–F", "C8"), ("App.A–F", "V1"), ("App.A–F", "V3"), ("App.A–F", "V5"),
+        ("Ch. 2", "C1"), ("Ch. 2", "C2"), ("Ch. 2", "C3"), ("Ch. 2", "C7"), ("Ch. 2", "C8"), ("Ch. 2", "C11"), ("Ch. 2", "C12"),
+        ("Ch. 3", "C1"), ("Ch. 3", "C2"), ("Ch. 3", "C6"), ("Ch. 3", "C8"), ("Ch. 3", "C9"), ("Ch. 3", "C10"), ("Ch. 3", "C11"),
+        ("Ch. 4", "C4"), ("Ch. 4", "C5"), ("Ch. 4", "C10"), ("Ch. 4", "C13"),
+        ("Ch. 5", "C3"), ("Ch. 5", "C4"), ("Ch. 5", "C5"), ("Ch. 5", "C6"), ("Ch. 5", "C9"), ("Ch. 5", "C10"), ("Ch. 5", "C11"), ("Ch. 5", "C12"), ("Ch. 5", "C13"),
+        ("Ch. 6", "C3"), ("Ch. 6", "C6"), ("Ch. 6", "C13"),
+        ("App.A–F", "C8"), ("App.A–F", "C9"), ("App.A–F", "C11"), ("App.A–F", "C13"),
     ]
     for a, b in edges_CHC:
         _, x1, y1, _ = pos_CH[a]
         x2, _, y2, col = pos_C[b]
-        is_v15 = b.startswith("V")
-        draw_bezier(ax, x1, y1, x2, y2, PURPLE if is_v15 else TEAL,
-                    alpha=0.38 if is_v15 else 0.24, lw=1.25 if is_v15 else 0.95)
+        is_ext = int(b[1:]) >= 9
+        draw_bezier(ax, x1, y1, x2, y2, PURPLE if is_ext else TEAL,
+                    alpha=0.38 if is_ext else 0.24, lw=1.25 if is_ext else 0.95)
 
     # Bottom Compendium / Q1 Publication Strip (Section 1.7)
     strip_bg = FancyBboxPatch(
@@ -233,19 +225,19 @@ def build_figure():
         facecolor=BG_LIGHT, edgecolor=NAVY, linewidth=1.0, zorder=2
     )
     ax.add_patch(strip_bg)
-    ax.text(0.028, 0.123, "DUAL MONOGRAPH & Q1 COMPENDIUM ALIGNMENT (Section 1.7) — Anchored by Chapter 1 (Framing & Fig. 1.1) and Chapter 6 (Policy & DoE WP1–WP8)",
+    ax.text(0.028, 0.123, "DUAL MONOGRAPH & Q1 COMPENDIUM ALIGNMENT (Section 1.7) — Anchored by Chapter 1 (Framing & Fig. 1.1) and Chapter 6 (Policy & WP1–WP8)",
             fontsize=7.6, fontweight="bold", color=NAVY, va="center", ha="left", zorder=3, family="DejaVu Sans")
 
     papers = [
-        ("Paper 1 · Fermentation Trains, ODE Stability & Green Bromelain",
-         "Scope: Ch. 2 (Secs. 2.5.6, 2.6.8, 2.8) + App. B–C   |   H1, H5 · O1–O2 · C1, C3, C7, V3–V4",
-         "Hierarchical cost (M1–M4), 30 s anoxic limit (6-EDO), HL/HG>=1.25 (7-EDO), I3cCarr vs UF.", TEAL),
-        ("Paper 2 · Exact Seasonal MILP & Closed-Loop Stage-2 ZNI",
-         "Scope: Ch. 3 (Sec. 3.14) + Sec. 5.11 + App. A & F   |   H1, H2, H5 · O3, O7 · C2, C6★, V1, V3",
-         "Exact S×h & Moresi MILP, 0.0000% FCI closure, HiGHS=SCIP (0.024%), DES-INOSIM 16 h fluvial.", BLUE),
-        ("Paper 3 · Fiscal Shield, Net-Zero LCA, Hub Scaling & MGA-DNP",
-         "Scope: Ch. 4 + Ch. 5 (Sec. 5.12) + Ch. 6 + App. D–E   |   H2–H4 · O4–O7 · C4–C5, V2, V4–V5",
-         "Legal 2026 fiscal pivot (+34.9B COP), net-negative GWP, Hub F_min, P(NPV>0)=99.8%, VPNS +72.8B.", PURPLE),
+        ("Paper 1 · Fermentation Trains, ODE Operability & Green Bromelain",
+         "Scope: Ch. 2 (Secs. 2.5.6, 2.6.8, 2.8) + App. B–C   |   H1 · O1–O2 · C1, C3, C7, C11–C12",
+         "Hierarchical cost (M1–M4), 6-ODE aeration sensitivity, 7-ODE HL/HG>=1.25, I3cCarr vs UF.", TEAL),
+        ("Paper 2 · Market-Governed Seasonal MILP & Stage-2 ZNI Coupling",
+         "Scope: Ch. 3 (Sec. 3.14) + Sec. 5.11 + App. A & F   |   H1–H2 · O3, O5 · C2, C6★, C9, C11",
+         "Exact S×h & Moresi MILP, 0.0000% tank closure, 6-order H1, regime rule, Python DES 16 h.", BLUE),
+        ("Paper 3 · Risk, Net-Zero LCA, Exploratory Specialties & MGA (9%)",
+         "Scope: Ch. 4 + Ch. 5 (Sec. 5.12) + Ch. 6 + App. D–E   |   H2–H4 · O4–O6 · C4–C5, C10, C12–C13",
+         "Reconciled Base Case + legal specialty scenarios, net-zero LCA, Hub F_min, DNP MGA (9% SDR).", PURPLE),
     ]
     pw = 0.305
     for idx, (ptitle, pscope, pdesc, pcol) in enumerate(papers):

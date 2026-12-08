@@ -12,7 +12,6 @@ Arpagaus, C., Bless, F., Uhlmann, M., Schiffmann, J., & Bertsch, S. S. (2018). H
 Atashbar, N. Z., Labadie, N., & Prins, C. (2018). Modelling and optimisation of biomass supply chains: A review. International Journal of Production Research, 56(10), 3482–3506. https://doi.org/10.1080/00207543.2017.1343506
 Aui, A., et al. (2021). Evaluating the economic feasibility of cellulosic ethanol: A meta-analysis of techno-economic analysis studies. Renewable and Sustainable Energy Reviews. https://doi.org/10.1016/j.rser.2021.111098
 Bairwa, S. L., et al. (2025). Global pineapple markets and value chains: Dynamics, governance and sustainability challenges. Journal of Scientific Research and Reports, 31(1). https://doi.org/10.9734/jsrr/2025/v31i123835
-Balanzó Guzmán, A., et al. (2021). Is bioeconomic potential shared? An assessment of policy expectations at the regional level in Colombia. Innovation and Development. https://doi.org/10.1080/2157930x.2021.1956713
 Balanzó, A., Nupia, C. M., & Centeno, J. P. (2021). Is bioeconomic potential shared? An assessment of policy expectations at the regional level in Colombia. Innovation and Development, 12(3), 439–462. https://doi.org/10.1080/2157930X.2021.1956713
 Banerjee, S., Ranganathan, V., Patti, A., & Arora, A. (2021). Integrated biorefinery strategy for valorization of pineapple processing waste into high-value products. Waste and Biomass Valorization, 12(10), 5915–5925. https://doi.org/10.1007/s12649-021-01542-7
 Bekatorou, A. (2020). Current industrial vinegar production: Acetators, processes, and consumables. In A. Bekatorou (Ed.), Advances in Vinegar Production (pp. 83–116). CRC Press.
@@ -21,11 +20,11 @@ Burk, C. (2025). Techno-Economic Modeling for Chemical and Bioprocess Innovation
 Bustos, J., et al. (2014). Zonas no interconectadas eléctricamente en Colombia: Problemas y perspectiva. SSRN. https://doi.org/10.2139/ssrn.2603023
 Cai, C., Zhan, X., Zeng, M., et al. (2023). Changing the role of lignin in enzymatic hydrolysis for a sustainable and efficient sugar platform. Renewable and Sustainable Energy Reviews, 184, 113445. https://doi.org/10.1016/j.rser.2023.113445
 Campos, D. A., Coscueta, E. R., Valetti, N. W., Pastrana-Castro, L. M., Teixeira, J. A., Picó, G. A., & Pintado, M. M. (2019). Optimization of bromelain isolation from pineapple byproducts by polysaccharide complex formation. Food Hydrocolloids, 87, 792–804. https://doi.org/10.1016/j.foodhyd.2018.09.009
-Campos, D. A., Ribeiro, A. C., Costa, E. M., Fernandes, J. C., Pintado, M. E., & Oliveira, R. (2019). Optimization of bromelain isolation from pineapple byproducts by polysaccharide complex formation. Food Hydrocolloids, 87, 792–799. https://doi.org/10.1016/j.foodhyd.2018.09.009
 Campos, D. A., Ribeiro, T. B., Teixeira, J. A., Pastrana, L., & Pintado, M. M. (2020). Integral valorization of pineapple (Ananas comosus L.) by-products through a green chemistry approach towards added value ingredients. Foods, 9(1), 60. https://doi.org/10.3390/foods9010060
 Canizales, L., Rojas, F., Pinzón, A. M., & Serrato, J. C. (2020). SuperPro Designer®, user-oriented software used for analyzing the techno-economic feasibility of electrical energy generation from sugarcane vinasse in Colombia. Processes, 8(9), 1180. https://doi.org/10.3390/pr8091180
+Castro, P. M. (2015a). Tightening piecewise McCormick relaxations for bilinear problems. Computers & Chemical Engineering, 72, 300–311. https://doi.org/10.1016/j.compchemeng.2014.03.025
 Castro, P. M., Grossmann, I. E., & Zhang, Q. (2018). Expanding scope and computational challenges in process scheduling. Computers & Chemical Engineering, 114, 14–42. https://doi.org/10.1016/j.compchemeng.2018.01.020
-Castro, P. M., Grossmann, I. E., & Zhang, Q. (2018). Expanding scope and computational challenges in process scheduling. Computers & Chemical Engineering, 114, 14–42. https://doi.org/10.1016/j.compchemeng.2018.01.020
+Catarino, M., & Mendes, A. (2011). Dealcoholizing wine by membrane separation processes. Innovative Food Science & Emerging Technologies, 12(3), 330–337. https://doi.org/10.1016/j.ifset.2011.03.006
 Celis Cabeza, M. V., Toro Ruedas, C. D., & Rodríguez Ordóñez, D. C. (2024). Characterization of pineapple peel (Ananas comosus) Perolera variety as a potential resource for bioethanol production. Revista ION, 37(3). https://doi.org/10.18273/revion.v37n3-2024006
 Chambon, C. L., Chiaramonti, D., Barratt, C. E. R., & Zhang, X. (2020). Techno-economic assessment of biomass gasification-based mini-grids for productive energy applications: The case of rural India. Renewable Energy, 154, 432–444. https://doi.org/10.1016/j.renene.2020.03.002
 Chen, A., Guan, Y. J., Bustamante, M., Uribe, L., Uribe-Lorío, L., Murillo Roos, M., & Liu, Y. (2020). Production of renewable fuel and value-added bioproducts using pineapple leaves in Costa Rica. Biomass and Bioenergy, 141, 105675.
@@ -47,10 +46,10 @@ Decree 1474 of 2025 (Colombia). Legislative Decree of 29 December 2025 adopting 
 Decree 1650 of 2017 (Colombia). Designation of the municipalities most affected by the armed conflict (ZOMAC).
 Decree 957 of 2019 (Colombia). Classification of companies by size according to ordinary revenue.
 Del Fresno, J. M., Cardona, M., Ossorio, P., Loira, I., Escott, C., & Morata, A. (2022). White must extraction methods. In A. Morata (Ed.), White wine technology (pp. 39–48), Academic Press. https://doi.org/10.1016/B978-0-12-823497-6.00013-2
+Departamento Nacional de Planeación (DNP). (2022). Resolución 1092 de 2022: Por la cual se adopta la Tasa Social de Descuento (9% efectiva anual real) como parámetro para la evaluación de proyectos de inversión del sector público. Diario Oficial, Bogotá, Colombia.
 Departamento Nacional de Planeación (DNP). (2023). Documento Conceptual de la Metodología General Ajustada (MGA Web) y Razones Precio-Cuenta (RPC) para la Evaluación Económica y Social de Proyectos de Inversión Pública en Colombia. DNP.
 DIAN (2025). Resolution 000238: value of the tax unit (UVT) for 2026.
 DIAN (2026). Oficio 4031 of 2026: VAT of 5 % on wines after the suspension of Decree 1474 of 2025.
-DIAN (Dirección de Impuestos y Aduanas Nacionales). (2026). Oficio 4031 of 2026 on transition rules for excise and VAT following Auto 082 of 2026. DIAN.
 Ebrahimi, M. (2026). Industrial production of vinegar: A biotechnological perspective. In Biological Processes in the Food Industry, ch. 12. Elsevier. https://doi.org/10.1016/B978-0-12-819533-8.00015-4 (cites Justin et al., 2009; Tanamool et al., 2020; Yılmaz et al., 2018)
 Eksioglu, S. D., Acharya, A., Leightley, L. E., & Arora, S. (2009). Analyzing the design and management of biomass-to-biorefinery supply chain. Computers & Industrial Engineering, 57(4), 1342–1352. https://doi.org/10.1016/j.cie.2009.07.003
 Ekvall, T., et al. (2001). Allocation in ISO 14041—a critical review. Journal of Cleaner Production. https://doi.org/10.1016/s0959-6526(00)00052-4
@@ -80,13 +79,13 @@ Homayoonfal, M., Malekjani, N., Jafari, S. M., & Kharazmi, M. S. (2022). Optimiz
 Hossain, M. F. (2016). World pineapple production: An overview. African Journal of Food, Agriculture, Nutrition and Development, 16(4), 11443–11456. https://doi.org/10.18697/ajfand.76.15620
 Hosseini, S. A., & Shah, N. (2011). Multi-scale process and supply chain modelling: From lignocellulosic feedstock to process and products. Interface Focus, 1(2), 255–262. https://doi.org/10.1098/rsfs.2010.0013
 Huang, Y.-L., Chow, C.-J., & Fang, Y.-J. (2011). Preparation and physicochemical properties of fiber-rich fraction from pineapple peels as a potential ingredient. Journal of Food and Drug Analysis, 19(3), 318–323. https://doi.org/10.38212/2224-6614.2179
-Huang, Y.-L., Chow, C.-J., & Fang, Y.-J. (2011). Preparation and physicochemical properties of fiber-rich fraction from pineapple peels as a potential ingredient. Journal of Food and Drug Analysis, 19(3), 318–323. https://doi.org/10.38212/2224-6614.2179
 Huddart, J., et al. (2022). EBP-Colombia and the bioeconomy: Genomics in the service of biodiversity conservation and sustainable development. Proceedings of the National Academy of Sciences. https://doi.org/10.1073/pnas.2115641119
 Huijbregts, M., et al. (2016). ReCiPe2016: A harmonised life cycle impact assessment method at midpoint and endpoint level. The International Journal of Life Cycle Assessment, 22(2), 138–147. https://doi.org/10.1007/s11367-016-1246-y
 Iakovchenko, N. V. (2026). Production of xanthan. In Biological Processes in the Food Industry, ch. 13. Elsevier. https://doi.org/10.1016/B978-0-12-819533-8.00002-6 (cites Rashidi et al., 2024)
 ICONTEC. (2004). Norma Técnica Colombiana NTC 2188: Industrias Alimentarias. Vinagre (requisitos de acidez mínima 4.00% m/v de ácido acético). Instituto Colombiano de Normas Técnicas y Certificación.
 IEA (2022). The Future of Heat Pumps. International Energy Agency, Paris.
 Iman, R. L., & Conover, W. J. (1982). A distribution-free approach to inducing rank correlation among input variables. Communications in Statistics – Simulation and Computation, 11(3), 311–334.
+INDERENA (1974). Resolución 0316 de 1974: Por la cual se establecen vedas para algunas especies forestales en el territorio nacional (incluyendo Quercus humboldtii). Instituto Nacional de los Recursos Naturales Renovables y del Ambiente, Bogotá, Colombia.
 Indrawan, N., Simkins, B., Kumar, A., & Huhnke, R. L. (2020). Economics of distributed power generation via gasification of biomass and municipal solid waste. Energies, 13(14), 3703. https://doi.org/10.3390/en13143703
 IPCC (2006). 2006 IPCC Guidelines for National Greenhouse Gas Inventories, vols. 2 and 5. IGES.
 IPCC (2014). 2013 Supplement to the 2006 IPCC Guidelines for National Greenhouse Gas Inventories: Wetlands. IPCC.

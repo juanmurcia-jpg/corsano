@@ -64,7 +64,7 @@ def generate_superpro_v15(db: dict):
     if has("Módulo V1"):
         procs.append(("P-602 V1 Balsamic Glaze (4.00% AcOH)", "Vacuum Pan Concentrator + PET Filler", "Batch (off-peak)", sz["Módulo V1"], "Off-peak VBA", "70 C vacuum", f"{pr['v1_out_m3']:.1f} m3/yr glaze (1.25x vol, 4.00% AcOH NTC 2188)"))
     if has("Módulo V2/V3"):
-        procs.append(("P-603 V2/V3 Oak-Aged Gourmet Vinegar", "SS316L 30-d Aging Battery + Glass Line", "Batch 30 d aging", sz["Módulo V2/V3"], "30 d aging + surge", "25 C", f"{pr['v23_out_m3']:.1f} m3/yr gourmet aged on Quercus humboldtii + 0.5% own pineapple fiber"))
+        procs.append(("P-603 V2/V3 Oak-Aged Gourmet Vinegar", "SS316L 30-d Aging Battery + Glass Line", "Batch 30 d aging", sz["Módulo V2/V3"], "30 d aging + surge", "25 C", f"{pr['v23_out_m3']:.1f} m3/yr gourmet aged on FSC/FDA toasted oak (Q. petraea/Q. alba) + 0.5% own pineapple fiber"))
     if has("Caldera de corona"):
         procs.append(("P-701 Biomass boiler (crowns + leaf pulp)", "Biomass Boiler", "Continuous 24/7", sz["Caldera de corona"], "7,890 h/yr", "Steam 4 bar", f"PCI_ar crown 2,033.5 MJ/t + leaf pulp 8,008 MJ/t"))
     if has("Red Pinch"):
@@ -182,75 +182,82 @@ def generate_mga_and_doe(db: dict):
     ws1.column_dimensions["A"].width = 50; ws1.column_dimensions["B"].width = 16
     ws1.column_dimensions["C"].width = 14; ws1.column_dimensions["D"].width = 48
 
-    # --- Sheet 2: Evaluacion Economica y Social (DNP RPC + Excise Transfer + Carbon + 12% SDR) ---
+    # --- Sheet 2: Evaluacion Economica y Social (DNP RPC + Excise Transfer + Carbon + 9% SDR Res. 1092/2022) ---
     ws2 = wb.create_sheet("Evaluacion_Economica_Social")
-    ws2["A1"] = "DNP MGA Web Fase II — Evaluación Económica y Social (Razones Precio-Cuenta, TSD = 12%)"
+    ws2["A1"] = "DNP MGA Web Fase II — Evaluación Económica y Social (TSD = 9% Real, Res. DNP 1092 de 2022)"
     ws2["A1"].font = H1
-    ws2["A2"] = "Separación estricta MGA: impuestos indirectos = transferencia fiscal neta (costo económico 0); externalidad GEI valorada a precio social del carbono."
+    ws2["A2"] = "Separación estricta MGA: impuestos indirectos = transferencia fiscal neta (costo económico 0); GWP neto positivo = costo social ambiental (250k COP/t)."
 
-    # DNP RPC conversion factors (DNP Metodología General Ajustada Colombia)
-    rpc_capex = 0.82     # Weighted traded/domestic CAPEX RPC
-    rpc_unsk = 0.60      # Unskilled rural labor RPC (Chocó high informal unemployment)
-    rpc_fuel = 0.90      # Fuel/utilities RPC
-    rpc_dom = 0.85       # Domestic agricultural inputs RPC
+    # DNP RPC conversion factors (DNP 2023 Documento Conceptual MGA Web)
+    rpc_capex = 0.82     # Weighted traded/domestic CAPEX RPC (DNP, 2023)
+    rpc_unsk = 0.60      # Unskilled rural labor RPC (Chocó structural underemployment)
+    rpc_dom = 0.85       # Domestic agricultural inputs RPC (DNP, 2023)
     scc_cop_t = 250_000.0  # Social Cost of Carbon (~60 USD/t * 4,150 COP/USD)
+    sdr = 0.09           # Official DNP Social Discount Rate (Resolución DNP 1092 de 2022, 9% real)
 
-    fci_econ = ce2["FCI_E2_MM"] * rpc_capex
-    excise_transfer_mm = vb["wine_tax_pack"] * 0.68  # Fiscal transfer (not an economic resource cost!)
-    var_econ = (tea["var_MM"] - excise_transfer_mm) * rpc_dom
-    fix_econ = tea["labor_MM"] * rpc_unsk + (tea["fixed_MM"] - tea["labor_MM"]) * rpc_capex
-    rev_econ = tea["revenue_MM"] * 0.95  # Shadow price of consumer surplus/output
-    # Externalities: avoided field methane decomposition credit (positive benefit when gwp_net < 0 or reduced vs baseline)
-    gwp_avoided_t = pr["gwp_base_t"] - pr["gwp_proc_t"]  # net avoided CO2e (negative if net emitter)
-    carbon_benefit_mm = gwp_avoided_t * scc_cop_t / 1e6
-    # Rural income uplift externality (value retained in ZOMAC territory)
-    econ_ebitda = rev_econ - var_econ - fix_econ + carbon_benefit_mm
-    # 10-year Economic NPV at DNP Social Discount Rate = 12% (50% ramp yr 1, 50/50 inv yr 0/1)
-    sdr = 0.12
-    cfs_e = [-0.5 * fci_econ]
-    for yr in range(1, 11):
-        cf = (0.5 * econ_ebitda - 0.5 * fci_econ) if yr == 1 else econ_ebitda
-        cfs_e.append(cf)
-    vpns = sum(cf / ((1.0 + sdr) ** t) for t, cf in enumerate(cfs_e))
-    # Approximate Economic IRR via bisection
     from scipy.optimize import brentq
-    try:
-        tirs = brentq(lambda r: sum(cf / ((1.0 + r) ** t) for t, cf in enumerate(cfs_e)), -0.2, 2.0)
-    except Exception:
-        tirs = float("nan")
+
+    def _eval_mga(tea_dict, pr_dict, vb_dict, fci_in_mm):
+        fci_e = fci_in_mm * rpc_capex
+        exc_tr = vb_dict["wine_tax_pack"] * 0.68
+        var_e = (tea_dict["var_MM"] - exc_tr) * rpc_dom
+        fix_e = tea_dict["labor_MM"] * rpc_unsk + (tea_dict["fixed_MM"] - tea_dict["labor_MM"]) * rpc_capex
+        rev_e = tea_dict["revenue_MM"] * 0.95
+        gwp_av = pr_dict["gwp_base_t"] - pr_dict["gwp_proc_t"]  # negative when net emitter (social cost)
+        carb_mm = gwp_av * scc_cop_t / 1e6
+        eb_e = rev_e - var_e - fix_e + carb_mm
+        cfs = [-0.5 * fci_e] + [(0.5 * eb_e - 0.5 * fci_e) if yr == 1 else eb_e for yr in range(1, 11)]
+        vpns_v = sum(cf / ((1.0 + sdr) ** t) for t, cf in enumerate(cfs))
+        try:
+            tirs_v = brentq(lambda r: sum(cf / ((1.0 + r) ** t) for t, cf in enumerate(cfs)), -0.25, 2.5)
+        except Exception:
+            tirs_v = float("nan")
+        rbc_v = sum(max(c, 0) / (1 + sdr) ** t for t, c in enumerate(cfs)) / abs(sum(min(c, 0) / (1 + sdr) ** t for t, c in enumerate(cfs)))
+        return dict(
+            fci_econ_MM=round(fci_e, 1), excise_transfer_MM=round(exc_tr, 1),
+            rev_econ_MM=round(rev_e, 1), var_econ_MM=round(var_e, 1), fix_econ_MM=round(fix_e, 1),
+            carbon_ext_MM=round(carb_mm, 1), econ_ebitda_MM=round(eb_e, 1),
+            sdr_pct=round(sdr * 100.0, 1), vpns_MM=round(vpns_v, 1),
+            tirs_pct=round(tirs_v * 100.0, 2), rbc=round(rbc_v, 2),
+        )
+
+    c_ns = db["A_core"]["central_no_spec"]
+    mga_base = _eval_mga(c_ns["tea"], c_ns["products"], c_ns["ledger"]["var_breakdown_MM"], c_ns["tea"]["FCI_MM"])
+    mga_spec = _eval_mga(tea, pr, vb, ce2["FCI_E2_MM"])
 
     econ_rows = [
-        ("Concepto Económico / Social (DNP MGA)", "Valor", "Unidad", "RPC / Justificación DNP"),
-        ("FCI Económico (ajustado por RPC 0.82)", fci_econ, "MM COP", "Excluye IVA/aranceles implícitos en bienes de capital"),
-        ("Transferencia Fiscal: Impuesto al Consumo (Ley 1816)", excise_transfer_mm, "MM COP/año", "Costo financiero = 0 costo económico (renta pública Chocó)"),
-        ("Beneficios Económicos Brutos (producción)", rev_econ, "MM COP/año", "RPC bienes transables/domésticos = 0.95"),
-        ("Costos Variables Económicos (excl. transferencia fiscal)", var_econ, "MM COP/año", "RPC insumos agroindustriales = 0.85"),
-        ("Costos Fijos Económicos (MO no calificada RPC 0.60)", fix_econ, "MM COP/año", "Alto desempleo estructural rural en Bajo Atrato"),
-        ("Externalidad Climática Neta (GEI evitados × 250k COP/t)", carbon_benefit_mm, "MM COP/año", f"Balance neto = {pr['gwp_net_t']:.0f} t CO2e/año (precio social ~60 USD/t)"),
-        ("Flujo Económico Neto Anual (año 2–10)", econ_ebitda, "MM COP/año", "Pre-impuesto de renta (transferencia al Gobierno Nacional)"),
-        ("Tasa Social de Descuento (TSD — DNP Colombia)", sdr, "/año", "Parámetro normativo oficial DNP (12% real)"),
-        ("Valor Presente Neto Económico/Social (VPNS)", vpns, "MM COP", "Criterio de elegibilidad MGA: VPNS > 0"),
-        ("Tasa Interna de Retorno Económica/Social (TIRS)", tirs, "%", "Criterio de elegibilidad MGA: TIRS > 12%"),
-        ("Relación Beneficio / Costo Social (RBC)", (sum(max(c, 0) / (1 + sdr) ** t for t, c in enumerate(cfs_e)) / abs(sum(min(c, 0) / (1 + sdr) ** t for t, c in enumerate(cfs_e)))), "x", "Criterio MGA: RBC > 1.0"),
+        ("Concepto Económico / Social (DNP MGA — Res. 1092/2022)", "Caso Base (Sin Esp.)", "Escenario Especialidades", "Unidad", "RPC / Justificación DNP"),
+        ("FCI Económico (ajustado por RPC 0.82)", mga_base["fci_econ_MM"], mga_spec["fci_econ_MM"], "MM COP", "DNP (2023); excluye impuestos indirectos"),
+        ("Transferencia Fiscal: Impuesto al Consumo (Ley 1816)", mga_base["excise_transfer_MM"], mga_spec["excise_transfer_MM"], "MM COP/año", "Costo económico = 0 (renta departamental Chocó)"),
+        ("Beneficios Económicos Brutos (producción)", mga_base["rev_econ_MM"], mga_spec["rev_econ_MM"], "MM COP/año", "RPC producción = 0.95 (Escenario sujeto a mercado [S])"),
+        ("Costos Variables Económicos (excl. transferencia)", mga_base["var_econ_MM"], mga_spec["var_econ_MM"], "MM COP/año", "RPC insumos agroindustriales = 0.85"),
+        ("Costos Fijos Económicos (MO no calificada RPC 0.60)", mga_base["fix_econ_MM"], mga_spec["fix_econ_MM"], "MM COP/año", "Subempleo rural estructural Bajo Atrato"),
+        ("Externalidad Climática Neta (costo si GWP_net > 0)", mga_base["carbon_ext_MM"], mga_spec["carbon_ext_MM"], "MM COP/año", "Precio sombra ~60 USD/t (250k COP/t); negativo = costo social"),
+        ("Flujo Económico Neto Anual (año 2–10)", mga_base["econ_ebitda_MM"], mga_spec["econ_ebitda_MM"], "MM COP/año", "Pre-impuesto de renta (transferencia fiscal)"),
+        ("Tasa Social de Descuento (TSD — Res. DNP 1092/2022)", sdr, sdr, "/año", "Parámetro normativo oficial vigente DNP (9% real)"),
+        ("Valor Presente Neto Económico/Social (VPNS)", mga_base["vpns_MM"], mga_spec["vpns_MM"], "MM COP", "Criterio MGA: VPNS > 0"),
+        ("Tasa Interna de Retorno Económica/Social (TIRS)", mga_base["tirs_pct"] / 100.0, mga_spec["tirs_pct"] / 100.0, "%", "Criterio MGA: TIRS > 9% (escenario esp. sujeto a [S])"),
+        ("Relación Beneficio / Costo Social (RBC)", mga_base["rbc"], mga_spec["rbc"], "x", "Criterio MGA: RBC > 1.0"),
     ]
     for r_i, row in enumerate(econ_rows, start=4):
         for c_i, val in enumerate(row, start=1):
             cell = ws2.cell(row=r_i, column=c_i, value=val)
             if r_i == 4:
                 cell.font = BOLD; cell.fill = HDR_FILL
-            elif r_i in (13, 14) and c_i in (1, 2):
+            elif r_i in (13, 14) and c_i in (1, 2, 3):
                 cell.font = BOLD; cell.fill = ACCENT_FILL
-            if c_i == 2 and isinstance(val, (int, float)):
-                cell.number_format = PCT if row[2] in ("%", "/año") else DEC1
-    ws2.column_dimensions["A"].width = 52; ws2.column_dimensions["B"].width = 16
-    ws2.column_dimensions["C"].width = 14; ws2.column_dimensions["D"].width = 52
+            if c_i in (2, 3) and isinstance(val, (int, float)):
+                cell.number_format = PCT if row[3] in ("%", "/año") else DEC1
+    ws2.column_dimensions["A"].width = 50; ws2.column_dimensions["B"].width = 18
+    ws2.column_dimensions["C"].width = 22; ws2.column_dimensions["D"].width = 12
+    ws2.column_dimensions["E"].width = 50
 
     # --- Sheet 3: Impacto Territorial ZOMAC / PDET ---
     ws3 = wb.create_sheet("Impacto_Territorial_ZOMAC")
     ws3["A1"] = "Indicadores Sociales y Territoriales — Bajo Atrato (Riosucio / Carmen del Darién)"
     ws3["A1"].font = H1
     soc_rows = [
-        ("Indicador Territorial (Heinzle et al., 2006)", "Central v15 (500k bot)", "Escala B Completa (6,146 t)", "Unidad"),
+        ("Indicador Territorial (Heinzle et al., 2006)", "Escenario Central (500k bot)", "Escala B Completa (6,146 t)", "Unidad"),
         ("Empleos directos en planta (operarios + ingeniero)", soc["jobs_plant"], db["J_carr_multiscale_social"]["social_scale_b"]["jobs_plant"], "empleos"),
         ("Empleos rurales en acopio de hojas", soc["jobs_leaf_harvest"], db["J_carr_multiscale_social"]["social_scale_b"]["jobs_leaf_harvest"], "empleos"),
         ("Empleos totales permanentes", soc["jobs_total"], db["J_carr_multiscale_social"]["social_scale_b"]["jobs_total"], "empleos"),
@@ -268,23 +275,23 @@ def generate_mga_and_doe(db: dict):
                 cell.font = BOLD; cell.fill = HDR_FILL
             elif c_i in (2, 3) and isinstance(val, (int, float)):
                 cell.number_format = DEC1
-    ws3.column_dimensions["A"].width = 48; ws3.column_dimensions["B"].width = 22
+    ws3.column_dimensions["A"].width = 48; ws3.column_dimensions["B"].width = 24
     ws3.column_dimensions["C"].width = 24; ws3.column_dimensions["D"].width = 16
 
-    # --- Sheet 4: Hoja de Ruta Experimental DoE (12 Meses, WP1-WP8 + Go/No-Go) ---
+    # --- Sheet 4: Hoja de Ruta Experimental DoE (Phase 1: 12-Month Pre-FID WP1-WP8) ---
     ws4 = wb.create_sheet("DoE_WP1_WP8_GoNoGo")
-    ws4["A1"] = "12-Month Experimental Validation Roadmap (DoE WP1–WP8) & Go/No-Go FID Gates"
+    ws4["A1"] = "Phase 1 (12-Month Pre-FID) Experimental Validation Roadmap (DoE WP1–WP8) & Go/No-Go Gates"
     ws4["A1"].font = H1
     doe_rows = [
         ("WP", "Work Package", "Months", "Experimental Design (DoE)", "Key Parameter Validated", "Go / No-Go Criterion"),
-        ("WP1", "Whole-Plant Feedstock Characterization", "M1–M3", "Stratified seasonal sampling (4 quarters, Chocó MD2/Perolera)", "Fruit 45/30/10/15%, °Brix, crown PCI_ar (2,033.5 MJ/t)", "Fermentable sugar >= 115 g/L; PCI_ar >= 1,800 MJ/t"),
-        ("WP2", "Whole-Plant Leaf-Juice Fermentation (K. marxianus)", "M2–M5", "2^3 factorial (pasteurization x strain x DAP) in 5 L bioreactors", "Actual leaf-juice EtOH yield (6.5 vs 11.1 vs 20.7 kg/t)", "Confirmed yield >= 11.1 kg/t (Go base) or >= 18 kg/t (Go high)"),
-        ("WP3", "Green Carrageenan Bromelain Recovery (Option B)", "M3–M6", "CCD (pH 4.0-5.5 x carrageenan 0.15-0.35% x T 4-15 C); Kjeldahl + CDU", "Active protein (1.32 vs 3.00 g/L) & SD retention (>=85%)", "Active protein >= 2.2 g/L & activity >= 1,200 GDU/g (else defer Option B)"),
-        ("WP4", "W1 Vacuum Dealcoholization (<0.5% v/v)", "M4–M7", "Vacuum rectification trials (40-50 C, 60-100 mbar) + GC-MS aroma", "Residual EtOH < 0.45% v/v; volumetric yield >= 92%; sensory panel", "EtOH < 0.50% certified (Law 1816 exempt) & hedonic score >= 7/9"),
-        ("WP5", "V1 Glaze (4.00% AcOH) & V2/V3 Oak-Aged + Fiber", "M5–M8", "Vacuum pan Brix/acidity map; 30-d Q. humboldtii chips + 0.5% own fiber", "NTC 2188 4.00% AcOH; V2/V3 turbidity/suspension stability 180 d", "Zero phase separation & NTC 2188 microbiological stability pass"),
-        ("WP6", "Pilot ZNI Thermal & Anoxic Stress Audit", "M6–M9", "500 L acetator controlled 5-60 s air-cut + 7.5 C glycol loop test", "6-EDO mortality curve (>30 s threshold) & HL/HG >= 1.25", "ATS transfer verified <= 15 s; 100% batch recovery after 15 s cut"),
-        ("WP7", "INVIMA Sanitary Registry & Fiscal Ruling", "M7–M11", "Dossier submission INVIMA (wine, W1, V1, V2/V3, flour) + DIAN/Chocó", "Written tariff classification for W1 (<0.5%) & vinegars", "Official tariff ruling confirming 0% liquor excise on W1/V1/V2-V3"),
-        ("WP8", "Detailed Engineering & Financial Close (FID)", "M10–M12", "Vendor EPC quotes (+/-15%), MGA Phase III filing, off-take MoUs", "Updated FCI & off-take coverage (>=60% specialties volume)", "Certified Stage-2 NPV > 0 & P(NPV>0) >= 85% -> GO FID"),
+        ("WP1", "Whole-Plant Feedstock & Residue Characterization", "M1–M3", "Stratified 4-quarter sampling (Chocó tabugana & la chocoana cultivars + pesticide residue screen)", "Fruit 45/30/10/15%, sugar titer (resolving 158.8 g/L), leaf density (t/ha), crown LHV_ar", "Fermentable sugar >= 115 g/L; pesticide residues < MRL; crown LHV_ar >= 1,800 MJ/t"),
+        ("WP2", "Whole-Plant Leaf-Juice Fermentation & Safety", "M2–M5", "2^3 factorial (pasteurization x K. marxianus x DAP) in 5 L bioreactors + food-safety screen", "Actual leaf-juice EtOH yield (6.5 vs 11.1 vs 20.7 kg/t) & INVIMA food-grade eligibility", "Confirmed yield >= 11.1 kg/t & zero agrochemical carryover"),
+        ("WP3", "Green Carrageenan Bromelain Recovery (Option B)", "M3–M6", "CCD (pH 4.0-5.5 x carrageenan 0.15-0.35% x T 4-15 C); Kjeldahl TN + CDU activity", "Active protein (1.32 vs 3.00 g/L) & SD retention (>=85%)", "Active protein >= 2.2 g/L & >= 1,200 GDU/g (else defer Option B)"),
+        ("WP4", "W1 Vacuum Dealcoholization (<0.5% v/v)", "M4–M7", "Vacuum rectification trials (40-50 C, 60-100 mbar) + GC-MS aroma + consumer market test", "Residual EtOH < 0.45% v/v; yield >= 92%; verified commercial price", "EtOH < 0.50% & confirmed off-take price/volume"),
+        ("WP5", "V1 Balsamic Formulation & V2/V3 Certified Oak", "M5–M8", "Culinary syrup Brix/acidity map; 30-d FSC/FDA toasted oak (Q. petraea/Q. alba) + 0.5% own fiber", "NTC 2188 4.00% AcOH floor; 180-d suspension stability", "Zero phase separation & NTC 2188 microbiological compliance"),
+        ("WP6", "Pilot ZNI Thermal & Aeration-Cut Audit", "M6–M9", "500 L acetator controlled 5-60 s air-cut + 7.5 C glycol loop test (benchmark vs Emde 2017)", "6-ODE mortality/productivity curve & HL/HG >= 1.25", "ATS transfer <= 15 s; full productivity recovery after 15 s cut"),
+        ("WP7", "INVIMA Sanitary Registry & DIAN Tariff Ruling", "M7–M11", "INVIMA dossiers (incl. leaf-juice vinegar identity & panela labeling) + binding DIAN ruling", "Written tariff classification for W1 (<0.5%) & specialty vinegars", "Official DIAN ruling confirming 0% liquor excise & INVIMA approval"),
+        ("WP8", "Atrato Siting, EPC Quotes & Financial Close", "M10–M12", "Atrato river bathymetry/flood hydrology, vendor EPC quotes (+/-15%), MGA Phase III, off-take MoUs", "Updated FCI, bulk-vinegar freight & >=60% contracted demand", "Base-case NPV > 0 & verified demand -> GO Phase 2 (2027-2030 build)"),
     ]
     for r_i, row in enumerate(doe_rows, start=3):
         for c_i, val in enumerate(row, start=1):
@@ -296,9 +303,17 @@ def generate_mga_and_doe(db: dict):
         ws4.column_dimensions[col].width = w
 
     wb.save(MGA_PATH)
-    print(f"  Generated DNP MGA Phase II + DoE WP1-WP8 workbook: {MGA_PATH}", flush=True)
-    return dict(fci_econ_MM=round(fci_econ, 1), vpns_MM=round(vpns, 1), tirs_pct=round(tirs * 100.0, 2),
-                excise_transfer_MM=round(excise_transfer_mm, 1), carbon_benefit_MM=round(carbon_benefit_mm, 1))
+    print(f"  Generated DNP MGA Phase II (9% SDR, Res. 1092/2022) + DoE WP1-WP8 workbook: {MGA_PATH}", flush=True)
+    return dict(
+        base_no_spec=mga_base,
+        exploratory_spec=mga_spec,
+        fci_econ_MM=mga_base["fci_econ_MM"],
+        vpns_MM=mga_base["vpns_MM"],
+        tirs_pct=mga_base["tirs_pct"],
+        excise_transfer_MM=mga_base["excise_transfer_MM"],
+        carbon_benefit_MM=mga_base["carbon_ext_MM"],
+        sdr_pct=9.0,
+    )
 
 
 if __name__ == "__main__":
@@ -308,4 +323,5 @@ if __name__ == "__main__":
     db["L_mga_social_summary"] = mga_res
     with open(RES_JSON, "w", encoding="utf-8") as fh:
         json.dump(db, fh, indent=2, default=float, ensure_ascii=False)
-    print("  MGA Economic/Social summary:", mga_res)
+    print("  MGA Base No-Spec (9% SDR):", mga_res["base_no_spec"])
+    print("  MGA Exploratory Spec (9% SDR):", mga_res["exploratory_spec"])
