@@ -624,6 +624,24 @@ def evolve_thesis():
         bold_prefix="Unified v15 Contributions. ",
     )
 
+    p_ch2 = ins.find_heading("Chapter 2.")
+    ins.insert_p(
+        p_ch2,
+        "Figure 1.2 synthesizes the complete structural traceability of this dissertation, linking "
+        "all five research hypotheses (H1–H5) and seven specific objectives (O1–O7) across Chapters 1–6 "
+        "and Appendices A–F to the thirteen foundational and Unified v15 contributions (C1–C8, V1–V5), "
+        "as well as their dual alignment into the three Q1 compendium manuscripts outlined above.",
+        style="Normal",
+    )
+    ins.insert_figure(
+        p_ch2,
+        "fig_v15_00b_traceability_roadmap.png",
+        "Figure 1.2. Structural traceability of the unified doctoral dissertation (Model Architecture v15): "
+        "end-to-end mapping of Hypotheses (H1–H5), Specific Objectives (O1–O7), Chapters 1–6 and Appendices A–F, "
+        "and Contributions (C1–C8 foundational; V1–V5 Unified v15), together with Q1 compendium alignment (Section 1.7).",
+        width_in=6.45,
+    )
+
     # ------------------------------------------------------------------
     # STEP D: Insert Chapter 2 v15 Sections (2.5.6 Dynamic ODEs, 2.6.8 Specialties & Hub)
     # ------------------------------------------------------------------
@@ -834,7 +852,7 @@ def evolve_thesis():
     )
     ins.insert_p(
         p_ch4,
-        "As illustrated in Figure 3.2, Stage-1 optimal capacities flow automatically into Stage 2 "
+        "As illustrated in Figure 3.8, Stage-1 optimal capacities flow automatically into Stage 2 "
         "(etapa2_dinamica_v15.py), which executes 4-EDO/7-EDO thermal stability audits, 6-EDO anoxic "
         "outage simulations, and N = 30 Common Random Number (CRN) DES-INOSIM peak-May scheduling "
         "(7-day warm-up, VBA Off-Peak 95 kW peak-shaving, CST Art. 179 holiday shifts, and 16 ± 4 h "
@@ -850,7 +868,7 @@ def evolve_thesis():
     ins.insert_figure(
         p_ch4,
         "fig_v15_01_architecture_pfd.png",
-        "Figure 3.2. Unified Two-Stage Closed-Loop Biorefinery Architecture (MILP v15 Stage 1 coupled to "
+        "Figure 3.8. Unified Two-Stage Closed-Loop Biorefinery Architecture (MILP v15 Stage 1 coupled to "
         "biopro_sim v6.4 Stage-2 Dynamic ZNI Certification, Burk TEA, and DNP MGA Phase II).",
     )
 
@@ -1565,8 +1583,9 @@ def evolve_thesis():
     checks = {
         "full_monograph_words_ge_68000": word_count >= 68000,
         "omml_equations_ge_150": omml_count >= 150,
-        "embedded_media_ge_55": len(media) >= 55,
+        "embedded_media_ge_56": len(media) >= 56,
         "choropleth_fig1_1_present": "Figure 1.1. Geographic distribution of pineapple" in full_text,
+        "traceability_fig1_2_present": "Figure 1.2. Structural traceability of the unified doctoral dissertation" in full_text,
         "zero_forbidden_tags": sum(forbidden.values()) == 0,
         "FCI_E2_present": fmt_num(ce2["FCI_E2_MM"]) in full_text,
         "NPV_E2_present": fmt_num(ce2["NPV_E2_MM"]) in full_text,
