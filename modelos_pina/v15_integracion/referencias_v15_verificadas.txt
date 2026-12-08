@@ -56,6 +56,7 @@ Eksioglu, S. D., Acharya, A., Leightley, L. E., & Arora, S. (2009). Analyzing th
 Ekvall, T., et al. (2001). Allocation in ISO 14041—a critical review. Journal of Cleaner Production. https://doi.org/10.1016/s0959-6526(00)00052-4
 Ellamla, H. R., et al. (2020). Technoeconomic analysis of biorefinery processes for biofuel and other important products. In Waste Biorefinery, Wiley. https://doi.org/10.1002/9781119568858.ch15
 Emde, F. (2017). Vinegar. In Ullmann's Encyclopedia of Industrial Chemistry. Wiley-VCH.
+FAOSTAT (2024). Crops and Livestock Products: Global Pineapple (Ananas comosus) Production Statistics. Food and Agriculture Organization of the United Nations (FAO), Rome. https://www.fao.org/faostat/
 Finkbeiner, M., et al. (2006). The new international standards for life cycle assessment: ISO 14040 and ISO 14044. The International Journal of Life Cycle Assessment. https://doi.org/10.1065/lca2006.02.002
 Foo, D. C. Y. (Ed.) (2023). Chemical Engineering Process Simulation (2nd ed.). Elsevier, chs. 10 and 11.
 Gaffey, J., McMahon, H., Marsh, E., Vollmer, I., Sy, M., & Fitzgerald, C. (2024). Review of methodological decisions in life cycle assessment (LCA) of biorefinery systems across feedstock categories. Journal of Environmental Management, 358, 120813. https://doi.org/10.1016/j.jenvman.2024.120813
@@ -124,6 +125,7 @@ Martínez, J. D., Mahkamov, K., Andrade, R. V., & Silva Lora, E. E. (2012). Syng
 Mavrotas, G. (2009). Effective implementation of the epsilon-constraint method in multi-objective mathematical programming problems. Applied Mathematics and Computation, 213(2), 455–465. https://doi.org/10.1016/j.amc.2009.03.037
 McKay, M. D., Beckman, R. J., & Conover, W. J. (1979). A comparison of three methods for selecting values of input variables in the analysis of output from a computer code. Technometrics, 21(2), 239–245.
 Meyer, C. A., & Floudas, C. A. (2006). Global optimization of a combinatorially complex generalized pooling problem. AIChE Journal, 52(3), 1027–1037. https://doi.org/10.1002/aic.10717
+MinAgricultura (2019). Evaluaciones Agropecuarias Municipales (EVA): Base Agrícola Nacional Departamental de Piña (Ananas comosus). Ministerio de Agricultura y Desarrollo Rural, Bogotá, Colombia.
 Ministry of Finance and Public Credit of Colombia (2026). Fiscal-Rescue Bill presented to Congress of the Republic (proposing specific liquor excise of 750 COP/degree per 750 mL, 35% ad valorem, and 19% VAT).
 Misener, R., & Floudas, C. A. (2009). Advances for the pooling problem: Modeling, global optimization, and computational studies. Applied and Computational Mathematics, 8(1), 3–22.
 Misran, E., Idris, A., Rahman, N. A., & Ahmad, R. (2022). Bromelain extraction using single stage nanofiltration membrane process. Journal of Food Science and Technology, 59(11), 4265–4273. https://doi.org/10.1007/s13197-022-05618-7

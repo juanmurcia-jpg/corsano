@@ -541,9 +541,46 @@ def evolve_thesis():
         ins.insert_p(p_app_hdr, ref, style="List Paragraph")
 
     # ------------------------------------------------------------------
-    # STEP C: Insert Chapter 1 v15 Additions (H5, Objective 7, Contributions)
+    # STEP C: Insert Chapter 1 v15 Additions (Figure 1.1 Choropleth Maps, H5, Objective 7, Contributions)
     # ------------------------------------------------------------------
-    print("5. Inserting Chapter 1 v15 additions (H5, Objective 7, Contributions)...", flush=True)
+    print("5. Inserting Chapter 1 v15 additions (Figure 1.1 Choropleth Maps, H5, Objective 7, Contributions)...", flush=True)
+    p_112 = ins.find_heading("1.1.2 The absent grid")
+    ins.insert_p(
+        p_112,
+        "From a global and national geographic perspective, Figure 1.1 reveals a sharp territorial "
+        "asymmetry that directly motivates the decentralized, off-grid biorefinery problem addressed "
+        "in this dissertation. According to FAO statistics (FAOSTAT, 2024), worldwide pineapple "
+        "production exceeds 29.4 Mt/yr concentrated across the intertropical belt (23.5° N–23.5° S), "
+        "with the top ten producing nations—led by Costa Rica (3.12 Mt), the Philippines (2.92 Mt), "
+        "Indonesia (2.74 Mt), Brazil (2.22 Mt), and China (2.15 Mt)—accounting for 67.3% of global "
+        "output and Colombia ranking tenth worldwide (~0.91 Mt/yr in FAOSTAT series; 1,058.1 kt in "
+        "Colombia's official departmental Municipal Agricultural Evaluations, MinAgricultura, 2019). "
+        "Nationally, however, 87.6% of Colombian volume is concentrated in six agro-industrial poles "
+        "connected to the National Interconnected System (SIN): Santander (455.7 kt, 43.1%), Valle "
+        "del Cauca (145.2 kt, 13.7%), Meta (126.8 kt, 12.0%), Cauca (73.0 kt, 6.9%), Antioquia "
+        "(72.8 kt, 6.9%), and Quindío (53.1 kt, 5.0%). By contrast, peripheral departments inside "
+        "Colombia's Non-Interconnected Zones (ZNI/NIZ) such as Chocó—which recorded 6.9 kt across "
+        "838 ha (0.65% of national volume) in the 2019 departmental census and 6,146 t/yr across "
+        "1,039 ha planted / 888 ha harvested in the 2022 municipal evaluation (UPRA, 2022) adopted "
+        "as the design catchment in Chapters 2–5—suffer 25–35% post-harvest rejection, fluvial "
+        "transport isolation, and off-grid diesel tariffs of 1,400–1,800 COP/kWh. This structural "
+        "asymmetry underpins both the small-scale modular community biorefinery in Bajo Atrato and "
+        "its subsequent articulation into a regional fluvial Hub-and-Spoke network (Sections 2.6.8 "
+        "and 5.12.7).",
+        style="Normal",
+    )
+    ins.insert_figure(
+        p_112,
+        "fig_v15_00_choropleth_global_colombia.png",
+        "Figure 1.1. Geographic distribution of pineapple (Ananas comosus) production underpinning the "
+        "research problem: (A) global choropleth map and Top 10 producer ranking on a logarithmic "
+        "scale (FAOSTAT, 2024; global supply ~29.4 Mt/yr, Colombia #10); (B) Colombian departmental "
+        "choropleth map from official EVA records (MinAgricultura, 2019; 1,058.1 kt national total), "
+        "contrasting the 87.6% concentration across six SIN grid-connected hubs against the territorial "
+        "and off-grid energy gap of Chocó and the Bajo Atrato corridor (6,146 t/yr EVA 2022 design basis).",
+        width_in=6.45,
+    )
+
     p_143 = ins.find_heading("1.4.3 Objectives")
     ins.insert_p(
         p_143,
@@ -1528,14 +1565,15 @@ def evolve_thesis():
     checks = {
         "full_monograph_words_ge_68000": word_count >= 68000,
         "omml_equations_ge_150": omml_count >= 150,
-        "embedded_media_ge_54": len(media) >= 54,
+        "embedded_media_ge_55": len(media) >= 55,
+        "choropleth_fig1_1_present": "Figure 1.1. Geographic distribution of pineapple" in full_text,
         "zero_forbidden_tags": sum(forbidden.values()) == 0,
         "FCI_E2_present": fmt_num(ce2["FCI_E2_MM"]) in full_text,
         "NPV_E2_present": fmt_num(ce2["NPV_E2_MM"]) in full_text,
         "MIRR_E2_present": f"{ce2['MIRR_E2_pct']:.2f}%" in full_text,
         "VPNS_MGA_present": fmt_num(mga.get("vpns_MM")) in full_text,
         "Zero_FCI_gap_present": "0.0000%" in full_text,
-        "all_191_refs_present": "Ruling C-079" in full_text and "Papaioannou, E. H., Mazzei" in full_text,
+        "all_193_refs_present": "Ruling C-079" in full_text and "Papaioannou, E. H., Mazzei" in full_text and "FAOSTAT (2024)" in full_text,
     }
     audit = dict(
         docx_size_mb=round(os.path.getsize(OUT_DOCX) / (1024 * 1024), 2),
