@@ -2951,5 +2951,155 @@
     "tirs_pct": 82.82,
     "excise_transfer_MM": 2370.4,
     "carbon_benefit_MM": -513.0
+  },
+  "M_reviewer2_hardening": {
+    "tight_gap_flagship": {
+      "obj_MM": 12116.49,
+      "bound_MM": 12135.49,
+      "gap_pct": 0.157,
+      "elapsed_s": 43.76,
+      "FCI_E1_MM": 23242.49,
+      "NPV_E1_MM": 38409.33,
+      "MIRR_E1_pct": 23.44,
+      "FCI_E2_MM": 27090.0,
+      "NPV_E2_MM": 34061.85,
+      "MIRR_E2_pct": 20.93
+    },
+    "e1_e2_fixed_point": {
+      "iter1_obj_MM": 12116.49,
+      "iter2_obj_e2_MM": 11112.0,
+      "iter2_gap_pct": 0.5,
+      "topology_identical": true,
+      "topology_diffs": {},
+      "iter1_NPV_E2_MM": 34061.8,
+      "iter2_NPV_E2_MM": 34240.4,
+      "delta_NPV_E2_MM": 178.6
+    },
+    "gourmet_cap_sensitivity": [
+      {
+        "cap_per_sku_m3": 0,
+        "spec_total_m3": 0.0,
+        "FCI_E2_MM": 16821.7,
+        "NPV_E2_MM": 3160.9,
+        "MIRR_E2_pct": 12.07
+      },
+      {
+        "cap_per_sku_m3": 100,
+        "spec_total_m3": 100.0,
+        "FCI_E2_MM": 17782.5,
+        "NPV_E2_MM": 2752.4,
+        "MIRR_E2_pct": 11.72
+      },
+      {
+        "cap_per_sku_m3": 250,
+        "spec_total_m3": 500.0,
+        "FCI_E2_MM": 21569.6,
+        "NPV_E2_MM": 7387.5,
+        "MIRR_E2_pct": 13.66
+      },
+      {
+        "cap_per_sku_m3": 500,
+        "spec_total_m3": 999.1,
+        "FCI_E2_MM": 28359.5,
+        "NPV_E2_MM": 11084.3,
+        "MIRR_E2_pct": 14.16
+      },
+      {
+        "cap_per_sku_m3": 1000,
+        "spec_total_m3": 1882.0,
+        "FCI_E2_MM": 28016.2,
+        "NPV_E2_MM": 29915.5,
+        "MIRR_E2_pct": 19.63
+      },
+      {
+        "cap_per_sku_m3": 1500,
+        "spec_total_m3": 2007.0,
+        "FCI_E2_MM": 27090.0,
+        "NPV_E2_MM": 34061.8,
+        "MIRR_E2_pct": 20.93
+      }
+    ],
+    "w1_standalone_2026": {
+      "coupled_2026_NPV_E1_MM": 34895.4,
+      "coupled_2026_w1_m3": 0.0,
+      "standalone_2026_vino_bot_m3": 0.0,
+      "standalone_2026_vino_bib_m3": 0.0,
+      "standalone_2026_w1_out_m3": 368.0,
+      "standalone_2026_NPV_E1_MM": 37003.6,
+      "standalone_2026_NPV_E2_MM": 33333.5,
+      "uplift_vs_coupled_MM": 2108.2
+    },
+    "pdet_financial_stress": [
+      {
+        "scenario": "Base Certified E2 (r=10%, WC=30 d)",
+        "wacc_real_pct": 10.0,
+        "wc_days": 30,
+        "spec_price_mult": 1.0,
+        "FCI_E2_MM": 27090.0,
+        "WC_total_MM": 2731.2,
+        "NPV_E2_MM": 34061.5,
+        "MIRR_E2_pct": 20.93
+      },
+      {
+        "scenario": "PDET Risk Premium (r=12%, WC=30 d)",
+        "wacc_real_pct": 12.0,
+        "wc_days": 30,
+        "spec_price_mult": 1.0,
+        "FCI_E2_MM": 27090.0,
+        "WC_total_MM": 2731.2,
+        "NPV_E2_MM": 29323.6,
+        "MIRR_E2_pct": 22.14
+      },
+      {
+        "scenario": "High ZNI WACC (r=15%, WC=30 d)",
+        "wacc_real_pct": 15.0,
+        "wc_days": 30,
+        "spec_price_mult": 1.0,
+        "FCI_E2_MM": 27090.0,
+        "WC_total_MM": 2731.2,
+        "NPV_E2_MM": 23318.4,
+        "MIRR_E2_pct": 23.99
+      },
+      {
+        "scenario": "Retail Receivables (r=10%, WC=90 d)",
+        "wacc_real_pct": 10.0,
+        "wc_days": 90,
+        "spec_price_mult": 1.0,
+        "FCI_E2_MM": 27090.0,
+        "WC_total_MM": 6378.1,
+        "NPV_E2_MM": 32152.2,
+        "MIRR_E2_pct": 19.53
+      },
+      {
+        "scenario": "PDET + Retail WC (r=12%, WC=90 d)",
+        "wacc_real_pct": 12.0,
+        "wc_days": 90,
+        "spec_price_mult": 1.0,
+        "FCI_E2_MM": 27090.0,
+        "WC_total_MM": 6378.1,
+        "NPV_E2_MM": 27241.6,
+        "MIRR_E2_pct": 20.71
+      },
+      {
+        "scenario": "High WACC + Retail WC (r=15%, WC=90 d)",
+        "wacc_real_pct": 15.0,
+        "wc_days": 90,
+        "spec_price_mult": 1.0,
+        "FCI_E2_MM": 27090.0,
+        "WC_total_MM": 6378.1,
+        "NPV_E2_MM": 21048.6,
+        "MIRR_E2_pct": 22.52
+      },
+      {
+        "scenario": "Extreme Stress (r=15%, WC=90 d, -15% spec. price)",
+        "wacc_real_pct": 15.0,
+        "wc_days": 90,
+        "spec_price_mult": 0.85,
+        "FCI_E2_MM": 27090.0,
+        "WC_total_MM": 6378.1,
+        "NPV_E2_MM": 7738.8,
+        "MIRR_E2_pct": 18.2
+      }
+    ]
   }
 }

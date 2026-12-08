@@ -228,6 +228,11 @@ class V15Config:
     spec_cap_v1: float = 0.30                     # Proportional cap on V1 (% of base vinegar)
     spec_cap_v23: float = 0.30                    # Proportional cap on V2/V3 (% of base vinegar)
     spec_abs_cap_m3: Optional[float] = 1500.0     # Absolute ceiling per specialty SKU (multi-scale saturation)
+    decouple_w1: bool = False                     # If True, W1 (<0.5%) sells as standalone non-alcoholic beverage
+    e2_acet_pec_cop: float = 0.0                  # Stage-2 UPS/ATS + 7.5C chiller PEC charged when Acetifier active
+    e2_oak_pec_cop: float = 0.0                   # Stage-2 oak surge tank PEC charged when V2/V3 active
+    e2_fixed_opex_cop: float = 0.0                # Stage-2 holiday peak-shift OPEX (COP/yr)
+    e2_spoil_frac: float = 0.0                    # Stage-2 dynamic spoilage revenue factor (0..1)
     allow_bib: bool = False                       # Bag-in-Box (fully taxed, no illegal exemption)
     allow_carr: bool = False                      # Option B: Green carrageenan bromelain (Carr+SD / Carr+Lyo)
     carr_yield_kg_tcc: float = 3.00               # 3.00 Campos (2019); 1.32 Kjeldahl pure protein
@@ -858,7 +863,8 @@ def build_and_solve_v15(cfg: V15Config, hint: Optional[dict] = None, _return_raw
     m.addCons(tot_w1 <= quicksum(O["Módulo W1"][k]["cap"] * y["Módulo W1", k] for k in range(len(O["Módulo W1"]))))
     m.addCons(tot_v1 <= quicksum(O["Módulo V1"][k]["cap"] * y["Módulo V1", k] for k in range(len(O["Módulo V1"]))))
     m.addCons(tot_v23 <= quicksum(O["Módulo V2/V3"][k]["cap"] * y["Módulo V2/V3", k] for k in range(len(O["Módulo V2/V3"]))))
-    m.addCons(tot_w1 <= cfg.spec_cap_w1 * tot_wine_sold)
+    if not cfg.decouple_w1:
+        m.addCons(tot_w1 <= cfg.spec_cap_w1 * tot_wine_sold)
     m.addCons(tot_v1 <= cfg.spec_cap_v1 * tot_vin)
     m.addCons(tot_v23 <= cfg.spec_cap_v23 * tot_vin)
     if cfg.spec_abs_cap_m3 is not None:
@@ -967,8 +973,13 @@ def build_and_solve_v15(cfg: V15Config, hint: Optional[dict] = None, _return_raw
     )
     var_total = var_fruit + var_leaves + var_panela + var_wine_tax_pack + var_w1 + var_v1 + var_v23 + var_chem + var_util + var_waste
 
-    contrib = rev_total - var_total
-    margin_mm = (contrib - capex_ann) / 1e6
+    e2_ann_penalty = (
+        AF * cfg.e2_acet_pec_cop * (1.0 - y["Acetificador", 0])
+        + AF * cfg.e2_oak_pec_cop * (1.0 - y["Módulo V2/V3", 0])
+        + cfg.e2_fixed_opex_cop
+    )
+    contrib = (1.0 - cfg.e2_spoil_frac) * rev_total - var_total
+    margin_mm = (contrib - capex_ann - e2_ann_penalty) / 1e6
 
     if cfg.objective == "gwp":
         target_g = (gwp_net_kg if cfg.gwp_net_mode else gwp_proc_kg) / 1000.0
