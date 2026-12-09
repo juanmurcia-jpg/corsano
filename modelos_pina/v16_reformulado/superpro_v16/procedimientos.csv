@@ -1,0 +1,13 @@
+Procedure,SuperPro Unit Model,Mode,MILP v16 Size,Cycle / Hours,Temp / Conditions,Key Specification
+"P-101 Reception, washing, peeling & coring",Washing / Generic Box,Continuous (2 shifts),3 t/h,"3,187 h/yr",28 C,"4 fractions: 45% pulp, 30% peel, 10% core, 15% crown (100% valorized)"
+P-102 Pulp + Core shared pressing & maceration,Belt Filter Press + Blending Tank,Continuous (2 shifts),2 t/h,"3,187 h/yr",55 C (maceration),Pulp juice 87% wt + core juice 60% wt (115 g/kg sugars); pectinase 0.25 kg/t
+P-103 Dedicated peel pressing (0.1% lime),Belt Filter Press + Lime Mixer,Continuous (2 shifts),"1 t/h (cal 0,1 %)","3,187 h/yr",28 C,Peel juice 65% wt (104 g/kg sugars) + cake to dryer
+P-104 Must clarification & lees MF,Disk-Stack Centrifuge + MF,Continuous (2 shifts),Centrífuga 1 m³/h + MF lías 5 m²,"3,187 h/yr",25 C,Clarified pulp must; 60% lees juice recovered
+P-105 Must stabilization,Blending Tank (SO2),Continuous,SO2,Continuous,25 C,50 mg/L SO2 (HTST alternative audited in sensitivity)
+P-206 Alcoholic fermentation (pulp must),Fermentor (Staggered Batch),Staggered batch 24/7,2×10 m³,15.0 h cycle (12.5 h rxn + 2.5 h CIP),30 C (Chiller 7.5 C),8.33% v/v fruit wine base routed to 100% fruit vinegar (or bottled wine)
+P-301 Peel + Core fiber drying & milling,Belt Dryer + Mill + Packer,Continuous 24/7,100 kg agua/h,"7,890 h/yr",60-80 C,"159.9 t/yr dietary fiber flour (peel + core cakes, 10% moisture)"
+P-305 Green bromelain recovery (I3cCarr+SD),Carrageenan Ppt + Centrifuge + Spray Dryer,Batch/Semi-cont,Carr+SD 1200 t/a,"3,187 h/yr",10 C ppt / 150 C SD,"5,275.9 kg/yr bromelain from combined core + peel juice; deproteinized juice -> P-401"
+P-401 Fruit juice fermentation (peel + core),Fermentor (Staggered Batch),Staggered batch 24/7,2×10 m³,12.64 h cycle,30 C (Chiller 7.5 C),"100% fruit juice fermentation (ZERO leaves, ZERO panela)"
+P-404 Submerged acetification (Frings),Acetator (Semi-continuous),Semi-continuous 24/7,15 m³,50% discharge cycles,30 C (7.5 C chiller + UPS <30 s),"4,848.8 m3/yr 100%-fruit 5.00% w/v vinegar; 7-EDO HL/HG=1.56"
+P-405 Vinegar storage & 500 mL PET bottling,SS316L Battery + PET Filler,Continuous + 2 shifts,500 m³ + 4000 bot/h,30 d buffer,25 C,9.70 M bottles/yr (500 mL commercial 5% pineapple vinegar)
+P-701 Crown biomass boiler,Biomass Boiler + Shredder,Continuous 24/7,100 kWt,"7,890 h/yr",Steam 4 bar,"Burns 15% crowns (PCI_ar 2,033.5 MJ/t) -> 1,871.6 GJ/yr renewable heat"
