@@ -225,7 +225,7 @@ def build_case(r, label, with_bromelain):
                  + dm.KWH_LEAF["ext"] * pr.get("hojas_extraidas_t", 0.0) + dm.KWH_LEAF["etoh"] * pr.get("jugo_hojas_etanol_t", 0.0)
                  + dm.KWH_LEAF["ad"] * pr.get("jugo_hojas_digestor_t", 0.0) + dm.KWH_LEAF["pulp"] * pr.get("pulpa_hojas_caldera_t", 0.0)
                  - pr.get("elec_bio_usada_kWh", 0.0)                                                         # v10: hojas y biogás
-                 - pr.get("elec_gas_usada_kWh", 0.0) + dm.KWH_DENS * pr.get("bagazo_gasif_t", 0.0)       # reformulación: gas de síntesis
+                 - pr.get("elec_gas_usada_kWh", 0.0) + dm.KWH_DENS * pr.get("bagazo_gasif_t", 0.0) + dm.leaf_gas()["kwh"] * pr.get("hoja_entera_gasif_t", 0.0)       # reformulación: gas de síntesis
                  + pr.get("calor_bomba_MJ", 0.0) * (1 / dm.HP_COP - (1 - 1 / dm.HP_COP) / 4.0) / 3.6)      # v13: bomba de calor − chiller ahorrado
     heat_past = 0.0 if stab.startswith("HTST") else v["flows"]["juice_m3"] * dm.HTST_VC / dm.H_COP   # MJ de pasteurización que no se gastan
     heat_past -= pr.get("lias_secador_t", 0.0) * dm.LEES_DRY_EQ * h["heat_MJ"] / (h["flows"]["peel_t"] * dm.CAKE)   # secado de lías y retenidos

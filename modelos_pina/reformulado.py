@@ -21,7 +21,8 @@ OUT_DIR = os.path.join(dm.RES, "reformulado")
 OUT = os.path.join(OUT_DIR, "reformulado.json")
 BASE = dict(LEAF_VINEGAR=False, PJ_SALE=0.0, GASIF=True, EXPORT=False, HUB_BIG=False, THETA_PANELA=None,
             POWDER_PRICE=DT.val("precio_polvo_nutraceutico_kg"), POWDER_CAP_T=None, EPS_REG={},
-            HOJAS_SUPPLY=dm.HOJAS_SUPPLY, ETA_EL_G=dm.ETA_EL_G)
+            HOJAS_SUPPLY=dm.HOJAS_SUPPLY, ETA_EL_G=dm.ETA_EL_G, LEAF_WHOLE_GAS=False, MS_LEAF_G=DT.val("ms_hojas"),
+            BRIX=None, BROM_KG_T=None)   # anteproyecto: None = valores de la tesis
 KEEP = ("fruta_t", "vino_m3", "vino_a_vinagre_m3", "botellas", "vinagre_m3", "acido_kg", "azucar_kg", "harina_t", "harina_lias_t",
         "bromelaina_kg", "polvo_t", "enzima_cascara_kg", "citrico_kg", "xantana_kg", "etanol_L", "hojas_t", "bagazo_gasif_t",
         "elec_gas_kWh", "elec_gas_usada_kWh", "elec_gas_excedente_kWh", "calor_gas_usado_MJ", "elec_bio_kWh", "elec_diesel_kWh",
@@ -30,8 +31,12 @@ KEEP = ("fruta_t", "vino_m3", "vino_a_vinagre_m3", "botellas", "vinagre_m3", "ac
 
 def setup(**over):
     """Fija las banderas de la reformulación (y los cambios del caso) en el módulo del modelo."""
-    for k, v in dict(BASE, **over).items():
+    cfg = dict(BASE, **over)
+    brix, brom = cfg.pop("BRIX"), cfg.pop("BROM_KG_T")
+    for k, v in cfg.items():
         setattr(dm, k, copy.deepcopy(v))
+    dm.set_juice_sugar(brix)            # escenarios del anteproyecto (None = tesis)
+    dm.set_bromelain_yield(brom)
 
 
 def hint():

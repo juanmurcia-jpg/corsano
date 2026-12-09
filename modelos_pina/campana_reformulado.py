@@ -55,6 +55,20 @@ def powder_candidates():
     return {f"R0 + aspersión {s} kg agua/h": dict(r0, **{"Aspersión": f"{s:g} kg agua/h", "Prensa corazón": "1 t/h"}) for s in (5, 10, 25, 50)}
 
 
+def leafgas_candidates():
+    r0 = r0_design()
+    return {f"R0 + hoja entera a gasificador {g} + secador {d}": dict(r0, **{"Extractora hojas": "no", "Gasificador CHP": g, "Secador bagazo": d})
+            for g, d in (("30 kWe", "100 kg agua/h"), ("30 kWe", "200 kg agua/h"), ("50 kWe", "200 kg agua/h"),
+                         ("80 kWe", "300 kg agua/h"), ("100 kWe", "500 kg agua/h"))}
+
+
+def enzyme_candidates():
+    r0 = r0_design(); C = {}
+    for lab in ("Precipitación 0.25 t/h", "Precipitación 0.5 t/h", "Precipitación 1 t/h", "UF 0.25 t/h", "UF 0.5 t/h"):
+        C[f"R0 + enzima de cáscara {lab}"] = dict(r0, **{"Enzima cáscara": lab})
+    return C
+
+
 def polish(label, cands, out, over=None, scen=None, allow=None, free_time=300, tea=True):
     over = over or {}
     res = dict(candidatos={})
@@ -123,6 +137,17 @@ def group(G):
         both = {f"R0 + ácido cítrico {c} kg/h + xantana {x} kg/h": dict(r0, **{"Ácido cítrico": f"{c:g} kg/h", "Xantana": f"{x:g} kg/h"})
                 for c in (5, 10, 25) for x in (2, 5, 10)}
         polish(f"R5|mínimo regional {eps}", dict(C0, **hub_candidates(), **both), out, over=dict(EPS_REG=eps)); save()
+    if G in ("S1a", "S1b", "S1c"):   # anteproyecto: azúcar del jugo de pulpa (°Brix de ecotipos nativos)
+        bx = {"S1a": 10.5, "S1b": 12.0, "S1c": 13.5}[G]
+        polish(f"S1|jugo de pulpa a {bx} °Brix", C0, out, over=dict(BRIX=bx)); save()
+    if G in ("S2a", "S2b", "S2c"):   # anteproyecto: materia seca de la hoja entera que va a gasificación
+        ms = {"S2a": 0.17, "S2b": 0.20, "S2c": 0.25}[G]
+        polish(f"S2|hoja entera a gasificación, MS {ms}", dict(C0, **gas_candidates(), **leafgas_candidates()), out,
+               over=dict(LEAF_WHOLE_GAS=True, MS_LEAF_G=ms)); save()
+    if G in ("S3a", "S3b", "S3c"):   # anteproyecto: bromelaína por t de residuo húmedo (cáscara y corazón)
+        kg = {"S3a": 1.5, "S3b": 3.0, "S3c": 4.5}[G]
+        polish(f"S3|bromelaína {kg} kg/t de residuo", dict(C0, **enzyme_candidates(), **powder_candidates()), out,
+               over=dict(BROM_KG_T=kg)); save()
     if G == "G10":
         polish("R6|sin etanol de hojas", C0, out, allow=dm.NO_ETOH); save()
     save()
