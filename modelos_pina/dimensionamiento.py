@@ -263,6 +263,25 @@ NO_AD = {"Digestor": ["no"], "Motor biogás": ["no"]}
 NO_ETOH = {"Bodega etanol": ["no"], "Destilación": ["no"]}
 NO_HUB = {"Ácido cítrico": ["no"], "Xantana": ["no"]}
 NO_V10 = dict(NO_LEAVES, **NO_AD, **NO_ETOH, **NO_HUB)
+# ---- reformulación (2026-12): solo rutas cuyo producto existe, gasificación del bagazo de hojas con cogeneración, hub a escala
+# regional, polvo nutracéutico con precio propio y suministro regional de ingredientes. Los valores por defecto reproducen la v12–v14;
+# reformulado.py fija los de la reformulación.
+LEAF_VINEGAR = True          # False: el jugo de hojas no va al vinagre (no existe como producto)
+PJ_SALE = 150.0              # COP/kg de jugo de cáscara vendido «al hub»; 0 = sin comprador
+EXPORT = True                # False: el excedente de electricidad (biogás o gas de síntesis) no tiene comprador en la ZNI
+GASIF = False                # True: secador de bagazo + briquetadora + gasificador con motor (cogeneración)
+THETA_PANELA = None          # fracción máxima del ácido del vinagre que puede venir de la panela; None = sin tope
+HUB_BIG = False              # True: catálogo de ácido cítrico y xantana extendido hasta la escala de referencia de SuperPro
+POWDER_PRICE = DT.val("precio_polvo_nutraceutico_kg")   # COP/kg de polvo nutracéutico [S]
+POWDER_CAP_T = None          # t/año de polvo que absorbe el mercado [S]; None = sin tope
+EPS_REG = {}                 # mínimos anuales de suministro regional: citrico_kg, xantana_kg, harina_t, vinagre_m3
+X_GAS = DT.val("ms_gasif_min")                                             # t MS / t a la entrada del gasificador
+WD_BAG = 1 - MS_P / X_GAS                                                  # t de agua que se evapora por t de bagazo prensado
+Q_EV = 3.2 * 1000                                                          # MJ por t de agua evaporada (como el secador de torta)
+LHV_BAG = MS_P * (DT.val("hhv_pulpa_hojas") - 1.3) * 1000                  # MJ (PCI) por t de bagazo prensado, ya seco
+ETA_EL_G, ETA_TH_G = DT.val("eta_el_gasif"), DT.val("eta_th_gasif")
+KWH_DENS = DT.val("elec_densif_kWh_tMS") * MS_P                            # kWh por t de bagazo prensado
+GAS_OM = DT.val("om_gasif_COP_kWh")
 
 
 
@@ -334,6 +353,8 @@ def options(with_bromelain=False):
     O["Motor biogás"] = [dict(lab="no", cap=0.0, cost=0.0)] + [dict(lab=f"{q:g} kWe", cap=q, cost=buy("motor_biogas", q)) for q in (50, 100, 200, 400, 800)]
     for prod, sizes in (("Ácido cítrico", (5, 10, 25, 50, 100)), ("Xantana", (2, 5, 10, 25))):
         H_ = HUB[prod]; ref_kgh = H_["cap"] * 1000 / (AC * 8766)
+        if HUB_BIG:   # reformulación: tamaños de hub regional, hasta la planta de referencia de SuperPro (menos extrapolación)
+            sizes = sizes + tuple(s for s in (250, 500, 1000, round(ref_kgh)) if s > sizes[-1] and s <= round(ref_kgh))
         O[prod] = [dict(lab="no", cap=0.0, cost=0.0)] + [
             dict(lab=f"{s:g} kg/h", cap=s, cost=H_["tci"] / LANG * C["TRM"] * (s / ref_kgh) ** 0.6) for s in sizes]   # compra equivalente = TCI/Lang [S]
     O["Almacén de mosto"] = [dict(lab=f"{V:g} m³", cap=V, cost=(buy("tanque_pulmon", V) if V <= 50 else 1.4 * buy("tanque_guarda", V)))
@@ -343,6 +364,14 @@ def options(with_bromelain=False):
         dict(lab=f"{b:g} botellas/h", cap=b * BOTTLE_L / 1000, cost=buy("embotelladora", b)) for b in (500, 1000, 2000, 4000)]
     if HP_ON:   # v13
         O["Bomba de calor"] = [dict(lab="no", cap=0.0, cost=0.0)] + [dict(lab=f"{q:g} kWt", cap=q * 3.6, cost=hp_cost(q)) for q in (25, 50, 100, 200)]
+    if GASIF:   # reformulación: cogeneración con el bagazo prensado de hojas (51,6 % MS) secado hasta X_GAS
+        O["Secador bagazo"] = [dict(lab="no", cap=0.0, cost=0.0)] + [
+            dict(lab=f"{s:g} kg agua/h", cap=s / 1000, cost=buy("secador_banda", s)
+                 + tb.equipment_cost(dict(qty=1, size=s / 1000 / WD_BAG * MS_P / X_GAS, ref_size=0.5,
+                                          ref_USD=DT.val("costo_briquetadora_USD"), n=0.6))[0])   # briquetadora [S]
+            for s in (50, 100, 200, 300, 500)]                                                 # cap en t de agua/h
+        O["Gasificador CHP"] = [dict(lab="no", cap=0.0, cost=0.0)] + [
+            dict(lab=f"{q:g} kWe", cap=q, cost=buy("gasificador_MCI", q)) for q in (20, 30, 50, 80, 100)]   # cap en kWe
     if with_bromelain:
         O["Aspersión"] = [dict(lab="no", cap=0.0, cost=0.0)] + [
             dict(lab=f"{s:g} kg agua/h", cap=s / 1000 / 0.12,
@@ -381,7 +410,7 @@ def margins(wine_price=None, flour_price=None, vinegar_price=None):
     fp = flour_price or tl.M("harina_kg")
     global VIN_PRICE
     VIN_PRICE = vinegar_price or tl.M("vinagre_L")
-    brom_rev = (B1["bromelain_kg"] * tl.M("bromelaina_kg") + B1["powder_t"] * 1000 * 40000.0) / (B1["core_t"] * CORE_J)
+    brom_rev = (B1["bromelain_kg"] * tl.M("bromelaina_kg") + B1["powder_t"] * 1000 * POWDER_PRICE) / (B1["core_t"] * CORE_J)   # reformulación: precio del registro
     return dict(
         wine=C["vendido"] * wine_price * 1000 * WINE_PM - v_w,
         flour=C["vendido"] * fp * 1000 * FLOUR_PC - v_h,
@@ -493,6 +522,8 @@ def build(scen, K=2, with_bromelain=False, fix=None, loss_max=None, allow_shift=
         pjc, pjx = nv(), nv()                                                       #      y calor del biogás; jugo de cáscara a ácido cítrico y xantana
         hpq = nv()                                                                  # v13: calor entregado por la bomba de calor (MJ)
         az = nv()                                                                   # v11: panela añadida a los jugos que van al vinagre (t)
+        hgb, eg, eug, hgu = nv(), nv(), nv(), nv()                                  # reformulación: bagazo de hojas al gasificador (t), electricidad
+                                                                                    #   del gas de síntesis producida y usada (kWh), calor del motor usado (MJ)
         Edem, Hdem, G = {}, {}, {}
         compk = {mt: m.addVar(lb=0) for mt in MT}                               # corazón sin procesar a compostaje
         st = list(chi) + ["mosto"]
@@ -561,7 +592,18 @@ def build(scen, K=2, with_bromelain=False, fix=None, loss_max=None, allow_shift=
             m.addCons(hh[mt] <= rate_h[mo_] * d[mt])
             m.addCons(hx[mt] <= cap_expr("Extractora hojas", mt, True))
             m.addCons(hje[mt] + hjv[mt] + hjd[mt] + hjr[mt] == JF_H * hx[mt])
-            m.addCons(hpb[mt] <= PF_H * hx[mt])
+            if not LEAF_VINEGAR:   # reformulación: el vinagre de jugo de hojas no existe como producto
+                m.addCons(hjv[mt] == 0)
+            m.addCons(hpb[mt] + hgb[mt] <= PF_H * hx[mt])                       # pulpa a caldera, a gasificación o (el resto) al campo
+            if GASIF:   # reformulación: secado hasta X_GAS, gasificador con motor y calor recuperable del motor
+                m.addCons(WD_BAG * hgb[mt] <= cap_expr("Secador bagazo", mt, False))
+                m.addCons(eg[mt] <= ETA_EL_G * LHV_BAG / 3.6 * hgb[mt])
+                m.addCons(eg[mt] <= cap_expr("Gasificador CHP", mt, False))
+                m.addCons(eug[mt] <= eg[mt])
+                m.addCons(hgu[mt] <= ETA_TH_G / ETA_EL_G * 3.6 * eg[mt])
+            else:
+                for x_ in (hgb, eg, eug, hgu):
+                    m.addCons(x_[mt] == 0)
             m.addCons(hje[mt] <= cap_expr("Bodega etanol", mt, False))
             m.addCons(et[mt] == E_LJ * hje[mt])
             m.addCons(et[mt] <= cap_expr("Destilación", mt, False))
@@ -578,7 +620,7 @@ def build(scen, K=2, with_bromelain=False, fix=None, loss_max=None, allow_shift=
             m.addCons(hb[mt] == CROWN_MJ_T * cr[mt] + PULP_MJ_T * hpb[mt])      # corona y pulpa de hojas quemadas = calor que pide la caldera
             m.addCons(cr[mt] <= B1["crown_t"] * fe[mt])
             Hdem[mt] = (Q_CAKE * (sec[mt] + LEES_DRY_EQ * (ldry[mt] + rdry[mt])) + Q_MAC * (P["pulpa", mt] + (Pd["pulpa", mt] if "pulpa" in yded else 0))
-                        + Q_DEST * et[mt] + Q_AD * hjd[mt])
+                        + Q_DEST * et[mt] + Q_AD * hjd[mt] + Q_EV * WD_BAG * hgb[mt])          # reformulación: secado del bagazo
             # v13: bomba de calor. Fuente: calor de la acetificación; sumidero: secado, maceración y digestor (≤ 80 °C), no la destilación
             if "Bomba de calor" in O:
                 m.addCons(hpq[mt] <= cap_expr("Bomba de calor", mt, False))
@@ -586,7 +628,7 @@ def build(scen, K=2, with_bromelain=False, fix=None, loss_max=None, allow_shift=
                 m.addCons(hpq[mt] <= Hdem[mt] - Q_DEST * et[mt])
             else:
                 m.addCons(hpq[mt] == 0)
-            m.addCons(hb[mt] + hbu[mt] + hpq[mt] <= Hdem[mt])
+            m.addCons(hb[mt] + hbu[mt] + hpq[mt] + hgu[mt] <= Hdem[mt])
             for j in yded:
                 m.addCons(Pd[j, mt] <= cap_expr(ded[j], mt, True))
             if with_bromelain:
@@ -605,11 +647,13 @@ def build(scen, K=2, with_bromelain=False, fix=None, loss_max=None, allow_shift=
                         + quicksum((100.0 if OS[k]["lab"].startswith("UHPH") else 0.0) * SB[mt][k] for k in SB[mt])
                         + (KWH["dec"] * Pd["pulpa", mt] if "pulpa" in yded else 0) + ACID_HEAT / 3.6 / 4.0 * acid[mt] + KWH["crown"] * cr[mt]
                         + KWH_LEAF["ext"] * hx[mt] + KWH_LEAF["etoh"] * hje[mt] + KWH_LEAF["ad"] * hjd[mt] + KWH_LEAF["pulp"] * hpb[mt]
-                        + hpq[mt] / (HP_COP * 3.6) - hpq[mt] * (1 - 1 / HP_COP) / (3.6 * 4.0))      # v13: bomba de calor y chiller que se ahorra
-            G[mt] = (EF_KWH * (Edem[mt] - eu[mt]) + EF_GLP_UTIL * (Hdem[mt] - hb[mt] - hbu[mt] - hpq[mt]) + EF_BIO_FUEL * hb[mt]
+                        + hpq[mt] / (HP_COP * 3.6) - hpq[mt] * (1 - 1 / HP_COP) / (3.6 * 4.0)       # v13: bomba de calor y chiller que se ahorra
+                        + KWH_DENS * hgb[mt])                                                       # reformulación: briquetado del bagazo
+            G[mt] = (EF_KWH * (Edem[mt] - eu[mt] - eug[mt]) + EF_GLP_UTIL * (Hdem[mt] - hb[mt] - hbu[mt] - hpq[mt] - hgu[mt]) + EF_BIO_FUEL * hb[mt]
+                     + EF_BIO_FUEL * 0.80 * LHV_BAG * hgb[mt]                                          # reformulación: CH4 y N2O del gas de síntesis
                      + EF_COMP * ((FR["corazon"] * (0 if with_bromelain else 1) + B1["crown_t"]) * fe[mt] - cr[mt] + comp[mt] + compk[mt] + ld[mt] + rd[mt])
                      + EF_LEAK * CH4_T * hjd[mt] + EF_ACOPIO * hh[mt] + EF_FRUIT_T * fe[mt]
-                     + EF_FIELD_PULP * (PF_H * hx[mt] - hpb[mt]) + EF_FIELD_JUICE * hjr[mt]         # v13: pulpa y jugo de hojas devueltos al campo
+                     + EF_FIELD_PULP * (PF_H * hx[mt] - hpb[mt] - hgb[mt]) + EF_FIELD_JUICE * hjr[mt]   # v13: pulpa y jugo de hojas devueltos al campo
                      + EF_CHEM["dap"] * mfv[mt] + EF_CHEM["yeast"] * (bod[mt] + pj[mt] + hjv[mt] + hje[mt]) + EF_CHEM["pect"] * P["pulpa", mt]
                      + EF_CHEM["so2"] * quicksum(SB[mt][k] for k in SB[mt] if OS[k]["lab"].startswith("SO"))
                      + EF_CHEM["lime"] * quicksum(Pco[k, mt] for k in range(len(OPT)) if OPT[k]["lab"] != "agua")
@@ -639,7 +683,7 @@ def build(scen, K=2, with_bromelain=False, fix=None, loss_max=None, allow_shift=
         for mo_ in range(12):
             aer = quicksum(AERATION_KW_M3 * (float(OA[k]["lab"].split()[0]) if OA[k]["lab"] != "no" else 0.0) * AC * HM[mo_] * y["Acetificador", k]
                            for k in range(len(OA)))
-            m.addCons(quicksum(eu[mo_, t_] for t_ in range(K)) <= quicksum(Edem[mo_, t_] for t_ in range(K)) + aer)
+            m.addCons(quicksum(eu[mo_, t_] + eug[mo_, t_] for t_ in range(K)) <= quicksum(Edem[mo_, t_] for t_ in range(K)) + aer)
             aer_tot = aer_tot + aer
             for t_ in range(K):
                 G[mo_, t_] = G[mo_, t_] + EF_KWH * aer / K
@@ -647,10 +691,21 @@ def build(scen, K=2, with_bromelain=False, fix=None, loss_max=None, allow_shift=
             m.addCons(quicksum(acid.values()) / VIN_ACID <= VIN_DEMAND)
         if WINE_DEMAND_M3 is not None:   # v12: el mercado absorbe a lo sumo WINE_DEMAND_M3 m³/año de vino embotellado
             m.addCons(quicksum(WINE_PM * bod[mt] - wv[mt] for mt in MT) <= WINE_DEMAND_M3)
+        if THETA_PANELA is not None:   # reformulación: la panela aporta a lo sumo θ del ácido, para que siga siendo vinagre de piña
+            m.addCons(quicksum(A_AZ * az[mt] for mt in MT) <= THETA_PANELA * quicksum(acid.values()))
+        pow_t = lambda mt: asp[mt] * B1["powder_t"] / (B1["core_t"] * CORE_J)   # t de polvo nutracéutico (configuración B)
+        if POWDER_CAP_T is not None:
+            m.addCons(quicksum(pow_t(mt) for mt in MT) <= POWDER_CAP_T)
+        reg = dict(citrico_kg=quicksum(PJ_SUGAR * HUB["Ácido cítrico"]["y"] * pjc[mt] for mt in MT),
+                   xantana_kg=quicksum(PJ_SUGAR * HUB["Xantana"]["y"] * pjx[mt] for mt in MT),
+                   harina_t=quicksum(FLOUR_PC * sec[mt] + LEES_FLOUR * (ldry[mt] + rdry[mt]) for mt in MT),
+                   vinagre_m3=quicksum(acid.values()) / VIN_ACID)
+        for key_, eps_ in EPS_REG.items():   # reformulación: suministro mínimo a la industria regional de alimentos (ε)
+            m.addCons(reg[key_] >= eps_)
         gwp_s = quicksum(G.values())
         # v13: energía fósil primaria (MJ) y huella neta frente a la línea base sin planta (fruta y hojas que se descomponen en campo)
-        fossil_s = (quicksum(Edem.values()) + aer_tot - quicksum(eu.values())) * 3.6 / ETA_GEN \
-                   + quicksum(Hdem[mt] - hb[mt] - hbu[mt] - hpq[mt] for mt in MT) / ETA_GLP
+        fossil_s = (quicksum(Edem.values()) + aer_tot - quicksum(eu.values()) - quicksum(eug.values())) * 3.6 / ETA_GEN \
+                   + quicksum(Hdem[mt] - hb[mt] - hbu[mt] - hpq[mt] - hgu[mt] for mt in MT) / ETA_GLP
         if fossil_max is not None:
             m.addCons(fossil_s <= fossil_max)
         gwp_net_s = gwp_s - EF_BASE * quicksum(fe[mt] + hh[mt] for mt in MT)
@@ -660,7 +715,7 @@ def build(scen, K=2, with_bromelain=False, fix=None, loss_max=None, allow_shift=
         pjtot = lambda mt: quicksum(PJ_FRAC[OPT[k]["lab"]] * Pco[k, mt] for k in range(len(OPT)))
         enz = lambda mt: quicksum((C["vendido"] * BROM_PRICE * ENZ_TECH[OE[k]["tech"]]["pf"] * ENZ_Y - ENZ_TECH[OE[k]["tech"]]["vc"]) * XE[mt][k]
                                   for k in XE[mt] if k > 0)
-        contrib = quicksum(mg["wine"] * bod[mt] + mg["flour"] * sec[mt] + mg["brom"] * asp[mt] + 150.0 * 1000 * pjtot(mt)
+        contrib = quicksum(mg["wine"] * bod[mt] + mg["flour"] * sec[mt] + mg["brom"] * asp[mt] + PJ_SALE * 1000 * pjtot(mt)
                            - LIME_VC * quicksum(Pco[k, mt] for k in range(len(OPT)) if OPT[k]["lab"] != "agua") + enz(mt)
                            - (FRUIT_PRICE * 1000 + COMPOST * 1000 * unused) * fe[mt] - COMPOST * 1000 * (comp[mt] + compk[mt]) - CH_COST * ncy[mt]
                            - mg["guard"] * WINE_PM * bod[mt]
@@ -670,7 +725,7 @@ def build(scen, K=2, with_bromelain=False, fix=None, loss_max=None, allow_shift=
                            + (LEES_FLOUR * mg["flour_t"] - LEES_DRY_EQ * mg["v_cake"]) * (ldry[mt] + rdry[mt])
                            + (mg["vin_kg"] - VIN_VC - mg["vin_tank"]) * acid[mt]
                            - (mg["wine_m3"] - mg["guard"]) * wv[mt]
-                           - (150.0 * 1000 + PJ_VC) * pj[mt]
+                           - (PJ_SALE * 1000 + PJ_VC) * pj[mt]
                            + HEAT_COP * hb[mt] + (COMPOST * 1000 - CROWN_VC) * cr[mt]
                            # v10: hojas, etanol + levadura, biogás, pulpa a caldera y productos del hub
                            - ACOPIO_VC * hh[mt] - E_COP * (KWH_LEAF["ext"] * hx[mt] + KWH_LEAF["etoh"] * hje[mt] + KWH_LEAF["ad"] * hjd[mt] + KWH_LEAF["pulp"] * hpb[mt])
@@ -678,8 +733,12 @@ def build(scen, K=2, with_bromelain=False, fix=None, loss_max=None, allow_shift=
                            - PJ_VC * hjv[mt] - AZ_PRICE * 1000 * az[mt]
                            + HEAT_COP * hpq[mt] - E_COP * (hpq[mt] / (HP_COP * 3.6) - hpq[mt] * (1 - 1 / HP_COP) / (3.6 * 4.0))   # v13
                            - HEAT_COP * (Q_DEST * et[mt] + Q_AD * hjd[mt]) + HEAT_COP * hbu[mt]
-                           + E_COP * eu[mt] + VAL_EXC * (eb[mt] - eu[mt]) - BIO_OM * eb[mt]
-                           + quicksum((C["vendido"] * HUB[pr]["price"] - HUB[pr]["vc"]) * PJ_SUGAR * HUB[pr]["y"] * var[mt] - 150.0 * 1000 * var[mt]
+                           + E_COP * eu[mt] + (VAL_EXC if EXPORT else 0.0) * (eb[mt] - eu[mt]) - BIO_OM * eb[mt]
+                           # reformulación: cogeneración con gas de síntesis (diésel evitado, excedente si hay comprador, O&M,
+                           # briquetado, calor de secado del bagazo y calor del motor que sustituye GLP)
+                           + E_COP * eug[mt] + (VAL_EXC if EXPORT else 0.0) * (eg[mt] - eug[mt]) - GAS_OM * eg[mt]
+                           - E_COP * KWH_DENS * hgb[mt] - HEAT_COP * Q_EV * WD_BAG * hgb[mt] + HEAT_COP * hgu[mt]
+                           + quicksum((C["vendido"] * HUB[pr]["price"] - HUB[pr]["vc"]) * PJ_SUGAR * HUB[pr]["y"] * var[mt] - PJ_SALE * 1000 * var[mt]
                                       for pr, var in (("Ácido cítrico", pjc), ("Xantana", pjx)))
                            for mt in MT)
         second = second + sc["p"] * contrib
@@ -688,7 +747,7 @@ def build(scen, K=2, with_bromelain=False, fix=None, loss_max=None, allow_shift=
                               ldry=ldry, rdry=rdry, rd=rd, pj=pj, wv=wv, acid=acid, hb=hb, cr=cr, Pco=Pco, XE=XE,
                               hh=hh, hx=hx, hje=hje, hjv=hjv, hjd=hjd, hjr=hjr, hpb=hpb, et=et, eb=eb, eu=eu, hbio=hbio, hbu=hbu,
                               pjc=pjc, pjx=pjx, az=az, Edem=Edem, Hdem=Hdem, G=G, gwp=gwp_s,
-                              hpq=hpq, fossil=fossil_s, gwp_net=gwp_net_s))
+                              hpq=hpq, fossil=fossil_s, gwp_net=gwp_net_s, hgb=hgb, eg=eg, eug=eug, hgu=hgu, aer=aer_tot))
     if gwp_max is not None:                                                    # v10: ε-restricción sobre el GWP esperado (kg CO2e/año)
         m.addCons(gwp_total <= gwp_max)
     if objective == "gwp":
@@ -728,7 +787,7 @@ def extract(m, V, with_bromelain):
                              enz=sum(v(x_) for k, x_ in S["XE"][mt].items() if k > 0),
                              hh=v(S["hh"][mt]), hx=v(S["hx"][mt]), hje=v(S["hje"][mt]), hjv=v(S["hjv"][mt]), hjd=v(S["hjd"][mt]), hjr=v(S["hjr"][mt]),
                              hpb=v(S["hpb"][mt]), et=v(S["et"][mt]), eb=v(S["eb"][mt]), eu=v(S["eu"][mt]), hbu=v(S["hbu"][mt]),
-                             pjc=v(S["pjc"][mt]), pjx=v(S["pjx"][mt]), az=v(S["az"][mt]), hpq=v(S["hpq"][mt]), edem=v(S["Edem"][mt]), hdem=v(S["Hdem"][mt]), gwp=v(S["G"][mt]),
+                             pjc=v(S["pjc"][mt]), pjx=v(S["pjx"][mt]), az=v(S["az"][mt]), hgb=v(S["hgb"][mt]), eg=v(S["eg"][mt]), eug=v(S["eug"][mt]), hgu=v(S["hgu"][mt]), hpq=v(S["hpq"][mt]), edem=v(S["Edem"][mt]), hdem=v(S["Hdem"][mt]), gwp=v(S["G"][mt]),
                              loss=v(S["loss"][mt]), comp=v(S["comp"][mt]), I_mosto=v(S["I"]["mosto", V["MT"].index(mt) + 1]),
                              llenado_directo=(round(v(S["wf"][mt])) if mt in S.get("wf", {}) else None)))
             T0 += dur
@@ -738,7 +797,7 @@ def extract(m, V, with_bromelain):
                                 ("Acetificador", "acid", False), ("Caldera de corona", "hb", False),
                                 ("Bodega", "bod", False), ("Secador", "sec", False), ("Aspersión", "asp", True), ("Enzima cáscara", "enz", True),
                                 ("Extractora hojas", "hx", True), ("Bodega etanol", "hje", False), ("Destilación", "et", False),
-                                ("Digestor", "hjd", False), ("Motor biogás", "eb", False)):
+                                ("Digestor", "hjd", False), ("Motor biogás", "eb", False), ("Gasificador CHP", "eg", False)):
             if u == "Embotelladora":
                 continue
             if u == "Estabilización" and out["sizes"][u].startswith("SO"):
@@ -779,7 +838,13 @@ def extract(m, V, with_bromelain):
                     calor_glp_MJ=sum(r["hdem"] - r["hb"] - r["hbu"] - r["hpq"] for r in rows), gwp_kg=sum(r["gwp"] for r in rows),
                     calor_bomba_MJ=sum(r["hpq"] for r in rows), fosil_MJ=v(S["fossil"]), gwp_neto_kg=v(S["gwp_net"]),
                     azucar_kg=sum(r["az"] for r in rows) * 1000,
-                    botellas=sum(WINE_PM * r["bod"] - r["wv"] for r in rows) * 1000 / BOTTLE_L)
+                    botellas=sum(WINE_PM * r["bod"] - r["wv"] for r in rows) * 1000 / BOTTLE_L,
+                    # reformulación
+                    polvo_t=sum(r["asp"] for r in rows) * B1["powder_t"] / (B1["core_t"] * CORE_J),
+                    bagazo_gasif_t=sum(r["hgb"] for r in rows), agua_secado_bagazo_t=sum(r["hgb"] for r in rows) * WD_BAG,
+                    elec_gas_kWh=sum(r["eg"] for r in rows), elec_gas_usada_kWh=sum(r["eug"] for r in rows),
+                    elec_gas_excedente_kWh=sum(r["eg"] - r["eug"] for r in rows), calor_gas_usado_MJ=sum(r["hgu"] for r in rows),
+                    elec_diesel_kWh=sum(r["edem"] - r["eu"] - r["eug"] for r in rows) + v(S["aer"]))
         out["scen"].append(dict(sup=S["sc"]["sup"], p=S["sc"]["p"], supply=S["supply"], contrib=v(S["contrib"]) / 1e6, periods=rows,
                                 util=util, loss=sum(r["loss"] for r in rows), loss_month=[sum(r["loss"] for r in rows if r["month"] == mo_) for mo_ in range(12)],
                                 supply_month=(S["supply"] * pm.SEASON / 12.0).tolist(), changeovers=sum(r["W"] for r in rows), products=prod,

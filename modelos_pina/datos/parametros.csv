@@ -192,3 +192,10 @@ carr_sd_pec_ref_MM,bromelaina,520.0,,,,,MM COP,S,Spray dryer reference PEC (3 t/
 carr_lyo_pec_ref_MM,bromelaina,1050.0,,,,,MM COP,S,Compact freeze-dryer (lyophilizer) reference PEC,v15
 t_anoxia_crit_s,dinamica_zni,30.0,,,,,s,S,"6-ODE parametric aeration-cut sensitivity threshold (Acetobacter, cf. Emde 2017)",v15: exige UPS/ATS rápido
 hl_hg_min,dinamica_zni,1.25,,,,,—,S,Minimum cooling-to-heat stability ratio (4-ODE/7-ODE at 32 C),v15
+ms_gasif_min,reformulacion,0.85,0.80,0.85,0.90,,t MS/t,S,materia seca mínima a la entrada de un gasificador de corriente descendente (humedad ≤ 15–20 %),reformulación 2026-12: secado del bagazo de hojas
+eta_el_gasif,reformulacion,0.20,0.15,0.20,0.25,PERT,fracción del PCI,S,eficiencia eléctrica global gasificador + motor (gas frío × motor); dato de hoja de piña por medir,reformulación 2026-12
+eta_th_gasif,reformulacion,0.35,0.25,0.35,0.45,,fracción del PCI,S,calor recuperable del motor de gas de síntesis (camisa y escape),reformulación 2026-12
+elec_densif_kWh_tMS,reformulacion,40.0,30,40,60,,kWh/t MS,S,briquetado o peletizado del bagazo seco,reformulación 2026-12
+om_gasif_COP_kWh,reformulacion,150.0,100,150,250,,COP/kWh,S,operación y mantenimiento del gasificador y del motor (limpieza de alquitrán),reformulación 2026-12
+costo_briquetadora_USD,reformulacion,25000.0,15000,25000,40000,,USD a 0.5 t/h,S,costo de compra de referencia; cotización por obtener,reformulación 2026-12
+precio_polvo_nutraceutico_kg,precios,40000.0,20000,40000,80000,PERT,COP/kg,S,polvo nutracéutico de corazón; sin especificación ni estudio de mercado,antes fijo en margins(); se barre en R3

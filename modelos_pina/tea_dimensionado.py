@@ -137,6 +137,12 @@ def option_equipment(u, lab):
         return [E("motor_biogas", num(), "Motor-generador a biogás con limpieza de H2S")]
     if u == "Bomba de calor":   # v13
         return [dict(name="Bomba de calor (acetificador → secador)", qty=1, size=num(), ref_size=dm.HP_REF_KW, ref_USD=dm.HP_REF_USD, n=dm.HP_N)]
+    if u == "Secador bagazo":   # reformulación: secador de banda + briquetadora [S]
+        s = num(); t_dry = s / 1000 / dm.WD_BAG * dm.MS_P / dm.X_GAS
+        return [E("secador_banda", s, "Secador de bagazo de hojas"),
+                dict(name="Briquetadora de bagazo seco", qty=1, size=t_dry, ref_size=0.5, ref_USD=DT.val("costo_briquetadora_USD"), n=0.6, TRL=8)]
+    if u == "Gasificador CHP":   # reformulación
+        return [dict(E("gasificador_MCI", num(), "Gasificador downdraft + motor-generador (cogeneración)"), TRL=8)]
     if u in dm.HUB:
         H_ = dm.HUB[u]; s = num(); ref = H_["cap"] * 1000 / (dm.AC * 8766)
         return [dict(name=f"Planta de {u.lower()} (escalada del ejemplo de SuperPro)", qty=1, size=s, ref_size=ref, ref_USD=H_["tci"] / dm.LANG, n=0.6)]
@@ -199,6 +205,7 @@ def build_case(r, label, with_bromelain):
            dict(name="Levadura e inóculo del jugo de hojas (t)", qty_year=pr.get("jugo_hojas_etanol_t", 0.0), price=dm.ETOH_VC),
            dict(name="Levadura, nutrientes y SO2 del jugo de hojas a vinagre (t)", qty_year=pr.get("jugo_hojas_vinagre_t", 0.0), price=dm.PJ_VC),
            dict(name="Operación del motor a biogás (kWh)", qty_year=pr.get("elec_bio_kWh", 0.0), price=dm.BIO_OM),
+           dict(name="Operación del gasificador y del motor (kWh)", qty_year=pr.get("elec_gas_kWh", 0.0), price=dm.GAS_OM),   # reformulación
            # v11: panela añadida a los jugos antes de fermentar (Ebrahimi 2026; Tanamool et al. 2020)
            dict(name="Panela añadida a los jugos (kg)", qty_year=pr.get("azucar_kg", 0.0), price=dm.AZ_PRICE, key="panela")]
     WB = dm.wine_bottle()
@@ -218,6 +225,7 @@ def build_case(r, label, with_bromelain):
                  + dm.KWH_LEAF["ext"] * pr.get("hojas_extraidas_t", 0.0) + dm.KWH_LEAF["etoh"] * pr.get("jugo_hojas_etanol_t", 0.0)
                  + dm.KWH_LEAF["ad"] * pr.get("jugo_hojas_digestor_t", 0.0) + dm.KWH_LEAF["pulp"] * pr.get("pulpa_hojas_caldera_t", 0.0)
                  - pr.get("elec_bio_usada_kWh", 0.0)                                                         # v10: hojas y biogás
+                 - pr.get("elec_gas_usada_kWh", 0.0) + dm.KWH_DENS * pr.get("bagazo_gasif_t", 0.0)       # reformulación: gas de síntesis
                  + pr.get("calor_bomba_MJ", 0.0) * (1 / dm.HP_COP - (1 - 1 / dm.HP_COP) / 4.0) / 3.6)      # v13: bomba de calor − chiller ahorrado
     heat_past = 0.0 if stab.startswith("HTST") else v["flows"]["juice_m3"] * dm.HTST_VC / dm.H_COP   # MJ de pasteurización que no se gastan
     heat_past -= pr.get("lias_secador_t", 0.0) * dm.LEES_DRY_EQ * h["heat_MJ"] / (h["flows"]["peel_t"] * dm.CAKE)   # secado de lías y retenidos
@@ -225,6 +233,7 @@ def build_case(r, label, with_bromelain):
     heat_past -= dm.Q_DEST * pr.get("etanol_kg", 0.0) + dm.Q_AD * pr.get("jugo_hojas_digestor_t", 0.0)          # v10: destilación y digestor
     heat_past += pr.get("calor_bio_usado_MJ", 0.0)                                                              # v10: calor del motor a biogás
     heat_past += pr.get("calor_bomba_MJ", 0.0)                                                                  # v13: calor de la bomba de calor
+    heat_past += pr.get("calor_gas_usado_MJ", 0.0) - dm.Q_EV * pr.get("agua_secado_bagazo_t", 0.0)           # reformulación: motor y secado del bagazo
     util = [dict(name="Electricidad", qty_year=sum(l["elec_kWh"] * 1.3 * f for l, f in zip(lines, scale)) + kwh_extra, price_key="elec_COP_kWh"),
             dict(name="Calor de proceso (MJ)", qty_year=sum(l["heat_MJ"] * f for l, f in zip(lines, scale)) - heat_past, price_key="calor_COP_MJ",
                  crown_MJ=pr.get("calor_corona_GJ", 0.0) * 1000),
@@ -237,9 +246,11 @@ def build_case(r, label, with_bromelain):
              dict(name="Compostaje de fracciones sin uso (t)", qty_year=unused, price=dm.COMPOST * 1000),
              dict(name="Lías y espumas a compostaje (m³)", qty_year=pr.get("lias_compost_m3", 0.0), price=dm.LEES_DISP)]
     byp = [dict(name="harina", qty_year=(pr["harina_t"] + pr.get("harina_lias_t", 0.0)) * 1000, price=tl.M("harina_kg")),
-           dict(name="jugo", qty_year=max(juice_t * 1000 - pj_t * 1000, 0.0), price=tl.M("jugo_cascara_kg"))]
+           dict(name="jugo", qty_year=max(juice_t * 1000 - pj_t * 1000, 0.0), price=dm.PJ_SALE)]   # reformulación: 0 sin comprador
     for nm_, key, price in (("etanol", "etanol_L", dm.ETOH_PRICE), ("levadura", "levadura_kg", dm.YEAST_PRICE),
-                            ("electricidad_excedente", "elec_excedente_kWh", dm.VAL_EXC), ("citrico", "citrico_kg", dm.HUB["Ácido cítrico"]["price"]),
+                            ("electricidad_excedente", "elec_excedente_kWh", dm.VAL_EXC if dm.EXPORT else 0.0),
+                            ("electricidad_excedente_gas", "elec_gas_excedente_kWh", dm.VAL_EXC if dm.EXPORT else 0.0),
+                            ("citrico", "citrico_kg", dm.HUB["Ácido cítrico"]["price"]),
                             ("xantana", "xantana_kg", dm.HUB["Xantana"]["price"])):
         if pr.get(key, 0.0) > 1e-6:
             byp.append(dict(name=nm_, qty_year=pr[key], price=price))
@@ -251,9 +262,9 @@ def build_case(r, label, with_bromelain):
         raw += [dict(name="Reposición de membranas UF (COP)", qty_year=1, price=0.2 * pt.pick("UF_bromelaina", float(r["sizes"]["Aspersión"].split()[0]) / 0.12 / 25)[2] * tl.TRM),
                 dict(name="Empaques y reactivos de bromelaína (COP)", qty_year=pr["bromelaina_kg"], price=8_000)]
         byp += [dict(name="bromelaina", qty_year=pr["bromelaina_kg"], price=tl.M("bromelaina_kg")),
-                dict(name="polvo", qty_year=br["flows"]["powder_t"] * brom_frac * 1000, price=tl.M("polvo_kg"))]
+                dict(name="polvo", qty_year=br["flows"]["powder_t"] * brom_frac * 1000, price=dm.POWDER_PRICE)]   # reformulación: precio del registro
     lv_pos = (1 if pr.get("hojas_extraidas_t", 0) > 0 else 0) + (1 if pr.get("etanol_kg", 0) > 0 else 0) + (1 if pr.get("ch4_kg", 0) > 0 else 0) \
-        + sum(1 for k_ in ("citrico_kg", "xantana_kg") if pr.get(k_, 0) > 0)
+        + sum(1 for k_ in ("citrico_kg", "xantana_kg") if pr.get(k_, 0) > 0) + (1 if pr.get("elec_gas_kWh", 0) > 0 else 0)
     pos = math.ceil((4 + 2 + (2 if with_bromelain else 0) + (1 if has_vin else 0) + (1 if has_enz else 0) + lv_pos) * 0.75)
     cal = dict(tb.calendar(3), shifts=3) if r.get("turno3") else 3
     vin_share_pj = (dm.A_PJ * pj_t / acid_kg) if acid_kg > 0 else 0.0
