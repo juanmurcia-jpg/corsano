@@ -1,0 +1,26 @@
+{
+ "capital ×1.0 · η 0.25 · O&M 75 · venta sí a 700": {
+  "R0": 2652.0451473803446,
+  "mejor": "R0 + extractora 2 t/h + gasificador 30 kWe + secador 100 kg agua/h",
+  "margen_gas": 2063.5921287267124,
+  "valor_cogeneracion": -588.4530186536322,
+  "elec_gas_kWh": 236520.0,
+  "excedente_kWh": 0.0
+ },
+ "capital ×0.5 · η 0.25 · O&M 75 · venta sí a 700": {
+  "R0": 2652.0451473803446,
+  "mejor": "R0 + extractora 2 t/h + gasificador 50 kWe + secador 100 kg agua/h",
+  "margen_gas": 2468.0422922948433,
+  "valor_cogeneracion": -184.00285508550132,
+  "elec_gas_kWh": 394200.0,
+  "excedente_kWh": 24522.584955619426
+ },
+ "capital ×0.25 · η 0.25 · O&M 75 · venta sí a 700": {
+  "R0": 2652.0451473803446,
+  "mejor": "R0 + extractora 2 t/h + gasificador 50 kWe + secador 100 kg agua/h",
+  "margen_gas": 2682.764904086132,
+  "valor_cogeneracion": 30.719756705787404,
+  "elec_gas_kWh": 394200.0,
+  "excedente_kWh": 24522.584955619426
+ }
+}

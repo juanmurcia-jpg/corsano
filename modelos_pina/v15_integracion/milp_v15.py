@@ -127,6 +127,29 @@ PULP_MJ_T = DT.val("ms_pulpa_hojas") * DT.val("hhv_pulpa_hojas") * 1000.0 * 0.80
 CROWN_MJ_T = DT.val("pci_ar_corona_MJ_t")                        # 2,033.5 MJ/t crown (50% pressed PCI_ar, C3 closure!)
 CROWN_VC = 10.0 * E_COP                                          # 14,000 COP/t chipping/pressing
 ACOPIO_VC = DT.val("costo_acopio_hojas")                         # 35,400 COP/t leaves
+# ---- reformulación 2026-12: gasificación del bagazo y de la hoja entera, hub y módulo de corazón
+MS_P_G = DT.val("ms_pulpa_hojas")                                # 0.516 t MS / t bagazo prensado
+X_GAS = DT.val("ms_gasif_min")                                   # 0.85 t MS / t a la entrada del gasificador
+Q_EV = 3200.0                                                    # MJ / t de agua evaporada (como el secador de torta)
+KWH_DENS_TMS = DT.val("elec_densif_kWh_tMS")                     # kWh / t MS briquetada
+
+
+def gas_coef(ms):
+    """Agua a evaporar, PCI y electricidad de briquetado por t de biomasa con materia seca ms."""
+    return dict(wd=max(1.0 - ms / X_GAS, 0.0), lhv=ms * (DT.val("hhv_pulpa_hojas") - 1.3) * 1000.0, kwh=KWH_DENS_TMS * ms)
+
+
+HUB_V15 = {   # ácido cítrico y goma xantana del jugo de cáscara (ejemplos de SuperPro, como dimensionamiento.py)
+    "Ácido cítrico": dict(y=DT.val("y_citrico"), tci=DT.val("tci_citrico_ref"), cap=DT.val("cap_citrico_ref"),
+                          vc=DT.val("vc_citrico") * DT.val("TRM"), price=DT.val("precio_citrico")),
+    "Xantana": dict(y=DT.val("y_xantana_pina"), tci=DT.val("tci_xantana_ref"), cap=DT.val("cap_xantana_ref"),
+                    vc=DT.val("vc_xantana") * DT.val("TRM"), price=DT.val("precio_xantana")),
+}
+CORE_J_V15 = cp.Y["core_juice_frac"]                             # 0.60 t jugo / t corazón
+CORE_EVAP = 0.10 + cp.Y["powder_frac_core"] / CORE_J_V15 * 3.0   # t agua / t jugo de corazón (planta_trl9)
+CORE_HEAT_MJ = CORE_EVAP * 4500.0                                # MJ / t jugo (secado por aspersión, 4,5 MJ/kg agua) [S]
+CORE_KWH = 140.0                                                 # kWh / t jugo (UF y centrífuga, como uf_elec_t_pj) [S]
+CORE_PACK_KG = 8000.0                                            # COP / kg de bromelaína (empaque y reactivos, TEA)
 L_PER_KG = 1.0 / 0.789
 CH4_MJ = DT.val("biogas_jugo_hojas") * DT.val("ch4_biogas") * 35.8
 ETA_EL_B, ETA_TH_B = DT.val("eta_el_biogas"), DT.val("eta_th_biogas")
@@ -257,6 +280,26 @@ class V15Config:
     time_limit: float = 180.0
     gap: float = 0.005
     solver: str = "highs"                         # 'highs' (HiGHS 1.16 parallel B&C) or 'scip'
+    # ---- reformulación 2026-12 (los valores por defecto reproducen el Caso Base anterior)
+    allow_leaf_vinegar: bool = True               # False: el jugo de hoja no va al vinagre (no existe como producto)
+    export_elec: bool = True                      # False: el excedente de electricidad no tiene comprador en la ZNI
+    val_exc_kwh: Optional[float] = None           # precio del excedente (None = registro)
+    allow_gasif: bool = False                     # secador de bagazo + briquetadora + gasificador con motor
+    leaf_whole_gas: bool = False                  # la hoja entera, sin prensar, también puede gasificarse
+    ms_leaf_g: float = 0.138                      # t MS / t de hoja entera en esa ruta (anteproyecto: 0.17-0.25)
+    gasif_capex_f: float = 1.0
+    eta_el_g: Optional[float] = None              # None = registro (0.20)
+    eta_th_g: Optional[float] = None              # None = registro (0.35)
+    gas_om_kwh: Optional[float] = None            # None = registro (150 COP/kWh)
+    allow_hub: bool = False                       # ácido cítrico y xantana del jugo de cáscara
+    hub_big: bool = False                         # catálogo del hub hasta escala regional
+    hub_price_mult: Optional[dict] = None         # p. ej. {"Ácido cítrico": 1.5}
+    allow_core: bool = False                      # módulo de corazón: bromelaína cruda + polvo nutracéutico
+    core_brom_kg_t: float = 3.0                   # kg de bromelaína por t de corazón (anteproyecto: 1.5-4.5)
+    powder_price_kg: Optional[float] = None       # None = registro (40,000 COP/kg)
+    powder_cap_t: Optional[float] = None          # t/año de polvo que absorbe el mercado
+    theta_panela: Optional[float] = None          # fracción máxima del ácido que aporta la panela
+    eps_reg: Optional[dict] = None                # mínimos de suministro regional: citrico_kg, xantana_kg, harina_t, vinagre_m3
 
 
 def options_v15(cfg: V15Config) -> Dict[str, List[dict]]:
@@ -431,6 +474,36 @@ def options_v15(cfg: V15Config) -> Dict[str, List[dict]]:
             for q in (25, 50, 100, 200)]
     else:
         O["Bomba de calor"] = [dict(lab="no", cap=0.0, cost=0.0)]
+    # ---- reformulación 2026-12
+    no_ = [dict(lab="no", cap=0.0, cost=0.0)]
+    if cfg.allow_gasif:
+        wd_b = gas_coef(MS_P_G)["wd"]
+        briq = lambda t: tb.equipment_cost(dict(qty=1, size=max(t, 1e-6), ref_size=0.5, ref_USD=DT.val("costo_briquetadora_USD"), n=0.6), C)[0]
+        O["Secador bagazo"] = no_ + [dict(lab=f"{s_:g} kg agua/h", cap=s_ / 1000.0,
+                                          cost=cfg.gasif_capex_f * (buy_cop("secador_banda", s_) + briq(s_ / 1000.0 / wd_b * MS_P_G / X_GAS)))
+                                     for s_ in (50, 100, 200, 300, 500)]
+        O["Gasificador CHP"] = no_ + [dict(lab=f"{q:g} kWe", cap=q, cost=cfg.gasif_capex_f * buy_cop("gasificador_MCI", q), ops=2)
+                                      for q in (20, 30, 50, 80, 100)]
+    else:
+        O["Secador bagazo"], O["Gasificador CHP"] = list(no_), list(no_)
+    for prod, sizes in (("Ácido cítrico", (5, 10, 25, 50, 100)), ("Xantana", (2, 5, 10, 25))):
+        if not cfg.allow_hub:
+            O[prod] = list(no_); continue
+        H_ = HUB_V15[prod]; ref_kgh = H_["cap"] * 1000.0 / (AC * 8766.0)
+        if cfg.hub_big:
+            sizes = sizes + tuple(x for x in (250, 500, 1000) if x <= ref_kgh)
+        O[prod] = no_ + [dict(lab=f"{x:g} kg/h", cap=x, cost=H_["tci"] / LANG * C["TRM"] * (x / ref_kgh) ** 0.6, ops=2) for x in sizes]
+    if cfg.allow_core:
+        O["Módulo corazón"] = no_
+        for s_ in (5, 10, 25, 50):
+            jh = s_ / 1000.0 / CORE_EVAP                     # t de jugo de corazón por hora
+            uf = buy_cop("UF_bromelaina", jh * 1000.0 / 25.0)
+            O["Módulo corazón"].append(dict(lab=f"{s_:g} kg agua/h", cap=jh, ops=2, fixed=0.2 * uf,
+                                            cost=buy_cop("prensa_banda", jh / CORE_J_V15) + buy_cop("trituradora", jh / CORE_J_V15)
+                                            + buy_cop("spray_dryer", s_) + uf + buy_cop("centrifuga_discos", jh)
+                                            + buy_cop("tanque_precipitacion", jh * 0.4) + buy_cop("cuarto_frio", 10)))
+    else:
+        O["Módulo corazón"] = list(no_)
     return O
 
 
@@ -646,6 +719,17 @@ def build_and_solve_v15(cfg: V15Config, hint: Optional[dict] = None, _return_raw
     # Leaf & biogas variables
     hh, hx, hje, hjv, hjd, hjr, hpb = nv(), nv(), nv(), nv(), nv(), nv(), nv()
     et, eb, eu, hbio, hbu, hpq, az = nv(), nv(), nv(), nv(), nv(), nv(), nv()
+    hgb, hgl, eg, eug, hgu, pjc, pjx, xcj = nv(), nv(), nv(), nv(), nv(), nv(), nv(), nv()   # reformulación
+    GB, GL = gas_coef(MS_P_G), gas_coef(cfg.ms_leaf_g)
+    ETA_EL_G = cfg.eta_el_g if cfg.eta_el_g is not None else DT.val("eta_el_gasif")
+    ETA_TH_G = cfg.eta_th_g if cfg.eta_th_g is not None else DT.val("eta_th_gasif")
+    GAS_OM = cfg.gas_om_kwh if cfg.gas_om_kwh is not None else DT.val("om_gasif_COP_kWh")
+    VAL_EXC = (cfg.val_exc_kwh if cfg.val_exc_kwh is not None else VAL_EXC_KWH) if cfg.export_elec else 0.0
+    POWDER_PRICE = cfg.powder_price_kg if cfg.powder_price_kg is not None else DT.val("precio_polvo_nutraceutico_kg")
+    BROM_PRICE = DT.val("precio_bromelaina_kg")
+    HUBP = {k: dict(v, price=v["price"] * (cfg.hub_price_mult or {}).get(k, 1.0)) for k, v in HUB_V15.items()}
+    brom_per_tj = cfg.core_brom_kg_t / CORE_J_V15                    # kg de bromelaína / t de jugo de corazón
+    pow_per_tj = cp.Y["powder_frac_core"] / CORE_J_V15               # t de polvo / t de jugo de corazón
     wf = {}
 
     OPT = O["Pretratamiento cáscara"]
@@ -730,7 +814,12 @@ def build_and_solve_v15(cfg: V15Config, hint: Optional[dict] = None, _return_raw
         m.addCons(quicksum(Pco[k, mt] for k in range(len(OPT))) == Pc)
         for k in range(len(OPT)):
             m.addCons(Pco[k, mt] <= Mpc * y["Pretratamiento cáscara", k])
-        m.addCons(pj[mt] <= quicksum(PJ_FRAC[OPT[k]["lab"]] * Pco[k, mt] for k in range(len(OPT))))
+        m.addCons(pj[mt] + pjc[mt] + pjx[mt] <= quicksum(PJ_FRAC[OPT[k]["lab"]] * Pco[k, mt] for k in range(len(OPT))))
+        for prod, var in (("Ácido cítrico", pjc), ("Xantana", pjx)):      # reformulación: hub
+            m.addCons(PJ_SUGAR * HUBP[prod]["y"] * var[mt] <= cap_expr(prod, mt, False))
+        # reformulación: módulo de corazón (jugo de corazón a bromelaína y polvo; el resto del corazón va a compostaje)
+        m.addCons(xcj[mt] <= CORE_J_V15 * FR["corazon"] * fe[mt])
+        m.addCons(xcj[mt] <= cap_expr("Módulo corazón", mt, True))
 
         # Juice winery & vinegar acetification
         m.addCons((pj[mt] + hjv[mt] * T_LEAF / T_PEEL) / 1.05 <= cap_expr("Bodega cáscara", mt, False))
@@ -750,7 +839,20 @@ def build_and_solve_v15(cfg: V15Config, hint: Optional[dict] = None, _return_raw
         m.addCons(hh[mt] <= rate_h[mo_] * d[mt])
         m.addCons(hx[mt] <= cap_expr("Extractora hojas", mt, True))
         m.addCons(hje[mt] + hjv[mt] + hjd[mt] + hjr[mt] == JF_H * hx[mt])
-        m.addCons(hpb[mt] <= PF_H * hx[mt])
+        if not cfg.allow_leaf_vinegar:                                    # reformulación
+            m.addCons(hjv[mt] == 0.0)
+        m.addCons(hpb[mt] + hgb[mt] <= PF_H * hx[mt])
+        if cfg.allow_gasif:
+            m.addCons(GB["wd"] * hgb[mt] + GL["wd"] * hgl[mt] <= cap_expr("Secador bagazo", mt, False))
+            m.addCons(eg[mt] <= ETA_EL_G * (GB["lhv"] * hgb[mt] + GL["lhv"] * hgl[mt]) / 3.6)
+            m.addCons(eg[mt] <= cap_expr("Gasificador CHP", mt, False))
+            m.addCons(eug[mt] <= eg[mt])
+            m.addCons(hgu[mt] <= ETA_TH_G / ETA_EL_G * 3.6 * eg[mt])
+            if not cfg.leaf_whole_gas:
+                m.addCons(hgl[mt] == 0.0)
+        else:
+            for x_ in (hgb, hgl, eg, eug, hgu):
+                m.addCons(x_[mt] == 0.0)
         m.addCons(hje[mt] <= cap_expr("Bodega etanol", mt, False))
         m.addCons(et[mt] == E_LJ * hje[mt])
         m.addCons(et[mt] <= cap_expr("Destilación", mt, False))
@@ -770,14 +872,15 @@ def build_and_solve_v15(cfg: V15Config, hint: Optional[dict] = None, _return_raw
         Hdem[mt] = m.addVar(lb=0, name=f"Hdem_{mo_}_{mt[1]}")
         m.addCons(Hdem[mt] == (q_dry_mt + Q_MAC * (P["pulpa", mt] + Pd["pulpa", mt]) + heat_stab
                                + Q_DEST * et[mt] + Q_AD * hjd[mt]
-                               + w1_heat_mj * w_1[mt] + v1_heat_mj * v_1[mt]))
+                               + w1_heat_mj * w_1[mt] + v1_heat_mj * v_1[mt]
+                               + Q_EV * (GB["wd"] * hgb[mt] + GL["wd"] * hgl[mt]) + CORE_HEAT_MJ * xcj[mt]))   # reformulación
         if cfg.allow_hp:
             m.addCons(hpq[mt] <= cap_expr("Bomba de calor", mt, False))
             m.addCons(hpq[mt] * (1.0 - 1.0 / DT.val("cop_bomba_calor")) <= ACID_HEAT * acid[mt])
             m.addCons(hpq[mt] <= Hdem[mt] - Q_DEST * et[mt])
         else:
             m.addCons(hpq[mt] == 0.0)
-        m.addCons(hb[mt] + hbu[mt] + hpq[mt] + q_pinch[mt] <= Hdem[mt])
+        m.addCons(hb[mt] + hbu[mt] + hpq[mt] + q_pinch[mt] + hgu[mt] <= Hdem[mt])
 
         # Period electricity demand (pre-1.30x on core + exact process loads; aeration added monthly)
         hp_cop = DT.val("cop_bomba_calor")
@@ -799,7 +902,8 @@ def build_and_solve_v15(cfg: V15Config, hint: Optional[dict] = None, _return_raw
                    + KWH_UNIT["leaf_ad"] * hjd[mt]
                    + KWH_UNIT["leaf_pulp"] * hpb[mt]
                    + KWH_UNIT["w1"] * w_1[mt] + KWH_UNIT["v1"] * v_1[mt] + KWH_UNIT["v23"] * v_23[mt]
-                   + hpq[mt] / (hp_cop * 3.6) - hpq[mt] * (1.0 - 1.0 / hp_cop) / (3.6 * 4.0))
+                   + hpq[mt] / (hp_cop * 3.6) - hpq[mt] * (1.0 - 1.0 / hp_cop) / (3.6 * 4.0)
+                   + GB["kwh"] * hgb[mt] + GL["kwh"] * hgl[mt] + CORE_KWH * xcj[mt])   # reformulación
         Edem[mt] = m.addVar(lb=0, name=f"Edem_{mo_}_{mt[1]}")
         m.addCons(Edem[mt] == ELEC_AUX * e_core + e_extra)
 
@@ -809,13 +913,13 @@ def build_and_solve_v15(cfg: V15Config, hint: Optional[dict] = None, _return_raw
         ef_j = ef_c * (0.062 / DT.val("ms_hojas"))
         w_proc_mt = WATER_T_PER_T_FRUIT * fe[mt] + WATER_T_PER_M3_VIN * (acid[mt] / VIN_ACID)
         G_proc[mt] = (
-            EF_KWH * (Edem[mt] - eu[mt])
-            + EF_GLP_UTIL * (Hdem[mt] - hb[mt] - hbu[mt] - hpq[mt] - q_pinch[mt])
-            + EF_BIO_FUEL * hb[mt]
-            + ef_c * ((FR["corazon"] + FR["corona"]) * fe[mt] - cr[mt] + comp[mt] + ld[mt] + rd[mt])
+            EF_KWH * (Edem[mt] - eu[mt] - eug[mt])
+            + EF_GLP_UTIL * (Hdem[mt] - hb[mt] - hbu[mt] - hpq[mt] - q_pinch[mt] - hgu[mt])
+            + EF_BIO_FUEL * hb[mt] + EF_BIO_FUEL * 0.80 * (GB["lhv"] * hgb[mt] + GL["lhv"] * hgl[mt])
+            + ef_c * ((FR["corazon"] + FR["corona"]) * fe[mt] - xcj[mt] / CORE_J_V15 - cr[mt] + comp[mt] + ld[mt] + rd[mt])
             + EF_LEAK * CH4_T * hjd[mt]
             + EF_ACOPIO * hh[mt] + EF_FRUIT_T * fe[mt]
-            + ef_pulp * (PF_H * hx[mt] - hpb[mt]) + ef_j * hjr[mt]
+            + ef_pulp * (PF_H * hx[mt] - hpb[mt] - hgb[mt]) + ef_j * hjr[mt]
             + EF_AZ * 1000.0 * az[mt]
             + EF_BOT * (1000.0 / 0.75) * (w_bot[mt] + w1_yield * w_1[mt])
             + v1_gwp_m3 * v_1[mt] + v23_gwp_m3 * v_23[mt]
@@ -832,7 +936,7 @@ def build_and_solve_v15(cfg: V15Config, hint: Optional[dict] = None, _return_raw
             "ret": quicksum(OC[k]["loss"] * XC[mt][k] for k in XC[mt] if OC[k].get("ret")) - rdry[mt] - rd[mt],
             "mosto": quicksum(SB[mt].values()) - bod[mt],
             "torta": quicksum(CAKE_FRAC[OPT[k]["lab"]] * Pco[k, mt] for k in range(len(OPT))) - sec[mt],
-            "hojas": hh[mt] - hx[mt],
+            "hojas": hh[mt] - hx[mt] - hgl[mt],
         }
         for k_ in st:
             m.addCons(I[k_, q + 1] == I[k_, q] + bal[k_])
@@ -878,6 +982,17 @@ def build_and_solve_v15(cfg: V15Config, hint: Optional[dict] = None, _return_raw
         m.addCons((tot_w_bot + tot_w_bib + w1_yield * tot_w1) * (1000.0 / 0.75) <= cfg.wine_demand_bottles)
     if cfg.vin_demand_m3 is not None:
         m.addCons(tot_vin <= cfg.vin_demand_m3)
+    # ---- reformulación: tope de panela, polvo y suministro regional
+    tot_cit = quicksum(PJ_SUGAR * HUBP["Ácido cítrico"]["y"] * pjc[mt] for mt in MT)
+    tot_xan = quicksum(PJ_SUGAR * HUBP["Xantana"]["y"] * pjx[mt] for mt in MT)
+    tot_xcj = quicksum(xcj.values())
+    if cfg.theta_panela is not None:
+        m.addCons(A_AZ * quicksum(az.values()) <= cfg.theta_panela * tot_acid)
+    if cfg.powder_cap_t is not None:
+        m.addCons(pow_per_tj * tot_xcj <= cfg.powder_cap_t)
+    reg = dict(citrico_kg=tot_cit, xantana_kg=tot_xan, harina_t=tot_flour_sold, vinagre_m3=tot_vin)
+    for key_, eps_ in (cfg.eps_reg or {}).items():
+        m.addCons(reg[key_] >= eps_)
 
     # Carrageenan / UF enzyme recovery on peel juice
     m.addCons(quicksum(xe_tot.values()) <= tot_pj)
@@ -910,12 +1025,12 @@ def build_and_solve_v15(cfg: V15Config, hint: Optional[dict] = None, _return_raw
     for mo_ in range(12):
         aer = quicksum(AERATION_KW_M3 * OA[k].get("vol", 0.0) * AC * HM[mo_] * y["Acetificador", k]
                        for k in range(len(OA)))
-        m.addCons(quicksum(eu[mo_, t_] for t_ in range(K)) <= quicksum(Edem[mo_, t_] for t_ in range(K)) + aer)
+        m.addCons(quicksum(eu[mo_, t_] + eug[mo_, t_] for t_ in range(K)) <= quicksum(Edem[mo_, t_] for t_ in range(K)) + aer)
         aer_tot += aer
 
     # Total utilities, water, fossil energy, and dual GWP
-    tot_elec_net = quicksum(Edem.values()) + aer_tot + enz_elec_expr - quicksum(eu.values())
-    tot_heat_glp = quicksum(Hdem[mt] - hb[mt] - hbu[mt] - hpq[mt] - q_pinch[mt] for mt in MT) + enz_heat_expr
+    tot_elec_net = quicksum(Edem.values()) + aer_tot + enz_elec_expr - quicksum(eu.values()) - quicksum(eug.values())
+    tot_heat_glp = quicksum(Hdem[mt] - hb[mt] - hbu[mt] - hpq[mt] - q_pinch[mt] - hgu[mt] for mt in MT) + enz_heat_expr
     tot_water = WATER_T_PER_T_FRUIT * tot_fe + WATER_T_PER_M3_VIN * tot_vin
     fossil_mj = tot_elec_net * 3.6 / ETA_GEN + tot_heat_glp / ETA_GLP
     gwp_proc_kg = quicksum(G_proc.values()) + EF_KWH * (aer_tot + enz_elec_expr) + EF_GLP_UTIL * enz_heat_expr
@@ -937,9 +1052,11 @@ def build_and_solve_v15(cfg: V15Config, hint: Optional[dict] = None, _return_raw
     rev_v23 = VEND * v23_price * v23_yield * 1000.0 * tot_v23
     rev_flour = VEND * cfg.flour_price_kg * 1000.0 * tot_flour_sold
     rev_etoh = VEND * (ETOH_PRICE_L * L_PER_KG * E_LJ + YEAST_PRICE_KG * YEAST_LJ) * quicksum(hje.values())
-    rev_elec_exc = VAL_EXC_KWH * quicksum(eb[mt] - eu[mt] for mt in MT)
+    rev_elec_exc = VAL_EXC * (quicksum(eb[mt] - eu[mt] for mt in MT) + quicksum(eg[mt] - eug[mt] for mt in MT))   # reformulación
+    rev_hub = VEND * (HUBP["Ácido cítrico"]["price"] * tot_cit + HUBP["Xantana"]["price"] * tot_xan)
+    rev_core = VEND * (BROM_PRICE * brom_per_tj + POWDER_PRICE * 1000.0 * pow_per_tj) * tot_xcj
     rev_total = (rev_wine_bot + rev_wine_bib + rev_w1 + rev_v_bulk + rev_v1 + rev_v23
-                 + rev_flour + rev_etoh + rev_elec_exc + enz_rev_expr)
+                 + rev_flour + rev_etoh + rev_elec_exc + enz_rev_expr + rev_hub + rev_core)
 
     # Variable costs (IDENTICAL line items to TEA raw + util + waste!)
     OC, OS = O["Clarificación"], O["Estabilización"]
@@ -966,10 +1083,13 @@ def build_and_solve_v15(cfg: V15Config, hint: Optional[dict] = None, _return_raw
         + BIO_OM_KWH * quicksum(eb.values())
         + CH_COST * quicksum(ncy.values())
         + enz_vc_expr
+        + GAS_OM * quicksum(eg.values())                                                   # reformulación
+        + HUBP["Ácido cítrico"]["vc"] * tot_cit + HUBP["Xantana"]["vc"] * tot_xan
+        + CORE_PACK_KG * brom_per_tj * tot_xcj
     )
     var_util = E_COP * tot_elec_net + H_COP * tot_heat_glp + WATER_ALL_COP * tot_water
     var_waste = (
-        COMPOST_COP_T * ((FR["corazon"] + FR["corona"]) * tot_fe - quicksum(cr.values()) + quicksum(comp.values()))
+        COMPOST_COP_T * ((FR["corazon"] + FR["corona"]) * tot_fe - tot_xcj / CORE_J_V15 - quicksum(cr.values()) + quicksum(comp.values()))
         + LEES_DISP_COP_M3 * quicksum(ld[mt] + rd[mt] for mt in MT)
     )
     var_total = var_fruit + var_leaves + var_panela + var_wine_tax_pack + var_w1 + var_v1 + var_v23 + var_chem + var_util + var_waste
@@ -1200,6 +1320,12 @@ def build_and_solve_v15(cfg: V15Config, hint: Optional[dict] = None, _return_raw
         gwp_base_t=val_(gwp_base_kg) / 1000.0,
         gwp_net_t=val_(gwp_net_kg) / 1000.0,
         enzima_jugo_t=sum(val_(xe_tot[k]) for k in range(1, len(OE))),
+        # reformulación
+        citrico_kg=val_(tot_cit), xantana_kg=val_(tot_xan),
+        jugo_corazon_t=val_(tot_xcj), bromelaina_corazon_kg=brom_per_tj * val_(tot_xcj), polvo_t=pow_per_tj * val_(tot_xcj),
+        bagazo_gasif_t=sum(val_(hgb[mt]) for mt in MT), hoja_entera_gasif_t=sum(val_(hgl[mt]) for mt in MT),
+        elec_gas_kWh=sum(val_(eg[mt]) for mt in MT), elec_gas_usada_kWh=sum(val_(eug[mt]) for mt in MT),
+        calor_gas_usado_MJ=sum(val_(hgu[mt]) for mt in MT),
         enzima_kg=(sum(val_(xe_tot[k]) * carr_kg_per_t_pj * (carr_sd_ret if OE[k]["tech"] == "Carr+SD" else 1.0)
                        for k in range(1, len(OE)) if OE[k]["tech"].startswith("Carr"))
                    + sum(val_(xe_tot[k]) * uf_kg_per_t_pj for k in range(1, len(OE)) if OE[k]["tech"] == "UF")),
@@ -1220,6 +1346,7 @@ def build_and_solve_v15(cfg: V15Config, hint: Optional[dict] = None, _return_raw
             v1=val_(rev_v1) / 1e6, v23=val_(rev_v23) / 1e6,
             flour=val_(rev_flour) / 1e6, etoh_yeast=val_(rev_etoh) / 1e6,
             elec_exc=val_(rev_elec_exc) / 1e6, bromelain=val_(enz_rev_expr) / 1e6,
+            hub=val_(rev_hub) / 1e6, core=val_(rev_core) / 1e6,
         ),
         var_breakdown_MM=dict(
             fruit=val_(var_fruit) / 1e6, leaves=val_(var_leaves) / 1e6,
@@ -1298,6 +1425,10 @@ def evaluate_tea_v15(sol: dict, O: Optional[dict] = None) -> dict:
         byp.append(dict(name="elec_excedente", qty_year=1.0, price=rb["elec_exc"] * 1e6 / VEND))
     if rb["bromelain"] > 1e-6:
         byp.append(dict(name="bromelaina", qty_year=pr["enzima_kg"], price=rb["bromelain"] * 1e6 / VEND / max(pr["enzima_kg"], 1e-9)))
+    if rb.get("hub", 0.0) > 1e-6:                                         # reformulación
+        byp.append(dict(name="citrico_xantana", qty_year=1.0, price=rb["hub"] * 1e6 / VEND))
+    if rb.get("core", 0.0) > 1e-6:
+        byp.append(dict(name="bromelaina_polvo_corazon", qty_year=1.0, price=rb["core"] * 1e6 / VEND))
 
     # Main product = bulk vinegar if present else first byproduct
     if pr["vinagre_granel_m3"] > 1e-6:

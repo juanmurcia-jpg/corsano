@@ -282,6 +282,7 @@ LHV_BAG = MS_P * (DT.val("hhv_pulpa_hojas") - 1.3) * 1000                  # MJ 
 ETA_EL_G, ETA_TH_G = DT.val("eta_el_gasif"), DT.val("eta_th_gasif")
 KWH_DENS = DT.val("elec_densif_kWh_tMS") * MS_P                            # kWh por t de bagazo prensado
 GAS_OM = DT.val("om_gasif_COP_kWh")
+GAS_CAPEX_F = 1.0                            # factor sobre el costo de compra de secador, briquetadora y gasificador (barrido)
 # ---- escenarios del anteproyecto (2026-12): azúcar del jugo de pulpa, hoja entera a gasificación y rendimiento de bromelina.
 # Los valores por defecto reproducen la tesis; reformulado.py los cambia con las funciones de abajo.
 LEAF_WHOLE_GAS = False                       # True: la hoja entera (sin prensar) puede secarse y gasificarse
@@ -407,12 +408,12 @@ def options(with_bromelain=False):
         O["Bomba de calor"] = [dict(lab="no", cap=0.0, cost=0.0)] + [dict(lab=f"{q:g} kWt", cap=q * 3.6, cost=hp_cost(q)) for q in (25, 50, 100, 200)]
     if GASIF:   # reformulación: cogeneración con el bagazo prensado de hojas (51,6 % MS) secado hasta X_GAS
         O["Secador bagazo"] = [dict(lab="no", cap=0.0, cost=0.0)] + [
-            dict(lab=f"{s:g} kg agua/h", cap=s / 1000, cost=buy("secador_banda", s)
+            dict(lab=f"{s:g} kg agua/h", cap=s / 1000, cost=GAS_CAPEX_F * buy("secador_banda", s)
                  + tb.equipment_cost(dict(qty=1, size=s / 1000 / WD_BAG * MS_P / X_GAS, ref_size=0.5,
-                                          ref_USD=DT.val("costo_briquetadora_USD"), n=0.6))[0])   # briquetadora [S]
+                                          ref_USD=DT.val("costo_briquetadora_USD"), n=0.6))[0] * GAS_CAPEX_F)   # briquetadora [S]
             for s in (50, 100, 200, 300, 500)]                                                 # cap en t de agua/h
         O["Gasificador CHP"] = [dict(lab="no", cap=0.0, cost=0.0)] + [
-            dict(lab=f"{q:g} kWe", cap=q, cost=buy("gasificador_MCI", q)) for q in (20, 30, 50, 80, 100)]   # cap en kWe
+            dict(lab=f"{q:g} kWe", cap=q, cost=GAS_CAPEX_F * buy("gasificador_MCI", q)) for q in (20, 30, 50, 80, 100)]   # cap en kWe
     if with_bromelain:
         O["Aspersión"] = [dict(lab="no", cap=0.0, cost=0.0)] + [
             dict(lab=f"{s:g} kg agua/h", cap=s / 1000 / 0.12,
