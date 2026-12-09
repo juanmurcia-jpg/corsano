@@ -1,14 +1,13 @@
 Procedure,SuperPro Unit Model,Mode,MILP v15 Size,Cycle / Hours,Temp / Conditions,Key Specification
-"P-101 Reception, washing & sorting",Washing / Generic Box,Continuous (2 shifts),1 t/h,"3,652 h/yr",28 C,Fractions 45/30/10/15% (pulp/peel/core/crown)
+"P-101 Reception, washing & sorting",Washing / Generic Box,Continuous (2 shifts),2 t/h,"3,652 h/yr",28 C,Fractions 45/30/10/15% (pulp/peel/core/crown)
 P-102 Pulp extraction & maceration,Belt Filter Press + Blending Tank,Continuous (2 shifts),1 t/h,"3,652 h/yr",55 C (maceration),Juice yield 0.72 t/t pulp; pectinase 0.25 kg/t
 P-103 Must clarification,Flotation / Disk-Stack Centrifuge,Continuous (2 shifts),Flotación 0.5 m³/h,"3,652 h/yr",25 C,Clarified must; lees sent to dryer/disposal
 P-104 Must stabilization,Blending Tank (SO2) / HTST,Continuous,SO2,Continuous,25 C,50 mg/L SO2 (or HTST 75 C / 15 s in SO2-free variant)
 P-206 Alcoholic fermentation,Fermentor (Staggered Batch),Staggered batch 24/7,2×10 m³,15.0 h cycle (12.5 h rxn + 2.5 h CIP),30 C (Chiller 7.5 C),65.31 g/L EtOH (8.33% v/v); 4-EDO certified HL/HG > 1.25
 P-207 Wine storage & bottling,Storage Tank + Bottling Line,Continuous (shifts),100 m³ + 500 bot/h,90 d storage,20 C (N2 inerted),"491,582 bottles/yr (750 mL); full Law 1816 excise"
-P-301 Peel pressing & fiber drying,Belt Filter Press + Belt Dryer + Mill,Continuous 24/7,50 kg agua/h,"7,890 h/yr",60-80 C,39.5 t/yr dietary flour (4.5 t internal to V2/V3)
+P-301 Peel pressing & fiber drying,Belt Filter Press + Belt Dryer + Mill,Continuous 24/7,100 kg agua/h,"7,890 h/yr",60-80 C,162.7 t/yr dietary flour (4.5 t internal to V2/V3)
 P-401 Peel/leaf juice fermentation,Fermentor (Staggered Batch),Staggered batch 24/7,2×10 m³,20-24 h,30-35 C,Peel juice (45.9 kg AcOH/t) + leaf juice (20.7 kg EtOH/t)
 P-404 Submerged acetification,Frings Acetator (Semi-continuous),Semi-continuous 24/7,10 m³,50% discharge cycles,30 C (7.5 C chiller + UPS <30 s),50 kg/m3*d; 7-EDO thermally stable; 6-EDO UPS/ATS <=30 s mandatory
 P-405 Bulk vinegar storage,SS316L Storage Battery,Continuous,300 m³,30 d buffer,25 C,3000.0 m3/yr base 5% AcOH (1200.0 m3 bulk)
-P-501 Whole-plant leaf extraction,Screw Press,Continuous (shifts),2 t/h,"3,652 h/yr",28 C,"3,751 t/yr leaves -> 76% juice + 18% fibrous pulp"
 P-602 V1 Balsamic Glaze (4.00% AcOH),Vacuum Pan Concentrator + PET Filler,Batch (off-peak),1000 m³/a,Off-peak VBA,70 C vacuum,"1125.0 m3/yr glaze (1.25x vol, 4.00% AcOH NTC 2188)"
 P-603 V2/V3 Oak-Aged Gourmet Vinegar,SS316L 30-d Aging Battery + Glass Line,Batch 30 d aging,1000 m³/a,30 d aging + surge,25 C,882.0 m3/yr gourmet aged on FSC/FDA toasted oak (Q. petraea/Q. alba) + 0.5% own pineapple fiber

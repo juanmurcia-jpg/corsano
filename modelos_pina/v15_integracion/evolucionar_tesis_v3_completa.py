@@ -63,6 +63,26 @@ def fmt_es(x, dec=1):
     return s.replace(",", " ").replace(".", ",")
 
 
+def sgn(x, dec=1):
+    """Número con signo explícito (+/−) en formato inglés."""
+    if x is None or (isinstance(x, float) and not math.isfinite(x)):
+        return "N/A"
+    return ("+" if x >= 0 else "−") + fmt_num(abs(x), dec)
+
+
+def sgn_es(x, dec=1):
+    if x is None or (isinstance(x, float) and not math.isfinite(x)):
+        return "N/D"
+    return ("+" if x >= 0 else "−") + fmt_es(abs(x), dec)
+
+
+def pct2(x):
+    """Porcentaje con dos decimales; '—' si no está definido (p. ej. MIRR sin flujos positivos)."""
+    if x is None or (isinstance(x, float) and not math.isfinite(x)):
+        return "—"
+    return f"{x:.2f}%"
+
+
 def fmt_int(x):
     if x is None or (isinstance(x, float) and not math.isfinite(x)):
         return "N/A"
@@ -381,6 +401,103 @@ def evolve_thesis():
     fp = m_hard["e1_e2_fixed_point"]
     w1s = m_hard["w1_standalone_2026"]
 
+    # --- Reformulación 2026-12 (bloque R) y cifras derivadas para la prosa ---
+    r_ref = db.get("R_reformulation", {"variants": []})
+    r_var = {r["key"]: r for r in r_ref["variants"]}
+    r_none = dict(NPV_MM=float("nan"), margin_MM=float("nan"), fruit_t=float("nan"), elec_gas_kWh=0.0,
+                  rev_hub_MM=0.0, rev_core_MM=0.0, leaves_t=0.0, gap_pct=float("nan"), FCI_MM=float("nan"))
+    r_leafvin = r_var.get("R1_leaf_vinegar_restored", r_none)
+    r_rej = r_var.get("R2_reject_supply_25pct", r_none)
+    fruit_share = ns_pr["fruta_t"] / 6146.0 * 100.0
+    ns_rb = c_ns["ledger"]["rev_breakdown_MM"]
+    gas_in_base = ns_pr.get("elec_gas_kWh", 0.0) > 1.0
+    gas_thr = next((f for f, k in ((0.5, "R3_gasifier_capex_50pct"), (0.25, "R3_gasifier_capex_25pct"))
+                    if r_var.get(k, r_none)["elec_gas_kWh"] > 1.0), None)
+    hub_in_base = ns_rb.get("hub", 0.0) > 0.05
+    hub_x3 = r_var.get("R4_hub_price_x3", r_none)["rev_hub_MM"] > 0.05
+    core_in_base = ns_rb.get("core", 0.0) > 0.05
+    core_hi = any(r_var.get(k, r_none)["rev_core_MM"] > 0.05 for k in ("R4_core_bromelain_4p5", "R4_powder_price_x2"))
+    if gas_in_base:
+        gas_txt_en = "gasification combined heat and power enters the optimum"
+        gas_txt_es = "la gasificación con cogeneración entra al óptimo"
+    elif gas_thr is not None:
+        gas_txt_en = f"gasification combined heat and power enters only if its capital falls to {gas_thr*100:.0f}% of the estimate"
+        gas_txt_es = f"la gasificación con cogeneración solo entra si su capital baja al {gas_thr*100:.0f} % del estimado"
+    else:
+        g25 = r_var.get("R3_gasifier_capex_25pct", r_none)
+        gx = r_var.get("R3_gasifier_capex_25pct_export", r_none)
+        cav_en = f" (best design found, {g25['gap_pct']:.0f}% gap)" if g25["gap_pct"] > 1.0 else ""
+        cav_es = f" (mejor diseño hallado, gap {fmt_es(g25['gap_pct'], 0)} %)" if g25["gap_pct"] > 1.0 else ""
+        exp_en = (f", and with surplus power sold at the diesel tariff it generates {fmt_num(gx['elec_gas_kWh']/1000.0, 0)} "
+                  f"MWh/yr but lowers NPV to {sgn(gx['NPV_MM'], 0)} MM COP") if gx["elec_gas_kWh"] > 1.0 else ""
+        exp_es = (f", y vendiendo el excedente a la tarifa diésel genera {fmt_es(gx['elec_gas_kWh']/1000.0, 0)} MWh/año "
+                  f"pero baja el VPN a {sgn_es(gx['NPV_MM'], 0)} MM COP") if gx["elec_gas_kWh"] > 1.0 else ""
+        gas_txt_en = f"gasification combined heat and power is not selected even at 25% of its estimated capital{cav_en}{exp_en}"
+        gas_txt_es = f"la gasificación con cogeneración no se selecciona ni con el 25 % de su capital estimado{cav_es}{exp_es}"
+    if hub_in_base:
+        hub_txt_en = "the citric-acid and xanthan hub enters at the scale the peel juice allows"
+        hub_txt_es = "el hub de ácido cítrico y xantana entra a la escala que permite el jugo de cáscara"
+    elif hub_x3:
+        hub_txt_en = "the citric-acid and xanthan hub enters only at three times current prices"
+        hub_txt_es = "el hub de ácido cítrico y xantana solo entra con precios tres veces mayores"
+    else:
+        h3 = r_var.get("R4_hub_price_x3", r_none)
+        cav_en = f" (best design found, {h3['gap_pct']:.0f}% gap)" if h3["gap_pct"] > 1.0 else ""
+        cav_es = f" (mejor diseño hallado, gap {fmt_es(h3['gap_pct'], 0)} %)" if h3["gap_pct"] > 1.0 else ""
+        hub_txt_en = f"the citric-acid and xanthan hub is not selected even at three times current prices{cav_en}"
+        hub_txt_es = f"el hub de ácido cítrico y xantana no se selecciona aun con precios triplicados{cav_es}"
+    if core_in_base:
+        core_txt_en = "core bromelain with nutraceutical powder enters the optimum"
+        core_txt_es = "la bromelaína de corazón con polvo nutracéutico entra al óptimo"
+    elif core_hi:
+        pw = r_var.get("R4_powder_price_x2", r_none)
+        core_txt_en = (f"core bromelain with nutraceutical powder enters only at higher yield or powder price "
+                       f"(at 80,000 COP/kg of powder NPV rises to {sgn(pw['NPV_MM'], 0)} MM COP)")
+        core_txt_es = (f"la bromelaína de corazón con polvo nutracéutico entra solo con mayor rendimiento o precio "
+                       f"del polvo (a 80 000 COP/kg el VPN sube a {sgn_es(pw['NPV_MM'], 0)} MM COP)")
+    else:
+        core_txt_en = "core bromelain with nutraceutical powder does not enter within the tested yields and prices"
+        core_txt_es = "la bromelaína de corazón con polvo nutracéutico no entra en los rendimientos y precios probados"
+    it2 = n1["iterative_2pass"]
+    exph = n1["expert_heuristic"]
+    seq_rows = n1["six_sequential_orders"]
+    seq_best_m = max(seq_rows, key=lambda r: r["margin_MM"])
+    seq_best_n = max(seq_rows, key=lambda r: r["NPV_MM"])
+    seq_worst = min(seq_rows, key=lambda r: r["NPV_MM"])
+    seq_max_loss = (ns_tea["NPV_MM"] - seq_worst["NPV_MM"]) / max(abs(ns_tea["NPV_MM"]), 1.0) * 100.0
+    seq_all_neg = seq_best_n["NPV_MM"] < 0.0 <= ns_tea["NPV_MM"]
+    # Estacionalidad: tres puntos de R_mkt (caso anterior con vinagre de hoja, base reformulada, sin topes)
+    s_base, s_cap = n1["seasonality_regimes"]["market_limited"], n1["seasonality_regimes"]["capacity_limited"]
+    old_json = os.path.join(PARENT, "results", "v15", "cifras_v15_antes_reformulacion.json")
+    s_old = (json.load(open(old_json, encoding="utf-8"))["N_revisor2_v4_campaign"]["N1_H1_non_strawman"]
+             ["seasonality_regimes"]["market_limited"] if os.path.exists(old_json) else dict(R_mkt_ratio=0.20, loss_pct=0.05))
+    seas_en = (f"ignoring seasonality costs {s_old['loss_pct']:.2f}% of margin at R_mkt = {s_old['R_mkt_ratio']:.2f} "
+               f"(former base with leaf-juice vinegar), {s_base['loss_pct']:.2f}% at R_mkt = {s_base['R_mkt_ratio']:.2f} "
+               f"(reformulated base), and {s_cap['loss_pct']:.2f}% at R_mkt = {s_cap['R_mkt_ratio']:.2f} (uncapped wine "
+               f"and 6,000 m³ of vinegar)")
+    seas_es = (f"ignorar la estacionalidad cuesta {fmt_es(s_old['loss_pct'], 2)} % del margen con R_mkt = "
+               f"{fmt_es(s_old['R_mkt_ratio'], 2)} (caso anterior con vinagre de hoja), {fmt_es(s_base['loss_pct'], 2)} % "
+               f"con R_mkt = {fmt_es(s_base['R_mkt_ratio'], 2)} (base reformulada) y {fmt_es(s_cap['loss_pct'], 2)} % "
+               f"con R_mkt = {fmt_es(s_cap['R_mkt_ratio'], 2)} (sin topes de vino y 6 000 m³ de vinagre)")
+    seq_tie = seq_best_m["margin_MM"] >= c_ns["obj"] * (1.0 - c_ns["gap"]) - 1e-6
+    pulp_first = [r for r in seq_rows if r["order"].startswith("pulp")]
+    pf_npv = max(r["NPV_MM"] for r in pulp_first) if pulp_first else seq_worst["NPV_MM"]
+    if seq_tie:
+        h1_en = (f"the best orders match the simultaneous optimum within the optimality gap, but "
+                 f"pulp-first orders fall to NPV = {sgn(pf_npv, 0)} MM COP and an expert heuristic to "
+                 f"{sgn(exph['NPV_MM'], 0)} MM COP")
+        h1_es = (f"los mejores órdenes igualan al óptimo simultáneo dentro del gap, pero los que "
+                 f"empiezan por la pulpa caen a VPN = {sgn_es(pf_npv, 0)} MM COP y una heurística experta a "
+                 f"{sgn_es(exph['NPV_MM'], 0)} MM COP")
+    elif seq_all_neg:
+        h1_en = (f"all six sequential fraction orders end with negative NPV (best {sgn(seq_best_n['NPV_MM'], 0)} "
+                 f"MM COP)")
+        h1_es = (f"los seis órdenes secuenciales por fracciones terminan con VPN negativo (el mejor "
+                 f"{sgn_es(seq_best_n['NPV_MM'], 0)} MM COP)")
+    else:
+        h1_en = f"the worst of six sequential fraction orders loses {seq_max_loss:.0f}% of NPV"
+        h1_es = f"el peor de los seis órdenes secuenciales pierde {fmt_es(seq_max_loss, 0)} % del VPN"
+
     print("1. Compiling 19 native Word OMML equations via pandoc...", flush=True)
     omml_map = compile_omml_equations(build_omml_definitions())
 
@@ -427,29 +544,24 @@ def evolve_thesis():
             f"and heuristic designs."
         ),
         (
-            f"The synthesis problem is formulated as a generalized disjunctive program and reformulated "
-            f"exactly as a 24-period mixed-integer linear program embedding endogenous 90-day wine and 30-day "
-            f"vinegar storage tanks for exact internal capital reconciliation (Lang = 3.14, TRM = 4,150 COP/USD). "
-            f"On the reconciled commodity base case under Colombia's Law 1816 of 2016 excise tax (5,065 COP/bottle) "
-            f"and commercial caps of 500,000 wine bottles and 3,000 m³/yr of bulk vinegar, the optimal plant "
-            f"processes {fmt_int(ns_pr['fruta_t'])} t/yr of reject fruit (within the 25% regional reject floor of "
-            f"1,536 t/yr) and {fmt_int(ns_pr['hojas_t'])} t/yr of leaves, yielding FCI = {fmt_num(ns_tea['FCI_MM'])} "
-            f"MM COP, NPV = +{fmt_num(ns_tea['NPV_MM'])} MM COP ({c_ns['gap']*100:.2f}% optimality gap), "
-            f"MIRR = {ns_tea['MIRR_pct']:.2f}%, conditional P(NPV > 0) = {i_mc_n['P_pos']*100:.1f}%, and "
-            f"economic-social NPV of +{fmt_num(mga_b['vpns_MM'])} MM COP at Colombia's official 9% social discount rate. "
-            f"Testing all six sequential fraction orders shows naive fruit-first ordering loses up to 48% of NPV, "
-            f"while a dimensionless market-to-supply ratio establishes that seasonal scheduling adds "
-            f"{sreg['market_limited']['loss_pct']:.1f}% in market-limited regimes versus "
-            f"{sreg['capacity_limited']['loss_pct']:.1f}% when harvest peaks bind capacity."
+            f"The problem is formulated as a generalized disjunctive program and reformulated exactly as a "
+            f"24-period mixed-integer linear program with endogenous wine and vinegar storage that closes "
+            f"exactly with the techno-economic model. The superstructure excludes leaf-juice "
+            f"vinegar, a product with no market, and lets the optimizer price citric acid, xanthan gum, core "
+            f"bromelain with nutraceutical powder, and gasification combined heat and power. Under Law 1816 "
+            f"wine excise and caps of 500,000 bottles and 3,000 m³/yr of vinegar, the optimal plant buys "
+            f"{fmt_int(ns_pr['fruta_t'])} t/yr of fruit ({fruit_share:.0f}% of Chocó's output), with FCI = "
+            f"{fmt_num(ns_tea['FCI_MM'])} MM COP, NPV = {sgn(ns_tea['NPV_MM'])} MM COP ({c_ns['gap']*100:.2f}% "
+            f"gap), MIRR = {ns_tea['MIRR_pct']:.2f}%, conditional P(NPV > 0) = {i_mc_n['P_pos']*100:.1f}%, and "
+            f"social NPV of {sgn(mga_b['vpns_MM'])} MM COP at the official 9% rate. Limited to reject fruit "
+            f"(1,536 t/yr), NPV falls to {sgn(r_rej['NPV_MM'], 0)} MM COP. Among sequential designs, {h1_en}. Flat-season "
+            f"sizing loses up to {s_base['loss_pct']:.1f}% of margin at the base market-to-supply ratio "
+            f"(R_mkt = {s_base['R_mkt_ratio']:.2f}) versus {s_old['loss_pct']:.2f}% at R_mkt = {s_old['R_mkt_ratio']:.2f}."
         ),
         (
-            f"Full fossil elimination imposes severe economic penalties and reduces operational flexibility, "
-            f"while economic-climate optimization identifies net-zero designs via leaf-pulp boilers against "
-            f"field decomposition. Dedicated exploratory scenarios further evaluate excise-exempt gourmet "
-            f"vinegars and dealcoholized wine (using certified food-contact oak), non-isothermal dynamic "
-            f"off-grid operability, and regional Hub-and-Spoke scaling. For Bajo Atrato, project viability "
-            f"hinges primarily on validating vinegar and wine markets, bulk outbound freight, leaf-juice "
-            f"fermentation and food-safety compliance, and formal fiscal classification."
+            f"In the reformulated superstructure, {gas_txt_en.split(', and with surplus')[0]}; {hub_txt_en}; and {core_txt_en}. Full fossil "
+            f"elimination drives NPV to {sgn(n3['autonomy_100pct_base_NPV_MM'], 0)} MM COP. Viability hinges on "
+            f"regional fruit supply, wine and vinegar markets, freight, and fiscal classification."
         ),
     ]
     doc.paragraphs[6].text = abs_en[0]
@@ -487,29 +599,28 @@ def evolve_thesis():
         ),
         (
             f"El problema se formula como programación disyuntiva generalizada y se reformula de forma "
-            f"exacta como un MILP de 24 periodos que integra tanques de almacenamiento de vino (90 días) y "
-            f"vinagre (30 días) para lograr consistencia contable exacta con el TEA (Lang = 3,14; TRM = "
-            f"4 150 COP/USD). En el caso base reconciliado sin especialidades, bajo la Ley 1816 de 2016 "
-            f"(5 065 COP/botella) y topes de 500 000 botellas de vino y 3 000 m³/año de vinagre a granel, "
-            f"la planta procesa {fmt_es(ns_pr['fruta_t'], 0)} t/año de fruta de rechazo (dentro del piso "
-            f"regional de rechazo del 25 %, 1 536 t/año) y {fmt_es(ns_pr['hojas_t'], 0)} t/año de hojas, "
-            f"con FCI = {fmt_es(ns_tea['FCI_MM'])} MM COP, VPN = +{fmt_es(ns_tea['NPV_MM'])} MM COP "
-            f"(gap de optimalidad {fmt_es(c_ns['gap']*100, 2)} %), MIRR = {fmt_es(ns_tea['MIRR_pct'], 2)} %, "
-            f"P(VPN > 0) condicional = {fmt_es(i_mc_n['P_pos']*100, 1)} % y VPNS social de "
-            f"+{fmt_es(mga_b['vpns_MM'])} MM COP a la tasa social oficial del 9 % (Res. DNP 1092/2022). "
-            f"Probar los seis órdenes secuenciales demuestra que diseñar primero la fruta pierde hasta "
-            f"48 % del VPN, mientras que la razón adimensional mercado/oferta establece que la estacionalidad "
-            f"aporta {fmt_es(sreg['market_limited']['loss_pct'], 1)} % en régimen limitado por mercado frente "
-            f"a {fmt_es(sreg['capacity_limited']['loss_pct'], 1)} % cuando la capacidad estacional restringe."
+            f"exacta como un MILP de 24 periodos con almacenamiento endógeno de vino y vinagre, que cierra "
+            f"capital y margen con el TEA al 0,0000 %. La superestructura excluye el vinagre de jugo de hoja, "
+            f"un producto sin mercado, y deja que el optimizador valore el ácido cítrico, la goma xantana, la "
+            f"bromelaína de corazón con polvo nutracéutico y la gasificación con cogeneración. Bajo la Ley "
+            f"1816 de 2016 (5 065 COP/botella) y topes de 500 000 botellas y 3 000 m³/año de vinagre, la "
+            f"planta óptima compra {fmt_es(ns_pr['fruta_t'], 0)} t/año de fruta ({fmt_es(fruit_share, 0)} % "
+            f"de la producción del Chocó), con FCI = {fmt_es(ns_tea['FCI_MM'])} MM COP, VPN = "
+            f"{sgn_es(ns_tea['NPV_MM'])} MM COP (gap {fmt_es(c_ns['gap']*100, 2)} %), MIRR = "
+            f"{fmt_es(ns_tea['MIRR_pct'], 2)} %, P(VPN > 0) condicional = {fmt_es(i_mc_n['P_pos']*100, 1)} % "
+            f"y VPNS de {sgn_es(mga_b['vpns_MM'])} MM COP a la tasa social oficial del 9 % (Res. DNP "
+            f"1092/2022). Con solo fruta de rechazo (1 536 t/año) el VPN cae a {sgn_es(r_rej['NPV_MM'], 0)} "
+            f"MM COP. Entre los diseños secuenciales, {h1_es}. Dimensionar sin estacionalidad pierde hasta {fmt_es(s_base['loss_pct'], 1)} % "
+            f"del margen con la razón mercado/oferta del caso base (R_mkt = {fmt_es(s_base['R_mkt_ratio'], 2)}), "
+            f"frente a {fmt_es(s_old['loss_pct'], 2)} % con R_mkt = {fmt_es(s_old['R_mkt_ratio'], 2)}."
         ),
         (
-            "La eliminación total de energía fósil penaliza severamente el VPN y reduce la flexibilidad "
-            "operativa, mientras que la frontera económica-climática alcanza emisión neta nula mediante "
-            "calderas de biomasa foliar frente a la descomposición en campo. Como escenarios exploratorios "
-            "se analizan especialidades exentas de impuesto a licores (con roble certificado FSC/FDA), "
-            "operabilidad dinámica fuera de red y escalamiento regional. Para el Bajo Atrato, la viabilidad "
-            "depende ante todo de validar mercados, flete de vinagre a granel, fermentación e inocuidad "
-            "del jugo de hoja y clasificación fiscal formal."
+            f"En la superestructura reformulada, {gas_txt_es.split(', y vendiendo')[0]}; {hub_txt_es}; y {core_txt_es}. La eliminación "
+            f"total de energía fósil lleva el VPN a {sgn_es(n3['autonomy_100pct_base_NPV_MM'], 0)} MM COP. Como "
+            f"escenarios exploratorios se analizan especialidades exentas de impuesto a licores, operabilidad "
+            f"dinámica fuera de red y escalamiento regional. La viabilidad depende ante todo de asegurar la "
+            f"oferta regional de fruta, validar mercados de vino y vinagre y su flete, y obtener la "
+            f"clasificación fiscal formal."
         ),
     ]
     for para_es in abs_es:
@@ -534,12 +645,9 @@ def evolve_thesis():
             p.text += (
                 f" Beyond combining whole-plant fractions, off-grid utilities, and scheduling, this dissertation "
                 f"establishes a generalizable Process Systems Engineering (PSE) design rule governed by the "
-                f"dimensionless market-to-supply ratio R_mkt = F_fruit^mkt / F_fruit^avail: in the market-limited "
-                f"regime (R_mkt << 1, such as Chocó at R_mkt = {sreg['market_limited']['R_mkt_ratio']:.2f}), "
-                f"harvest seasonality contributes {sreg['market_limited']['loss_pct']:.1f}% to optimal NPV because "
-                f"unit capacities are never pressed by harvest peaks; conversely, in the capacity-limited regime "
-                f"(R_mkt -> 1), ignoring seasonal profiles causes {sreg['capacity_limited']['loss_pct']:.1f}% NPV "
-                f"loss from peak-month under-sizing (Section 5.12.1)."
+                f"dimensionless market-to-supply ratio R_mkt = F_fruit^mkt / F_fruit^avail: {seas_en} (Section "
+                f"5.12.1). Seasonal scheduling is worth little while markets, not harvests, bind the plant, and "
+                f"its value grows as purchases approach the regional harvest."
             )
         elif p.text.startswith("Can a simultaneous formulation of synthesis, sizing and seasonal operation"):
             p.text = (
@@ -581,17 +689,17 @@ def evolve_thesis():
                 "MGA Phase II social appraisal). Three items remain outside the computational scope and are "
                 "explicitly staged for pre-FID execution: licensed execution of the SuperPro Designer transfer "
                 "package (Appendix E), independent reduced-MINLP cross-checking, and physical laboratory/pilot "
-                "validation of feedstocks, leaf-juice fermentation, food safety, and DIAN tariff classification "
+                "validation of fruit-supply contracts, core bromelain and nutraceutical-powder yields, food safety, and DIAN tariff classification "
                 "(WP1–WP8, Section 6.4.3)."
             )
         elif "This thesis takes the 2022 production as the reject-fruit supply available" in p.text:
             p.text += (
-                " Crucially, while 6,146 t/yr sets the departmental upper supply bound, the optimal central "
-                "plant processes only 1,255–1,276 t/yr—fitting comfortably inside the conservative 25% "
-                "post-harvest reject scenario (1,536 t/yr, Table 2.1). Designs requiring > 1,536 t/yr "
-                "(such as the 2,439 t/yr net-zero biomass case and multi-scale sweeps) explicitly represent "
-                "expanded regional sourcing across the Urabá–Bajo Atrato corridor rather than local reject "
-                "supply alone."
+                f" Crucially, after the superstructure reformulation (Section 5.12.2) the optimal central plant "
+                f"buys {fmt_int(ns_pr['fruta_t'])} t/yr of fruit, {fruit_share:.0f}% of the 2022 departmental "
+                f"output and well above the conservative 25% post-harvest reject scenario (1,536 t/yr, Table 2.1). "
+                f"The primary base case therefore assumes regional purchase of first- and second-grade fruit "
+                f"across the Urabá–Bajo Atrato corridor rather than reject fruit alone; restricted to the reject "
+                f"floor, the re-optimized plant reaches NPV = {sgn(r_rej['NPV_MM'])} MM COP (Table 5.12.2)."
             )
         elif "first-grade fruit carried 574.64 g/L of fermentable sugar" in p.text:
             p.text += (
@@ -615,13 +723,12 @@ def evolve_thesis():
             )
         elif p.text.startswith("Fermentation. Fermented by Kluyveromyces marxianus at 35"):
             p.text += (
-                " Food safety, INVIMA regulatory compliance, and agrochemical residues: because vinegar is a "
-                "regulated food product and pineapple leaf juice is not a traditional culinary ingredient in "
-                "Colombia, commercial deployment requires formal INVIMA novel-ingredient sanitary registration "
-                "and maximum residue limit (MRL) screening. In particular, conventional pineapple renewal often "
-                "employs flowering inducers (ethephon) and pre-renewal desiccants/herbicides; leaf procurement "
-                "for food-grade acetification must therefore enforce pesticide-free smallholder protocols and "
-                "analytical residue verification in WP1–WP2 prior to any food-chain entry."
+                " Reformulation note: no vinegar made from pineapple-leaf juice exists as a commercial product, "
+                "so the reformulated superstructure (Section 5.12.2) removes the leaf-juice-to-vinegar route; "
+                "leaves may enter only as solid fuel (crown and leaf boiler or gasification combined heat and "
+                "power), which avoids an INVIMA novel-ingredient pathway for leaf juice. Agrochemical residue "
+                "screening (ethephon flowering inducers, pre-renewal desiccants) remains mandatory in WP1 for the "
+                "fruit, peel, and core streams that enter food and nutraceutical products."
             )
         elif p.text.startswith("The history of replacements shows why the registry matters."):
             p.text = (
@@ -685,11 +792,11 @@ def evolve_thesis():
             )
         elif p.text.startswith("Functional unit. The plant's product mix is an optimization output"):
             p.text += (
-                " Because processed leaves weigh roughly three times more than processed fruit, Section 5.12 "
-                "also reports environmental intensity per tonne of total wet biomass processed (fruit + leaves) "
-                "and per product SKU (EVEI). Removing crop-renewal leaves also exports soil potassium, nitrogen, "
-                "and organic carbon; although outside the cradle-to-gate boundary, sustainable collection "
-                "requires returning composted pomace/lees or limiting harvest fraction (<= 50%) as noted in WP1."
+                " When leaves are processed, Section 5.12 also reports environmental intensity per tonne of "
+                "total wet biomass (fruit + leaves) and per product SKU (EVEI). Removing crop-renewal leaves "
+                "exports soil potassium, nitrogen, and organic carbon; although outside the cradle-to-gate "
+                "boundary, any leaf collection requires returning composted pomace/lees or limiting the harvest "
+                "fraction (<= 50%) as noted in WP1."
             )
         elif "imposes a correlation of 0.45 between product price and raw-material cost" in p.text:
             p.text += (
@@ -700,32 +807,33 @@ def evolve_thesis():
             )
         elif p.text.startswith("The optimal biorefinery for Bajo Atrato is a small plant limited by its markets:"):
             p.text = (
-                f"The reconciled base-case optimal biorefinery for Bajo Atrato (without unvalidated gourmet "
-                f"specialties) is a compact, market-governed plant processing {fmt_int(ns_pr['fruta_t'])} t/yr "
-                f"of reject fruit (20.4% of 2022 departmental production, fitting inside the 25% reject floor "
-                f"of 1,536 t/yr) and {fmt_int(ns_pr['hojas_t'])} t/yr of post-harvest leaves. Selling 500,000 "
-                f"bottles of wine (under exact statutory Law 1816/2016 excise of 5,065 COP/bottle), 3,000 m³/yr "
-                f"of bulk 5% vinegar, and 40 t/yr of dietary peel flour, the reconciled design achieves "
-                f"FCI = {fmt_num(ns_tea['FCI_MM'])} MM COP (with 90-day wine and 30-day vinegar tanks priced "
-                f"endogenously inside the MILP at 0.0000% internal closure), annual MILP margin = "
+                f"The reconciled base-case optimal biorefinery for Bajo Atrato (reformulated superstructure, "
+                f"without leaf-juice vinegar and without unvalidated gourmet specialties) is a market-governed "
+                f"plant that buys {fmt_int(ns_pr['fruta_t'])} t/yr of fruit ({fruit_share:.0f}% of 2022 "
+                f"departmental production) and {fmt_int(ns_pr['hojas_t'])} t/yr of post-harvest leaves. "
+                f"Selling {fmt_int(ns_pr['botellas_clasico'])} bottles of wine (under exact statutory Law "
+                f"1816/2016 excise of 5,065 COP/bottle), {fmt_int(ns_pr['vinagre_granel_m3'])} m³/yr of bulk 5% "
+                f"vinegar acetified from diverted fruit wine and peel juice, {fmt_num(ns_pr['harina_vendida_t'], 0)} "
+                f"t/yr of dietary peel flour, and {fmt_int(ns_pr.get('enzima_kg', 0.0))} kg/yr of crude "
+                f"bromelain, the design achieves FCI = {fmt_num(ns_tea['FCI_MM'])} MM COP (wine and vinegar "
+                f"tanks priced endogenously inside the MILP at 0.0000% internal closure), annual MILP margin = "
                 f"{fmt_num(c_ns['obj'])} MM COP/yr ({c_ns['gap']*100:.2f}% optimality gap), NPV = "
-                f"+{fmt_num(ns_tea['NPV_MM'])} MM COP, MIRR = {ns_tea['MIRR_pct']:.2f}%, and conditional "
-                f"P(NPV > 0) = {i_mc_n['P_pos']*100:.1f}%. Sections 5.1–5.11 dissect the structural anatomy, "
-                f"balances, sensitivity sweeps, and multiscale couplings of this commodity biorefinery (noting "
-                f"that earlier external-tank, 4,220 COP/bottle excise runs reported +5,273 MM COP NPV, whose "
-                f"exact −1,991 MM COP bridge to +{fmt_num(ns_tea['NPV_MM'])} MM COP is reconciled in Section "
-                f"5.12.1). Section 5.12 then presents the complete Reviewer-hardened base-case audits (6-order "
-                f"H1, bulk vinegar freight, Chocó leaf density, Swaney–Grossmann flexibility) followed by "
-                f"clearly demarcated exploratory valorization scenarios, dynamic off-grid operability, "
-                f"regional Hub-and-Spoke thresholds, and DNP MGA Phase II (9% SDR) appraisal."
+                f"{sgn(ns_tea['NPV_MM'])} MM COP, MIRR = {ns_tea['MIRR_pct']:.2f}%, and conditional "
+                f"P(NPV > 0) = {i_mc_n['P_pos']*100:.1f}%. Sections 5.1–5.11 document the earlier "
+                f"superstructure, which still converted leaf juice into vinegar; their structural insights on "
+                f"the pulp, peel, and wine lines remain valid, but their numerical results are superseded by "
+                f"Section 5.12. Section 5.12 then presents the reformulation audit, the reviewer-hardened "
+                f"base-case audits (6-order H1, bulk vinegar freight, Swaney–Grossmann flexibility), clearly "
+                f"demarcated exploratory valorization scenarios, dynamic off-grid operability, regional "
+                f"Hub-and-Spoke thresholds, and DNP MGA Phase II (9% SDR) appraisal."
             )
         elif p.text.startswith("Vinegar carries the plant. Without the vinegar routes"):
             p.text += (
-                " Product identity and regulatory labeling note: because panela supplementation supplies "
-                "43% of total acetic acid at 20.7 kg EtOH/t leaf juice—rising to 84% at the 6.5 kg/t floor—"
-                "commercial marketing cannot label the bulk product as pure pineapple-only vinegar; INVIMA "
-                "compliance requires transparent compound labeling (e.g., 'fermented pineapple-and-panela "
-                "vinegar') and clear B2B industrial positioning."
+                f" Product identity note: in the reformulated base the bulk vinegar is acetified from diverted "
+                f"fruit wine ({fmt_num(ns_pr.get('vino_a_vinagre_m3', 0.0), 0)} m³/yr) and peel juice with "
+                f"{fmt_num(ns_pr.get('azucar_t', 0.0), 1)} t/yr of panela, so it can be marketed as pineapple "
+                f"vinegar under INVIMA labeling rules; the former leaf-juice route, which needed panela for "
+                f"43–84% of its acetic acid, was removed (Section 5.12.2)."
             )
         elif "the excise (4,220 COP per bottle) weighs less than the value bottling adds" in p.text:
             p.text = p.text.replace(
@@ -734,17 +842,18 @@ def evolve_thesis():
             )
         elif p.text.startswith("The sign is robust: under every combination tested"):
             p.text += (
-                " Importantly, as quantified in Section 5.12, expanding into packaged exploratory gourmet "
-                "specialties multiplies net GWP nearly sixfold (from +344 t CO2e/yr in the base case to "
-                "+2,052 t CO2e/yr) due to PET/glass packaging and culinary ingredients—an environmental "
-                "trade-off that must be weighed explicitly against any commercial upside."
+                f" Importantly, as quantified in Section 5.12, expanding into packaged exploratory gourmet "
+                f"specialties moves net GWP from {sgn(ns_pr['gwp_net_t'], 0)} t CO2e/yr in the base case to "
+                f"{sgn(pr['gwp_net_t'], 0)} t CO2e/yr because of PET/glass packaging and culinary "
+                f"ingredients—an environmental trade-off that must be weighed explicitly against any "
+                f"commercial upside."
             )
         elif p.text.startswith("Seasonal operation, the other half of the claim, adds nothing at this scale"):
             p.text += (
-                " Rather than a null result, this establishes a generalizable PSE design rule: the value of "
-                "seasonal scheduling is governed by the dimensionless market-to-supply ratio R_mkt = "
-                "F_fruit^mkt / F_fruit^avail, yielding 0% gain in the market-limited regime (R_mkt = 0.20) "
-                "but significant NPV losses when capacity binds harvest peaks (R_mkt -> 1, quantified in Section 5.12.1)."
+                f" the value of seasonal scheduling is governed by the dimensionless market-to-supply ratio "
+                f"R_mkt = F_fruit^mkt / F_fruit^avail, and {seas_en} (Section 5.12.1). The statements above "
+                f"describe the earlier superstructure, which bought 21% of the fruit; the reformulated base buys "
+                f"{fruit_share:.0f}%."
             )
         elif "The excise tax on wine takes 4,220 COP of a 16,000 COP bottle" in p.text:
             p.text = p.text.replace(
@@ -779,17 +888,16 @@ def evolve_thesis():
             )
         elif p.text.startswith("Leaf-juice ethanol. The acid potential of leaf juice"):
             p.text += (
-                " Crucially, parametric sweeps (Section 5.12.2) bracket the economic sensitivity across "
-                "6.5–20.7 kg/t, but do not resolve this empirical uncertainty; direct laboratory fermentation "
-                "closure in WP2 (together with re-measurement of the undergraduate sugar and membrane data "
-                "of Murcia Palacios, 2013 and Quesada Salas, 2013) remains mandatory before investment."
+                " In the reformulated superstructure (Section 5.12.2) leaf juice no longer feeds acetification, "
+                "so this yield affects only exploratory leaf-ethanol routes and is not a pre-investment "
+                "requirement for the primary base case; re-measurement of the undergraduate sugar and membrane "
+                "data (Murcia Palacios, 2013; Quesada Salas, 2013) remains mandatory in WP1."
             )
         elif p.text.startswith("Results at the former leaf-juice yield."):
             p.text = (
-                "Leaf-juice yield sensitivity across sections. Earlier exploratory sweeps in Sections 5.1–5.11 "
-                "used 21.8 kg/t, whereas Section 5.12 evaluates the closed 20.7 kg/t stoichiometric basis and "
-                "full sensitivity down to 6.5 kg/t (noting that optimal fruit/leaf allocation shifts at 6.5 kg/t "
-                "and requires WP2 experimental validation)."
+                "Leaf-juice yield across sections. Sections 5.1–5.11 used 21.8 kg/t in a superstructure that "
+                "still converted leaf juice into vinegar; the reformulated base of Section 5.12 removes that "
+                "route, so the leaf-juice ethanol yield no longer changes the primary optimum."
             )
         elif p.text.startswith("Storage outside the MILP."):
             p.text = (
@@ -831,7 +939,7 @@ def evolve_thesis():
         elif "the departmental excise rate of Chocó and the texts of Decree 1474" in p.text:
             p.text = p.text.replace(
                 "the departmental excise rate of Chocó and the texts of Decree 1474 of 2025 and the 2026 fiscal bill.",
-                "the current Chocó departmental excise ordinance, binding written DIAN tariff classification for exploratory specialties (WP7), and INVIMA sanitary/MRL clearance for leaf-derived food ingredients (WP1–WP2).",
+                "the current Chocó departmental excise ordinance, binding written DIAN tariff classification for exploratory specialties (WP7), and INVIMA sanitary/MRL clearance for the nutraceutical powder and other food ingredients (WP1–WP2).",
             )
         elif "Papaioannou, E. H., et al. (2022)." in p.text:
             p.text = (
@@ -1149,7 +1257,7 @@ def evolve_thesis():
             ["Horizon, Discount Rate, Salvage", "N = 10 yr, r = 10%/yr real, 0% debt, 0 salvage, 35% tax", "Constant 2026 real COP; conservative zero salvage value; ET Art. 240"],
             ["Ramp & Commercialization", "50% Year-1 ramp; 95% output sold", "Standard commissioning & bioprocess shrinkage"],
             ["Whole-Plant Feedstock Catchment", "Fruit 6,146 t/yr (25% reject = 1,536 t) + Leaves 32,469 t/yr", "UPRA (2022); Chocó leaf density swept 125 -> 40 t/ha (Sec. 5.12.1)"],
-            ["Leaf-Juice Ethanol Yield", "20.7 kg/t (90% stoich.); 11.1 (free sugars); 6.5 (yeast floor)", "Stoichiometric closure on Chen et al. (2020) & Liao et al. (2022)"],
+            ["Leaf-Juice Ethanol Yield (exploratory only)", "20.7 kg/t (90% stoich.); 11.1 (free sugars); 6.5 (yeast floor)", "Chen et al. (2020) & Liao et al. (2022); no leaf-juice vinegar in the reformulated base"],
             ["Crown Lower Heating Value (PCI_ar)", "2,033.5 MJ/t pressed crowns (50% moisture)", "Audited wet-basis energy balance"],
             ["Colombian Liquor Excise Rule", "**5,065 COP/bot (Law 1816 Art. 20 DANE PVP; NO BiB loophole)**", "Law 788/2002 Art. 49–50; Law 1816/2016 Art. 19–20"],
             ["Vinegar Acidity Standard", "Bulk 5.00% w/v; V1 Glaze 4.00% w/v floor", "ICONTEC NTC 2188 (>= 4.0 g AcOH / 100 mL)"],
@@ -1305,18 +1413,19 @@ def evolve_thesis():
     ins.insert_p(
         p_51,
         f"Chapter 5 presents one unambiguous primary result for Bajo Atrato—the Reconciled Commodity "
-        f"Base Case without Specialties (FCI = {fmt_num(ns_tea['FCI_MM'])} MM COP, NPV = "
-        f"+{fmt_num(ns_tea['NPV_MM'])} MM COP, MIRR = {ns_tea['MIRR_pct']:.2f}%, gap = "
-        f"{c_ns['gap']*100:.2f}%, conditional P(NPV > 0) = {i_mc_n['P_pos']*100:.1f}%, DNP MGA VPNS = "
-        f"+{fmt_num(mga_b['vpns_MM'])} MM COP at 9% SDR). Sections 5.1–5.11 examine the topology, "
-        f"balances, sensitivities, and multiscale couplings of this commodity biorefinery (noting the "
-        f"transparent accounting bridge from earlier external-tank, 4,220 COP/bottle runs at +5,273 MM COP "
-        f"to the endogenous-tank, statutory 5,065 COP/bottle reconciled base case at +{fmt_num(ns_tea['NPV_MM'])} "
-        f"MM COP). Section 5.12 first executes rigorous base-case structural audits (all 6 sequential H1 "
-        f"orders + iterative + expert heuristic, dimensionless R_mkt regime rule, bulk vinegar freight, "
-        f"Chocó leaf density, and Swaney–Grossmann operational flexibility), and then presents clearly "
-        f"separated exploratory scenarios for excise-exempt gourmet specialties, dynamic off-grid "
-        f"operability, green carrageenan bromelain, regional Hub-and-Spoke scaling, and financial stress.",
+        f"Base Case on the reformulated superstructure, without leaf-juice vinegar and without specialties "
+        f"(FCI = {fmt_num(ns_tea['FCI_MM'])} MM COP, NPV = {sgn(ns_tea['NPV_MM'])} MM COP, MIRR = "
+        f"{ns_tea['MIRR_pct']:.2f}%, gap = {c_ns['gap']*100:.2f}%, conditional P(NPV > 0) = "
+        f"{i_mc_n['P_pos']*100:.1f}%, DNP MGA VPNS = {sgn(mga_b['vpns_MM'])} MM COP at 9% SDR). Sections "
+        f"5.1–5.11 examine the topology, balances, sensitivities, and multiscale couplings of the earlier "
+        f"superstructure, which still converted leaf juice into vinegar; their structural insights remain "
+        f"valid but their numbers are superseded by Section 5.12. Section 5.12 first audits the "
+        f"reformulation (what the removed leaf-juice vinegar was worth, reject-only supply, gasification, "
+        f"hub, and core-module thresholds), then executes base-case structural audits (all 6 sequential H1 "
+        f"orders + iterative + expert heuristic, dimensionless R_mkt regime rule, bulk vinegar freight, and "
+        f"Swaney–Grossmann operational flexibility), and finally presents clearly separated exploratory "
+        f"scenarios for excise-exempt gourmet specialties, dynamic off-grid operability, green carrageenan "
+        f"bromelain, regional Hub-and-Spoke scaling, and financial stress.",
         style="Normal",
     )
 
@@ -1330,7 +1439,7 @@ def evolve_thesis():
     # --- 5.12.1 Primary Base-Case Audits (Non-Strawman H1, Freight, Leaves, H2 Flexibility) ---
     ins.insert_p(
         p_ch6,
-        "5.12.1 Reconciled Commodity Base Case (Primary Optimum), Non-Strawman H1 Audit, Freight & Leaf-Density Sensitivities, and Operational Flexibility (H2)",
+        "5.12.1 Reconciled Commodity Base Case (Primary Optimum), Non-Strawman H1 Audit, Freight Sensitivity, and Operational Flexibility (H2)",
         style="Heading 4",
     )
     it2 = n1["iterative_2pass"]
@@ -1341,13 +1450,13 @@ def evolve_thesis():
         f"exact statutory Law 1816/2016 excise (5,065 COP/bottle) inside the unified MILP establishes "
         f"the dissertation's primary Reconciled Commodity Base Case at 0.0000% internal MILP–TEA closure "
         f"and {c_ns['gap']*100:.2f}% optimality gap (Table 5.12.1): FCI = {fmt_num(ns_tea['FCI_MM'])} MM COP, "
-        f"NPV = +{fmt_num(ns_tea['NPV_MM'])} MM COP, MIRR = {ns_tea['MIRR_pct']:.2f}%, processing "
-        f"{fmt_int(ns_pr['fruta_t'])} t/yr of reject fruit and {fmt_int(ns_pr['hojas_t'])} t/yr of leaves "
+        f"NPV = {sgn(ns_tea['NPV_MM'])} MM COP, MIRR = {ns_tea['MIRR_pct']:.2f}%, processing "
+        f"{fmt_int(ns_pr['fruta_t'])} t/yr of fruit and {fmt_int(ns_pr['hojas_t'])} t/yr of leaves "
         f"(total wet biomass {fmt_int(ns_pr['fruta_t'] + ns_pr['hojas_t'])} t/yr; net GWP = "
-        f"+{fmt_num(ns_pr['gwp_net_t'], 0)} t CO2e/yr, or +{ns_pr['gwp_net_t']/(ns_pr['fruta_t']+ns_pr['hojas_t'])*1000:.1f} "
+        f"{sgn(ns_pr['gwp_net_t'], 0)} t CO2e/yr, or {ns_pr['gwp_net_t']/(ns_pr['fruta_t']+ns_pr['hojas_t'])*1000:+.1f} "
         f"kg CO2e/t total biomass). Stage-2 dynamic ZNI upgrades on this Base Case (+{up2_ns['d_fci_total_MM']:.1f} "
         f"MM FCI for UPS/ATS <= 30 s and 7.5 °C chiller plus holiday shifts) yield Stage-2 Base NPV = "
-        f"+{fmt_num(ce2_ns['NPV_E2_MM'])} MM COP (MIRR = {ce2_ns['MIRR_E2_pct']:.2f}%).",
+        f"{sgn(ce2_ns['NPV_E2_MM'])} MM COP (MIRR = {ce2_ns['MIRR_E2_pct']:.2f}%).",
         style="Normal",
     )
     ins.insert_table(
@@ -1363,7 +1472,7 @@ def evolve_thesis():
             ["Net Present Value, NPV (MM COP)", f"**{fmt_num(ns_tea['NPV_MM'])}**", f"**{fmt_num(ce2_ns['NPV_E2_MM'])}**", fmt_num(tea["NPV_MM"]), fmt_num(ce2["NPV_E2_MM"])],
             ["Modified IRR, MIRR (%)", f"**{ns_tea['MIRR_pct']:.2f}%**", f"**{ce2_ns['MIRR_E2_pct']:.2f}%**", f"{tea['MIRR_pct']:.2f}%", f"{ce2['MIRR_E2_pct']:.2f}%"],
             ["Fruit / Leaves Processed (t/yr)", f"**{fmt_int(ns_pr['fruta_t'])} / {fmt_int(ns_pr['hojas_t'])}**", f"{fmt_int(ns_pr['fruta_t'])} / {fmt_int(ns_pr['hojas_t'])}", f"{fmt_int(pr['fruta_t'])} / {fmt_int(pr['hojas_t'])}", f"{fmt_int(pr['fruta_t'])} / {fmt_int(pr['hojas_t'])}"],
-            ["Net GWP (t CO2e/yr | kg/t wet biomass)", f"**+{fmt_num(ns_pr['gwp_net_t'],0)} | +{ns_pr['gwp_net_t']/(ns_pr['fruta_t']+ns_pr['hojas_t'])*1000:.1f}**", f"+{fmt_num(ns_pr['gwp_net_t'],0)}", f"+{fmt_num(pr['gwp_net_t'],0)} | +{pr['gwp_net_t']/(pr['fruta_t']+pr['hojas_t'])*1000:.1f}", f"+{fmt_num(pr['gwp_net_t'],0)}"],
+            ["Net GWP (t CO2e/yr | kg/t wet biomass)", f"**{sgn(ns_pr['gwp_net_t'],0)} | {ns_pr['gwp_net_t']/(ns_pr['fruta_t']+ns_pr['hojas_t'])*1000:+.1f}**", f"{sgn(ns_pr['gwp_net_t'],0)}", f"{sgn(pr['gwp_net_t'],0)} | {pr['gwp_net_t']/(pr['fruta_t']+pr['hojas_t'])*1000:+.1f}", f"{sgn(pr['gwp_net_t'],0)}"],
             ["Market Evidence Status", "**Commodity baseline [L/S]**", "**Commodity baseline**", "Exploratory [S] caps", "Exploratory [S] caps"],
         ],
         right_align_cols={1, 2, 3, 4},
@@ -1373,28 +1482,42 @@ def evolve_thesis():
     ins.insert_p(
         p_ch6,
         f"Non-Strawman H1 Audit (Table 5.12.1b): Evaluating all 3! = 6 sequential fraction orders, a "
-        f"2-pass iterative sequential scheme, and an expert-engineer heuristic on the identical Base Case "
-        f"yields two rigorous PSE insights. First, textbook fruit-first sequences (pulp -> peel -> leaves "
-        f"or peel -> pulp -> leaves) lose 15.3% to 47.5% of NPV by locking suboptimal upstream capacities, "
-        f"whereas sequences that size the revenue-dominant leaf-vinegar fraction first (best sequential "
-        f"by MILP margin: leaves -> pulp -> peel at 2,513.10 MM/yr, NPV = 3,282.5 MM; and leaves -> peel "
-        f"-> pulp at 2,510.99 MM/yr, NPV = 3,998.1 MM) or 2-pass iterative re-sizing (NPV = 3,554.5 MM) "
-        f"closely match the simultaneous MILP margin (2,513.04 MM/yr)—with small TEA NPV differences "
-        f"stemming transparently from discrete base-shift payroll outside the single-year MILP objective. "
-        f"Crucially, the designer cannot identify which of the six sequential orders is near-optimal a "
-        f"priori without first discovering via whole-plant synthesis that leaf-juice acetification drives "
-        f"the optimum. Second, testing flat-season sizing across regimes confirms the dimensionless design "
-        f"rule: in the market-limited regime (R_mkt = {sreg['market_limited']['R_mkt_ratio']:.2f}), "
-        f"ignoring seasonality costs only {sreg['market_limited']['loss_pct']:.2f}% of margin, whereas in "
-        f"the capacity-limited regime (R_mkt = {sreg['capacity_limited']['R_mkt_ratio']:.2f}, uncapped "
-        f"wine + 6,000 m³ vinegar), flat-season sizing loses {sreg['capacity_limited']['loss_pct']:.2f}% "
-        f"of margin from peak-month under-sizing.",
+        f"2-pass iterative sequential scheme, and an expert-engineer heuristic on the identical reformulated "
+        f"Base Case yields two PSE results. First, the simultaneous optimum reaches NPV = "
+        f"{sgn(ns_tea['NPV_MM'])} MM COP, whereas {h1_en}; the worst order ({seq_worst['order']}) reaches "
+        f"NPV = {sgn(seq_worst['NPV_MM'])} MM COP. "
+        + (
+            "Orders that first size the peel or leaf group, which owns the shared acetifier and vinegar tanks, "
+            "recover the simultaneous design, whereas pulp-first orders lock the front end and winery for wine "
+            "alone; this ranking cannot be known before the whole plant is solved simultaneously, and "
+            if seq_tie else
+            "Without leaf-juice vinegar the fractions compete for the same shared units (front end, press, "
+            "winery, acetifier), so sizing one fraction first locks capacities that the others cannot use; "
+        )
+        + f"the best order by MILP margin ({seq_best_m['order']}) reaches {fmt_num(seq_best_m['margin_MM'], 2)} "
+        f"MM/yr against {fmt_num(c_ns['obj'], 2)} MM/yr for the simultaneous MILP; the 2-pass iterative "
+        f"scheme reaches NPV = {sgn(it2['NPV_MM'])} MM COP and the expert heuristic NPV = "
+        f"{sgn(exph['NPV_MM'])} MM COP. "
+        + (
+            f"The best sequential TEA NPV ({seq_best_n['order']}, {sgn(seq_best_n['NPV_MM'])} MM COP) exceeds "
+            f"the simultaneous TEA NPV because the MILP maximizes annual contribution margin, whereas the TEA "
+            f"NPV adds discrete base-shift payroll, depreciation, and start-up ramp outside the MILP objective; "
+            f"on the objective the model optimizes, every sequential design is a feasible point of the "
+            f"simultaneous MILP and cannot exceed its dual bound ({fmt_num(c_ns['dual_bound'], 2)} MM/yr). "
+            if seq_best_n["NPV_MM"] > ns_tea["NPV_MM"] else
+            "No sequential order or heuristic beats the simultaneous optimum on either margin or NPV. "
+        )
+        + f"Second, testing flat-season sizing across three market-to-supply ratios gives the "
+        f"dimensionless design rule: {seas_en}. The two reformulated flat-sizing designs were solved to "
+        f"{s_base.get('flat_gap_pct', 0.0):.0f}% and {s_cap.get('flat_gap_pct', 0.0):.0f}% gaps, so their losses "
+        f"are upper bounds. Seasonal scheduling matters little while markets bind the plant and grows as "
+        f"purchases approach the regional harvest.",
         style="Normal",
     )
     h1_rows = [
         ["**Simultaneous Whole-Plant MILP (Base Case)**", c_ns["sizes"]["Acetificador"], f"**{fmt_num(c_ns['obj'],2)}**", f"**{fmt_num(ns_tea['FCI_MM'])}**", f"**{fmt_num(ns_tea['NPV_MM'])}**", f"**{ns_tea['MIRR_pct']:.2f}%**"],
     ] + [
-        [f"Sequential: {r['order']}", r["acetifier"], fmt_num(r["margin_MM"], 2), fmt_num(r["FCI_MM"]), fmt_num(r["NPV_MM"]), f"{r['MIRR_pct']:.2f}%"]
+        [f"Sequential: {r['order']}", r["acetifier"], fmt_num(r["margin_MM"], 2), fmt_num(r["FCI_MM"]), fmt_num(r["NPV_MM"]), pct2(r['MIRR_pct'])]
         for r in n1["six_sequential_orders"]
     ] + [
         ["Iterative Sequential (2-pass unlocking shared units)", "10 m³", fmt_num(it2["margin_MM"], 2), fmt_num(it2["FCI_MM"]), fmt_num(it2["NPV_MM"]), f"{it2['MIRR_pct']:.2f}%"],
@@ -1413,25 +1536,34 @@ def evolve_thesis():
         p_ch6,
         f"Critical Base-Case Structural Sensitivities & Operational Flexibility (Table 5.12.1c): "
         f"(1) Outbound bulk vinegar river/road freight from Bajo Atrato is a first-order viability risk: "
-        f"at 250 COP/L freight (net 1,950 COP/L), Base-Case NPV drops to {fmt_num(n2['bulk_vinegar_freight'][1]['NPV_MM'])} "
-        f"MM COP, and at 450 COP/L (net 1,750 COP/L, near the 1,723 COP/L break-even floor), NPV falls to "
-        f"{fmt_num(n2['bulk_vinegar_freight'][2]['NPV_MM'])} MM COP—proving that bulk vinegar logistics "
-        f"must be contracted before FID. (2) Reducing Chocó smallholder foliar density from 125 t/ha "
-        f"(Costa Rica MD2) down to 80 and 40 t/ha (10,390 t/yr available) leaves Base-Case NPV intact "
-        f"at {fmt_num(n2['choco_leaf_density'][2]['NPV_MM'])} MM COP because optimal leaf demand "
-        f"({fmt_int(n2['choco_leaf_density'][2]['leaves_used_t'])} t/yr) remains below 40% of even the "
-        f"conservative 40 t/ha catchment. (3) Formal Swaney–Grossmann (1985) operational flexibility "
+        f"at 250 COP/L freight (net 1,950 COP/L), Base-Case NPV moves to "
+        f"{sgn(n2['bulk_vinegar_freight'][1]['NPV_MM'])} MM COP, and at 450 COP/L (net 1,750 COP/L) to "
+        f"{sgn(n2['bulk_vinegar_freight'][2]['NPV_MM'])} MM COP, so bulk vinegar logistics must be "
+        f"contracted before FID. "
+        + (
+            f"(2) Chocó smallholder foliar density (125 -> 40 t/ha) does not change the optimum, because the "
+            f"reformulated base collects no leaves: without leaf-juice vinegar, leaves can enter only as solid "
+            f"fuel and do not pay their collection. "
+            if max(r["leaves_used_t"] for r in n2["choco_leaf_density"]) < 1.0 else
+            f"(2) Reducing Chocó smallholder foliar density from 125 t/ha down to 40 t/ha "
+            f"({fmt_int(n2['choco_leaf_density'][2]['avail_leaves_t'])} t/yr available) gives NPV = "
+            f"{sgn(n2['choco_leaf_density'][2]['NPV_MM'])} MM COP with "
+            f"{fmt_int(n2['choco_leaf_density'][2]['leaves_used_t'])} t/yr of leaves used. "
+        )
+        + f"(3) Formal Swaney–Grossmann (1985) operational flexibility "
         f"evaluation under ±20% supply perturbations (H2) yields F = {n3['zni_diesel_backup_F']:.2f} "
-        f"(100% vertex feasibility) with diesel backup versus F = {n3['autonomy_100pct_F']:.2f} under "
-        f"strict 100% fossil elimination (Base autonomy NPV = {fmt_num(n3['autonomy_100pct_base_NPV_MM'])} MM COP), "
-        f"quantifying the operational penalty of zero-diesel isolation.",
+        f"with diesel backup and F = {n3['autonomy_100pct_F']:.2f} under strict 100% fossil elimination "
+        f"(autonomy NPV = {sgn(n3['autonomy_100pct_base_NPV_MM'])} MM COP), "
+        + ("so zero-diesel isolation costs NPV rather than operability."
+           if abs(n3["zni_diesel_backup_F"] - n3["autonomy_100pct_F"]) < 1e-3 else
+           "quantifying the operational penalty of zero-diesel isolation."),
         style="Normal",
     )
     sens_rows = [
-        [f"Bulk Vinegar Freight: {r['freight_COP_L']} COP/L (net {r['net_vin_price_L']} COP/L)", f"{fmt_num(r['vin_m3'],0)} m³ vin.", fmt_num(r["FCI_MM"]), f"**{fmt_num(r['NPV_MM'])}**", f"{r['MIRR_pct']:.2f}%"]
+        [f"Bulk Vinegar Freight: {r['freight_COP_L']} COP/L (net {r['net_vin_price_L']} COP/L)", f"{fmt_num(r['vin_m3'],0)} m³ vin.", fmt_num(r["FCI_MM"]), f"**{fmt_num(r['NPV_MM'])}**", pct2(r['MIRR_pct'])]
         for r in n2["bulk_vinegar_freight"]
     ] + [
-        [f"Chocó Leaf Density: {r['leaf_density_t_ha']} t/ha (avail. {fmt_int(r['avail_leaves_t'])} t/yr)", f"{fmt_int(r['leaves_used_t'])} t leaves", fmt_num(r["FCI_MM"]), f"**{fmt_num(r['NPV_MM'])}**", f"{r['MIRR_pct']:.2f}%"]
+        [f"Chocó Leaf Density: {r['leaf_density_t_ha']} t/ha (avail. {fmt_int(r['avail_leaves_t'])} t/yr)", f"{fmt_int(r['leaves_used_t'])} t leaves", fmt_num(r["FCI_MM"]), f"**{fmt_num(r['NPV_MM'])}**", pct2(r['MIRR_pct'])]
         for r in n2["choco_leaf_density"]
     ] + [
         ["Swaney–Grossmann Flexibility (ZNI Diesel Backup, ±20% supply)", f"F = {n3['zni_diesel_backup_F']:.3f}", fmt_num(ns_tea["FCI_MM"]), fmt_num(ns_tea["NPV_MM"]), f"{ns_tea['MIRR_pct']:.2f}%"],
@@ -1446,45 +1578,53 @@ def evolve_thesis():
     )
 
     # --- 5.12.2 Exploratory Specialties & Leaf-Juice Yield Sensitivity ---
-    ins.insert_p(p_ch6, "5.12.2 Exploratory Valorization Scenario and Leaf-Juice Ethanol Yield Sensitivity (6.5–20.7 kg/t)", style="Heading 4")
+    ins.insert_p(p_ch6, "5.12.2 Superstructure Reformulation Audit and Exploratory Valorization Scenario", style="Heading 4")
+    ins.insert_p(
+        p_ch6,
+        f"The superstructure of Chapter 3 was reformulated after the committee review for three reasons. "
+        f"First, vinegar made from pineapple-leaf juice does not exist as a market product, so that route "
+        f"was removed and leaves may enter only as solid fuel. Second, citric acid and xanthan gum from peel "
+        f"juice, and crude bromelain with a nutraceutical powder from the core, were kept as options so that "
+        f"the optimizer decides at which scale they pay, because the region needs finished food products. "
+        f"Third, bagasse and whole leaves may feed a gasifier with combined heat and power, which is pertinent "
+        f"in a Non-Interconnected Zone; surplus electricity is credited only when a buyer exists. Table "
+        f"5.12.2 re-optimizes the Base Case changing one assumption at a time (all HiGHS solutions at "
+        f"0.0000% internal closure). Restoring the leaf-juice vinegar and surplus-power sales returns NPV = "
+        f"{sgn(r_leafvin['NPV_MM'])} MM COP with {fmt_int(r_leafvin['fruit_t'])} t/yr of fruit, which "
+        f"measures how much of the former result rested on a product that does not exist. Restricting "
+        f"purchases to the reject floor (1,536 t/yr) gives NPV = {sgn(r_rej['NPV_MM'])} MM COP, so the "
+        f"reformulated plant is viable only with regional fruit purchase. In the reformulated optimum "
+        f"{gas_txt_en}; {hub_txt_en}; and {core_txt_en}.",
+        style="Normal",
+    )
+    ins.insert_table(
+        p_ch6,
+        "Table 5.12.2. Reformulation Audit: Re-Optimized Base Case Changing One Assumption at a Time (HiGHS 1.16, 0.0000% Internal Closure)",
+        ["Scenario", "Margin (MM/yr)", "Gap", "FCI (MM)", "NPV (MM)", "Fruit (t/yr)", "Leaves (t/yr)", "Gasifier power (MWh/yr)", "Hub + core revenue (MM/yr)"],
+        [
+            ["**Reformulated Base Case**", f"**{fmt_num(c_ns['obj'], 1)}**", f"{c_ns['gap']*100:.2f}%",
+             f"**{fmt_num(ns_tea['FCI_MM'])}**", f"**{sgn(ns_tea['NPV_MM'])}**", fmt_int(ns_pr["fruta_t"]),
+             fmt_int(ns_pr["hojas_t"]), fmt_num(ns_pr.get("elec_gas_kWh", 0.0) / 1000.0, 0),
+             fmt_num(ns_rb.get("hub", 0.0) + ns_rb.get("core", 0.0), 1)],
+        ] + [
+            [r["label"], fmt_num(r["margin_MM"], 1), f"{r['gap_pct']:.2f}%", fmt_num(r["FCI_MM"]), sgn(r["NPV_MM"]),
+             fmt_int(r["fruit_t"]), fmt_int(r["leaves_t"]), fmt_num(max(r["elec_gas_kWh"], 0.0) / 1000.0, 0),
+             fmt_num(r["rev_hub_MM"] + r["rev_core_MM"], 1)]
+            for r in r_ref["variants"]
+        ],
+        right_align_cols={1, 2, 3, 4, 5, 6, 7, 8},
+    )
     ins.insert_p(
         p_ch6,
         f"To test whether higher-margin specialty products could offset commodity freight and wine-excise "
         f"risk, an exploratory scenario activates W1 (<0.5% v/v), V1 (4.00% w/v formulated balsamic glaze), "
         f"and V2/V3 (FSC/FDA oak-aged vinegar with internal peel fiber) subject to unvalidated [S] market "
-        f"caps (<= 30% share, <= 1,500 m³/SKU). Under these exploratory assumptions, Stage-1 NPV rises from "
-        f"+{fmt_num(ns_tea['NPV_MM'])} MM COP to +{fmt_num(tea['NPV_MM'])} MM COP ({c_v15['gap']*100:.3f}% "
-        f"gap; Stage-2 adjusted NPV = +{fmt_num(ce2['NPV_E2_MM'])} MM COP), but net GWP increases sixfold "
-        f"(+{fmt_num(ns_pr['gwp_net_t'],0)} -> +{fmt_num(pr['gwp_net_t'],0)} t CO2e/yr) and viability "
-        f"depends directly on proving gourmet market absorption (audited down to 100–500 m³/SKU in "
-        f"Table 5.12.15). Table 5.12.2 evaluates both the primary Base Case and the exploratory scenario "
-        f"across the consistent Chapter 2 leaf-juice ethanol domain: 20.7 kg/t (90% of stoichiometric "
-        f"maximum on 44.9 g/kg carbohydrate), 11.1 kg/t (0.42 g/g conversion on free sugars only), and "
-        f"6.5 kg/t (the lower floor compatible with Chen et al.'s reported yeast biomass). Note that at "
-        f"6.5 kg/t the optimal plant configuration explicitly shifts—expanding fruit intake to 2,439 t/yr "
-        f"and reducing leaves to 1,392 t/yr while increasing panela supplementation—confirming that "
-        f"laboratory closure in WP2 is essential.",
+        f"caps (<= 30% share, <= 1,500 m³/SKU). Under these exploratory assumptions, Stage-1 NPV moves from "
+        f"{sgn(ns_tea['NPV_MM'])} MM COP to {sgn(tea['NPV_MM'])} MM COP ({c_v15['gap']*100:.3f}% "
+        f"gap; Stage-2 adjusted NPV = {sgn(ce2['NPV_E2_MM'])} MM COP), net GWP moves from "
+        f"{sgn(ns_pr['gwp_net_t'], 0)} to {sgn(pr['gwp_net_t'], 0)} t CO2e/yr, and viability depends "
+        f"directly on proving gourmet market absorption (audited down to 100–500 m³/SKU in Table 5.12.15).",
         style="Normal",
-    )
-    ins.insert_table(
-        p_ch6,
-        "Table 5.12.2. Re-Optimized Performance Across Leaf-Juice Ethanol Yield (6.5–20.7 kg/t: Base Case vs. Exploratory Specialties)",
-        ["Leaf EtOH (kg/t)", "Basis / Scenario", "Margin (MM/yr)", "FCI (MM)", "NPV (MM)", "MIRR (%)", "Fruit (t)", "Leaves (t)", "Panela (t)"],
-        [
-            [
-                f"{r['leaf_etoh_kg_t']:.1f}",
-                "Exploratory Spec." if r["mode"] == "with_spec" else "**Primary Base (No Spec.)**",
-                fmt_num(r["margin_MM"]),
-                fmt_num(r["FCI_MM"]),
-                f"**{fmt_num(r['NPV_MM'])}**" if r["mode"] != "with_spec" else fmt_num(r["NPV_MM"]),
-                f"{r['MIRR_pct']:.2f}%",
-                fmt_num(r["fruit_t"], 0),
-                fmt_num(r["leaves_t"], 0),
-                fmt_num(r["panela_t"], 1),
-            ]
-            for r in b_lvs
-        ],
-        right_align_cols={0, 2, 3, 4, 5, 6, 7, 8},
     )
 
     # --- 5.12.3 Fiscal Shock Resilience (with Classic / BiB / W1 column!) ---
@@ -1552,8 +1692,8 @@ def evolve_thesis():
         f"{h_st2_c['des_peak_may'][2]['spoilage_t']:.2f} t under 16 ± 4 h fluvial transit delays). "
         f"Monte Carlo CI95 convergence testing confirms N = 30 CRN replications is statistically stable "
         f"({des_conv_str}). Feeding these upgrades back into Burk TEA yields Stage-2 Base-Case NPV = "
-        f"+{fmt_num(ce2_ns['NPV_E2_MM'])} MM COP and Exploratory Specialties NPV = "
-        f"+{fmt_num(ce2['NPV_E2_MM'])} MM COP.",
+        f"{sgn(ce2_ns['NPV_E2_MM'])} MM COP and Exploratory Specialties NPV = "
+        f"{sgn(ce2['NPV_E2_MM'])} MM COP.",
         style="Normal",
     )
     ins.insert_figure(
@@ -1603,7 +1743,7 @@ def evolve_thesis():
     ins.insert_figure(
         p_ch6,
         "fig_v15_03_leaves_and_h4.png",
-        "Figure 5.23. Leaf-juice ethanol yield sensitivity (6.5–20.7 kg/t) and exploratory H4 market-demand NPV frontier.",
+        "Figure 5.23. Leaf-juice ethanol yield sweep (no effect once leaf-juice vinegar is removed) and exploratory H4 market-demand NPV frontier.",
     )
     ins.insert_figure(
         p_ch6,
@@ -1736,24 +1876,21 @@ def evolve_thesis():
     ins.insert_p(p_ch6, "5.12.7 Option B Green Bromelain (I3cCarr), Multi-Scale Numbering-Up, and Regional Hub-and-Spoke (MS-RO/MS-Xan/MS-Cit)", style="Heading 4")
     ins.insert_p(
         p_ch6,
-        f"Figure 5.26 and bug-fixed Tables 5.12.11–5.12.13 delineate the boundary between on-site "
-        f"Bajo Atrato processing and regional hub integration. Evaluated cleanly on the bounded Reconciled "
-        f"Base Case (1,255 t/yr fruit, Table 5.12.11), neither ceramic ultrafiltration (I3a) nor green "
-        f"carrageenan precipitation (I3cCarr) activates even at 500,000 COP/kg because core-and-peel "
-        f"throughput (~500 t/yr) is too small to amortize enzyme-module CAPEX and dedicated operators; "
-        f"every cell returns the exact Base-Case NPV (+{fmt_num(ns_tea['NPV_MM'])} MM COP, Delta NPV = "
-        f"0.0 MM), confirming zero solver-noise bias and relegating Option B to larger regional hubs "
-        f"pending WP3 assay. Across proportionally scaled markets (0.5x to 16x with a fixed 1,500 m³/yr "
-        f"specialty ceiling, Table 5.12.12), 1x Central reproduces the tight-gap exploratory optimum "
-        f"(+{fmt_num(n4['multiscale_clean'][1]['NPV_MM'])} MM COP), while scaling up to 16x reveals two "
-        f"structural effects: (i) because leaf supply also scales 16x, the single-train MILP substitutes "
-        f"cheaper leaf-juice vinegar for fruit wine as vinegar caps expand, reducing fruit intake at 16x; "
-        f"and (ii) because catalogue unit maxima saturate near 2x–5x (yielding open MIP gaps of 70–178% "
-        f"at 16 s), true 20 t/h operation requires modular numbering-up of parallel 1x–2x trains. "
-        f"Finally, Maroulis–Saravacos models MS-RO, MS-Xan, and MS-Cit (Table 5.12.13) confirm that "
-        f"xanthan gum (F_min = {j_all['hub_spoke_thresholds']['T2_UF_SinSolvente']['F_min_th']:.2f} t/h "
-        f"solvent-free UF) and citric acid (F_min = {j_all['hub_spoke_thresholds']['C2_BMED_Liq50']['F_min_th']:.2f} "
-        f"t/h BMED) require a regional fluvial hub fed by 20 °Brix RO concentrate rather than local 1.25 t/h siting.",
+        f"Figure 5.26 and Tables 5.12.11–5.12.13 delineate the boundary between on-site Bajo Atrato "
+        f"processing and regional hub integration. On the reformulated Base Case "
+        f"({fmt_int(ns_pr['fruta_t'])} t/yr fruit, Table 5.12.11), green carrageenan precipitation (I3cCarr) "
+        f"is selected in {sum(1 for r in n4['carrageenan_phase_map'] if r['selected_enzyme'] != 'no')} of "
+        f"{len(n4['carrageenan_phase_map'])} yield–price cells, which places crude bromelain inside the "
+        f"primary design subject to the WP3 assay. Across proportionally scaled markets (0.5x to 16x with "
+        f"a fixed 1,500 m³/yr specialty ceiling, Table 5.12.12), catalogue unit maxima saturate near "
+        f"2x–5x (open MIP gaps of {min(r['gap_pct'] for r in n4['multiscale_clean']):.0f}–"
+        f"{max(r['gap_pct'] for r in n4['multiscale_clean']):.0f}% within the time limit), so true 20 t/h "
+        f"operation requires modular numbering-up of parallel 1x–2x trains. Finally, Maroulis–Saravacos "
+        f"models MS-RO, MS-Xan, and MS-Cit (Table 5.12.13) place xanthan gum (F_min = "
+        f"{j_all['hub_spoke_thresholds']['T2_UF_SinSolvente']['F_min_th']:.2f} t/h solvent-free UF) and "
+        f"citric acid (F_min = {j_all['hub_spoke_thresholds']['C2_BMED_Liq50']['F_min_th']:.2f} t/h BMED) "
+        f"at a regional fluvial hub fed by 20 °Brix RO concentrate rather than on-site; consistently, inside "
+        f"the MILP {hub_txt_en} (Table 5.12.2).",
         style="Normal",
     )
     ins.insert_figure(
@@ -1789,7 +1926,7 @@ def evolve_thesis():
                 fmt_num(r["fruit_t"], 0),
                 fmt_num(r["FCI_MM"]),
                 fmt_num(r["NPV_MM"]),
-                f"{r['MIRR_pct']:.2f}%",
+                pct2(r['MIRR_pct']),
                 f"{r['npv_per_fci']:.2f}x",
                 f"{r['spec_share_rev_pct']:.1f}%",
                 f"{r['gap_pct']:.2f}%",
@@ -1828,9 +1965,9 @@ def evolve_thesis():
         f"a fiscal transfer to Chocó, and deducting net GHG emissions as an explicit social cost "
         f"({fmt_num(mga_b['carbon_ext_MM'])} MM COP/yr on the Base Case; {fmt_num(mga_s['carbon_ext_MM'])} "
         f"MM COP/yr on Exploratory Specialties) yields strong economic-social returns even without "
-        f"specialties: Primary Commodity Base Case VPNS = +{fmt_num(mga_b['vpns_MM'])} MM COP, "
+        f"specialties: Primary Commodity Base Case VPNS = {sgn(mga_b['vpns_MM'])} MM COP, "
         f"TIRS = {mga_b['tirs_pct']:.2f}%, RBC = {mga_b['rbc']:.2f}x (>> 9% DNP hurdle). Under the "
-        f"Exploratory Specialties scenario, upper-bound VPNS reaches +{fmt_num(mga_s['vpns_MM'])} MM COP "
+        f"Exploratory Specialties scenario, upper-bound VPNS reaches {sgn(mga_s['vpns_MM'])} MM COP "
         f"(TIRS = {mga_s['tirs_pct']:.2f}%, explicitly flagged as contingent on unvalidated [S] gourmet "
         f"prices). Public SGR / Obras por Impuestos co-financing is thus justified on the Base Case alone "
         f"to de-risk public-good ZNI infrastructure (fluvial pier, off-grid backup, and WP1–WP8 validation).",
@@ -1855,8 +1992,8 @@ def evolve_thesis():
             ]
             for s, v in j_all["hotspots_central_v15"].items()
         ] + [
-            ["**DNP MGA (9% SDR): Primary Base Case (No Spec.)**", f"{fmt_num(mga_b['fci_econ_MM'])} MM", f"{fmt_num(mga_b['carbon_ext_MM'])} MM/yr", f"**+{fmt_num(mga_b['vpns_MM'])} MM**", f"**TIRS {mga_b['tirs_pct']:.1f}% | RBC {mga_b['rbc']:.2f}x**"],
-            ["DNP MGA (9% SDR): Exploratory Specialties [S]", f"{fmt_num(mga_s['fci_econ_MM'])} MM", f"{fmt_num(mga_s['carbon_ext_MM'])} MM/yr", f"+{fmt_num(mga_s['vpns_MM'])} MM", f"TIRS {mga_s['tirs_pct']:.1f}% | RBC {mga_s['rbc']:.2f}x"],
+            ["**DNP MGA (9% SDR): Primary Base Case (No Spec.)**", f"{fmt_num(mga_b['fci_econ_MM'])} MM", f"{fmt_num(mga_b['carbon_ext_MM'])} MM/yr", f"**{sgn(mga_b['vpns_MM'])} MM**", f"**TIRS {mga_b['tirs_pct']:.1f}% | RBC {mga_b['rbc']:.2f}x**"],
+            ["DNP MGA (9% SDR): Exploratory Specialties [S]", f"{fmt_num(mga_s['fci_econ_MM'])} MM", f"{fmt_num(mga_s['carbon_ext_MM'])} MM/yr", f"{sgn(mga_s['vpns_MM'])} MM", f"TIRS {mga_s['tirs_pct']:.1f}% | RBC {mga_s['rbc']:.2f}x"],
         ],
         right_align_cols={1, 2, 3, 4},
     )
@@ -1879,10 +2016,10 @@ def evolve_thesis():
         f"zero discrete topology changes across all 28 equipment groups (y*(2) == y*(1)), while operational "
         f"re-dispatch recovers +{fp['delta_NPV_E2_MM']:.1f} MM COP. "
         f"(3) Standalone W1 (<0.5% v/v) under the 2026 Bill: Decoupling W1 from taxed wine sales enables "
-        f"{w1s['standalone_2026_w1_out_m3']:.1f} m³/yr of excise-exempt W1 (+{fmt_num(w1s['uplift_vs_coupled_MM'])} "
+        f"{w1s['standalone_2026_w1_out_m3']:.1f} m³/yr of excise-exempt W1 ({sgn(w1s['uplift_vs_coupled_MM'])} "
         f"MM COP over the coupled 2026-bill case, conditional on DIAN ruling WP7). "
         f"(4) Conservative Gourmet Market Caps (Table 5.12.15): Whereas 100 m³/SKU barely amortizes "
-        f"specialty module CAPEX (NPV = +2,752.4 MM vs. +{fmt_num(ce2_ns['NPV_E2_MM'])} MM Base Case), "
+        f"specialty module CAPEX (NPV = +2,752.4 MM vs. {sgn(ce2_ns['NPV_E2_MM'])} MM Base Case), "
         f"securing 250 m³/yr per SKU (500 m³/yr combined, 16.7% of vinegar volume) more than doubles "
         f"Stage-2 NPV to +7,387.5 MM COP. "
         f"(5) PDET/ZNI Financial Stress Matrix (Table 5.12.16): To avoid the mechanical artifact where "
@@ -1938,14 +2075,14 @@ def evolve_thesis():
         "Table 6.1. Phase 1 Twelve-Month Experimental, Food-Safety, and Regulatory Validation Program (WP1–WP8) Leading to 2028–2030 Pilot and Commercial Build",
         ["WP", "Work Package", "Months", "Experimental / Engineering Protocol", "Quantitative Go / No-Go FID Gate"],
         [
-            ["**WP1**", "Feedstock & MRL Audit", "M1–M3", "Stratified 4-quarter Bajo Atrato sampling of local cultivars (tabugana and la chocoana); HPLC sugars & agrochemical MRL screen", "Reject sugar >= 115 g/L; crown PCI_ar >= 1,800 MJ/t; leaf residues < INVIMA MRL"],
-            ["**WP2**", "Leaf-Juice Fermentation", "M2–M5", "2^3 DoE (pasteurization x K. marxianus x DAP) in 5 L bioreactors measuring ethanol, residual sugars, and biomass jointly", "Yield >= 11.1 kg/t (Go base) or >= 18 kg/t (Go high); mass balance closes"],
+            ["**WP1**", "Feedstock & MRL Audit", "M1–M3", "Stratified 4-quarter Bajo Atrato sampling of local cultivars (tabugana and la chocoana); HPLC sugars & agrochemical MRL screen", "Fruit sugar >= 115 g/L; crown PCI_ar >= 1,800 MJ/t; fruit, peel and core residues < INVIMA MRL"],
+            ["**WP2**", "Core Bromelain & Nutraceutical Powder", "M2–M5", "Core-juice bromelain extraction (1.5–4.5 kg/t range) and spray-dried powder trials; moisture, activity and stability over 180 d", "Core bromelain >= 3 kg/t and powder meets NTC/INVIMA food specs (else drop the core module)"],
             ["**WP3**", "Green Carrageenan Bromelain", "M3–M6", "CCD (pH x kappa-carrageenan x T); Kjeldahl TN & CDU activity assay", "Active protein >= 2.2 g/L & >= 1,200 GDU/g (else defer Optional Module B)"],
             ["**WP4**", "W1 Vacuum Dealcoholization", "M4–M7", "Vacuum rectification (45 °C / 80 mbar) + GC-MS + sensory panel (exploratory scenario)", "Residual EtOH < 0.50% v/v verified & hedonic score >= 7/9"],
             ["**WP5**", "V1 Glaze & V2/V3 FSC Oak", "M5–M8", "Culinary formulation map (NTC 2188 4.00% AcOH); 30-d FSC/FDA oak (Q. petraea/Q. alba) + 0.5% own fiber", "4.00% w/v AcOH compliance & 180-d zero phase separation"],
             ["**WP6**", "Pilot ZNI Thermal & Anoxic Test", "M6–M9", "500 L acetator 5–60 s aeration-cut test + 7.5 °C glycol cooling loop (calibrating 6-ODE/7-ODE)", "ATS transfer <= 15 s; full productivity recovery after 15 s cut"],
-            ["**WP7**", "INVIMA & DIAN Tariff Ruling", "M7–M11", "INVIMA food-safety/labeling dossier (leaf & panela vinegar) + binding written DIAN ruling on W1/V1/V2-V3", "INVIMA sanitary pathway cleared & official DIAN tariff ruling obtained"],
-            ["**WP8**", "Market Off-Take, Freight & EPC", "M10–M12", "Bulk vinegar freight/off-take MoUs, licensed SuperPro run, ±15% EPC quotes, MGA Phase III filing", "Base NPV > 0 under contracted freight; >= 60% off-take MoUs -> GO FID"],
+            ["**WP7**", "INVIMA & DIAN Tariff Ruling", "M7–M11", "INVIMA food-safety/labeling dossier (pineapple vinegar, nutraceutical powder) + binding written DIAN ruling on W1/V1/V2-V3", "INVIMA sanitary pathway cleared & official DIAN tariff ruling obtained"],
+            ["**WP8**", "Market Off-Take, Freight & EPC", "M10–M12", "Regional fruit-purchase contracts, bulk vinegar freight/off-take MoUs, licensed SuperPro run, ±15% EPC quotes, MGA Phase III filing", "Fruit contracts cover the base intake; Base NPV > 0 under contracted freight; >= 60% off-take MoUs -> GO FID"],
         ],
     )
 
@@ -2003,8 +2140,8 @@ def evolve_thesis():
         f"Exploratory Specialties, and TEA_v15_ScaleB_Full.xlsx; all TRM = 4,150, 0 formula errors via "
         f"LibreOffice headless recalculation) alongside the DNP MGA Web Phase II workbook "
         f"(results/v15/MGA_FaseII_v15.xlsx at Colombia's official 9.0% real SDR: Base Case VPNS = "
-        f"+{fmt_num(mga_b['vpns_MM'])} MM COP, TIRS = {mga_b['tirs_pct']:.2f}%; Exploratory Scenario "
-        f"VPNS = +{fmt_num(mga_s['vpns_MM'])} MM COP).",
+        f"{sgn(mga_b['vpns_MM'])} MM COP, TIRS = {mga_b['tirs_pct']:.2f}%; Exploratory Scenario "
+        f"VPNS = {sgn(mga_s['vpns_MM'])} MM COP).",
         style="Normal",
         bold_prefix="Unified Live-Formula TEA & DNP MGA Phase II (9% SDR) Workbooks. ",
     )
@@ -2048,9 +2185,13 @@ def evolve_thesis():
         "NPV = +3,282.3 MM COP at statutory 5,065 COP/bottle excise), added the Reviewer-hardened Block N "
         "audits (6-order H1, freight, leaf density, Swaney–Grossmann flexibility, fixed-reinvestment MIRR, "
         "Python DES CI95 convergence), updated DNP MGA to 9% real SDR, and replaced banned Q. humboldtii "
-        "with FSC/FDA toasted oak. Every number reproduces via: datos.py check -> unittest tests_v64 -> "
+        "with FSC/FDA toasted oak; (v) the December 2026 reformulation removed the leaf-juice vinegar route "
+        "(no such product exists), credited surplus electricity only with a buyer, and added gasification "
+        "combined heat and power, the citric-acid and xanthan hub, and the core bromelain and nutraceutical-"
+        "powder module as optimizer choices, which now defines the primary Base Case of Section 5.12. "
+        "Every number reproduces via: datos.py check -> unittest tests_v64 -> "
         "test_v15_gate1.py -> run_v15_campaign.py -> run_reviewer2_hardening.py -> "
-        "run_revisor2_v4_campaign.py -> generar_paquetes_transferencia_v15.py -> "
+        "run_revisor2_v4_campaign.py -> generar_paquetes_transferencia_v15.py -> run_reformulacion_v15.py -> "
         "generar_figuras_v15_en.py -> generar_fig_trazabilidad_en.py -> evolucionar_tesis_v3_completa.py."
     )
 

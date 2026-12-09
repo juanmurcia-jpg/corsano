@@ -1,8 +1,8 @@
 Stream,Annual Flow,Unit
-Rejected pineapple fruit (inlet),1255.01,t/yr
-Whole-plant pineapple leaves (inlet),3750.78,t/yr
-Panela cane sugar supplement (inlet),154.58,t/yr
-Clarified pulp must,380.09,m3/yr
+Rejected pineapple fruit (inlet),5697.47,t/yr
+Whole-plant pineapple leaves (inlet),-0.0,t/yr
+Panela cane sugar supplement (inlet),0.0,t/yr
+Clarified pulp must,1725.53,m3/yr
 Classic pineapple wine 8.33% v/v (sold),368.69,m3/yr
 Classic wine bottles (750 mL),491582.49,bottles/yr
 W1 Dealcoholized wine <0.5% v/v,0.0,m3/yr
@@ -10,10 +10,10 @@ Base 5% w/v pineapple vinegar (total),3000.0,m3/yr
 Bulk 5% vinegar (sold),1200.0,m3/yr
 "V1 Balsamic glaze (4.00% AcOH, sold)",1125.0,m3/yr
 V2/V3 Oak-aged gourmet vinegar (sold),882.0,m3/yr
-Dietary pineapple peel flour (total),39.45,t/yr
-Dietary flour sold externally,34.95,t/yr
+Dietary pineapple peel flour (total),162.71,t/yr
+Dietary flour sold externally,158.21,t/yr
 Dietary flour routed internally to V2/V3,4.5,t/yr
-Net ZNI electricity (diesel + biogas),332.58,MWh/yr
-Net LPG process heat,1527.96,GJ/yr
+Net ZNI electricity (diesel + biogas),503.69,MWh/yr
+Net LPG process heat,4065.92,GJ/yr
 Biomass boiler + Pinch heat,0.0,GJ/yr
-Process water + CIP,1355.75,m3/yr
+Process water + CIP,4243.36,m3/yr

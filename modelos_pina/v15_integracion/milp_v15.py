@@ -235,6 +235,12 @@ def wine_fiscal(regime: str = "law_1816", pvp: float = 16000.0, dist_margin: flo
     )
 
 
+# Reformulación 2026-12: por defecto la superestructura reformulada es el Caso Base de la tesis (sin vinagre de jugo de
+# hoja, sin venta de excedente, con gasificación, hub, módulo de corazón y bromelaína por carragenina). V15_REFORM=0
+# restituye el Caso Base anterior (con vinagre de hoja y venta de excedente).
+REFORM = os.environ.get("V15_REFORM", "1") != "0"
+
+
 @dataclass
 class V15Config:
     """Configuration for a unified v15 MILP + TEA run."""
@@ -258,7 +264,7 @@ class V15Config:
     e2_fixed_opex_cop: float = 0.0                # Stage-2 holiday peak-shift OPEX (COP/yr)
     e2_spoil_frac: float = 0.0                    # Stage-2 dynamic spoilage revenue factor (0..1)
     allow_bib: bool = False                       # Bag-in-Box (fully taxed, no illegal exemption)
-    allow_carr: bool = False                      # Option B: Green carrageenan bromelain (Carr+SD / Carr+Lyo)
+    allow_carr: bool = REFORM                     # Option B: Green carrageenan bromelain (Carr+SD / Carr+Lyo)
     carr_yield_kg_tcc: float = 3.00               # 3.00 Campos (2019); 1.32 Kjeldahl pure protein
     carr_price_kg: float = 300_000.0
     allow_leaves: bool = True                     # Whole-plant leaf valorization
@@ -281,20 +287,20 @@ class V15Config:
     gap: float = 0.005
     solver: str = "highs"                         # 'highs' (HiGHS 1.16 parallel B&C) or 'scip'
     # ---- reformulación 2026-12 (los valores por defecto reproducen el Caso Base anterior)
-    allow_leaf_vinegar: bool = True               # False: el jugo de hoja no va al vinagre (no existe como producto)
-    export_elec: bool = True                      # False: el excedente de electricidad no tiene comprador en la ZNI
+    allow_leaf_vinegar: bool = not REFORM         # False: el jugo de hoja no va al vinagre (no existe como producto)
+    export_elec: bool = not REFORM                # False: el excedente de electricidad no tiene comprador en la ZNI
     val_exc_kwh: Optional[float] = None           # precio del excedente (None = registro)
-    allow_gasif: bool = False                     # secador de bagazo + briquetadora + gasificador con motor
+    allow_gasif: bool = REFORM                    # secador de bagazo + briquetadora + gasificador con motor
     leaf_whole_gas: bool = False                  # la hoja entera, sin prensar, también puede gasificarse
     ms_leaf_g: float = 0.138                      # t MS / t de hoja entera en esa ruta (anteproyecto: 0.17-0.25)
     gasif_capex_f: float = 1.0
     eta_el_g: Optional[float] = None              # None = registro (0.20)
     eta_th_g: Optional[float] = None              # None = registro (0.35)
     gas_om_kwh: Optional[float] = None            # None = registro (150 COP/kWh)
-    allow_hub: bool = False                       # ácido cítrico y xantana del jugo de cáscara
+    allow_hub: bool = REFORM                      # ácido cítrico y xantana del jugo de cáscara
     hub_big: bool = False                         # catálogo del hub hasta escala regional
     hub_price_mult: Optional[dict] = None         # p. ej. {"Ácido cítrico": 1.5}
-    allow_core: bool = False                      # módulo de corazón: bromelaína cruda + polvo nutracéutico
+    allow_core: bool = REFORM                     # módulo de corazón: bromelaína cruda + polvo nutracéutico
     core_brom_kg_t: float = 3.0                   # kg de bromelaína por t de corazón (anteproyecto: 1.5-4.5)
     powder_price_kg: Optional[float] = None       # None = registro (40,000 COP/kg)
     powder_cap_t: Optional[float] = None          # t/año de polvo que absorbe el mercado

@@ -223,6 +223,13 @@ def _evei_by_sku(sol: dict) -> list:
     _add("Pineapple Peel Dietary Flour", pr["harina_vendida_t"], "t", rb["flour"],
          pr["harina_vendida_t"] * mv.FLOUR_PACK_COP_T / 1e6,
          pr["harina_vendida_t"] * 0.65)
+    # reformulación 2026-12: bromelaína, módulo de corazón e hub (GWP asignado por masa de producto, orden de magnitud [S])
+    _add("Crude Bromelain (carrageenan, peel)", pr.get("enzima_kg", 0.0) / 1000.0, "t", rb["bromelain"], 0.0, pr.get("enzima_kg", 0.0) * 0.02)
+    _add("Core Bromelain + Nutraceutical Powder", pr.get("polvo_t", 0.0), "t", rb.get("core", 0.0),
+         mv.CORE_PACK_KG * pr.get("bromelaina_corazon_kg", 0.0) / 1e6, pr.get("polvo_t", 0.0) * 1.5)
+    _add("Citric Acid + Xanthan (hub)", (pr.get("citrico_kg", 0.0) + pr.get("xantana_kg", 0.0)) / 1000.0, "t", rb.get("hub", 0.0),
+         (mv.HUB_V15["Ácido cítrico"]["vc"] * pr.get("citrico_kg", 0.0) + mv.HUB_V15["Xantana"]["vc"] * pr.get("xantana_kg", 0.0)) / 1e6,
+         (pr.get("citrico_kg", 0.0) + pr.get("xantana_kg", 0.0)) / 1000.0 * 2.0)
     return rows
 
 
@@ -266,14 +273,16 @@ def _hotspots_v15(sol: dict) -> dict:
     secs = {
         "Front-end & pulp": ["Frente", "Prensa", "Decantadora"],
         "Must & winery (Classic + W1)": ["Clarificación", "MF lías", "Estabilización", "Bodega", "Almacén de mosto", "Embotelladora", "Tanques vino", "Módulo W1"],
-        "Peel & dietary flour": ["Prensa cáscara", "Pretratamiento cáscara", "Secador", "Enzima cáscara", "Red Pinch"],
+        "Peel & dietary flour": ["Prensa cáscara", "Pretratamiento cáscara", "Secador", "Enzima cáscara", "Red Pinch",
+                                 "Módulo corazón", "Ácido cítrico", "Xantana"],
         "Vinegar & specialties (V1/V2-V3)": ["Bodega cáscara", "Acetificador", "Tanques vinagre", "Módulo V1", "Módulo V2/V3"],
-        "Biomass energy & leaves": ["Caldera de corona", "Extractora hojas", "Bodega etanol", "Destilación", "Digestor", "Motor biogás", "Bomba de calor"],
+        "Biomass energy & leaves": ["Caldera de corona", "Extractora hojas", "Bodega etanol", "Destilación", "Digestor", "Motor biogás", "Bomba de calor",
+                                    "Secador bagazo", "Gasificador CHP"],
     }
     rev_map = {
         "Front-end & pulp": 0.0,
         "Must & winery (Classic + W1)": rb["wine_bot"] + rb["wine_bib"] + rb["w1"],
-        "Peel & dietary flour": rb["flour"] + rb["bromelain"],
+        "Peel & dietary flour": rb["flour"] + rb["bromelain"] + rb.get("core", 0.0) + rb.get("hub", 0.0),
         "Vinegar & specialties (V1/V2-V3)": rb["v_bulk"] + rb["v1"] + rb["v23"],
         "Biomass energy & leaves": rb["etoh_yeast"] + rb["elec_exc"],
     }
@@ -315,18 +324,18 @@ def run_all(blocks=None):
     # =========================================================================
     if "A" in todo or "A_core" not in db:
         print("\n=== [BLOCK A] Core Optimal Designs (20.7 kg/t, TRM 4,150, NO BiB exempt) ===", flush=True)
-        c_ns = mv.V15Config(allow_specialties=False, allow_carr=False, time_limit=35, gap=0.01)
+        c_ns = mv.V15Config(allow_specialties=False, allow_carr=mv.REFORM, time_limit=600 if mv.REFORM else 35, gap=0.005 if mv.REFORM else 0.01)
         s_ns = mv.build_and_solve_v15(c_ns)
         live["central_no_spec"] = s_ns
         print(f"  Central NO-spec: obj={s_ns['obj']:.1f} (gap {s_ns['gap']*100:.2f}%) | FCI={s_ns['tea']['FCI_MM']:.1f} | VPN={s_ns['tea']['NPV_MM']:.1f} | MIRR={s_ns['tea']['MIRR_pct']:.2f}%", flush=True)
 
-        c_v15 = mv.V15Config(allow_specialties=True, allow_carr=False, time_limit=45, gap=0.01)
+        c_v15 = mv.V15Config(allow_specialties=True, allow_carr=mv.REFORM, time_limit=600 if mv.REFORM else 45, gap=0.005 if mv.REFORM else 0.01)
         s_v15 = mv.build_and_solve_v15(c_v15)
         live["central_v15"] = s_v15
         print(f"  Central v15 FLAGSHIP: obj={s_v15['obj']:.1f} (gap {s_v15['gap']*100:.2f}%) | FCI={s_v15['tea']['FCI_MM']:.1f} | VPN={s_v15['tea']['NPV_MM']:.1f} | MIRR={s_v15['tea']['MIRR_pct']:.2f}%", flush=True)
 
         c_sb = mv.V15Config(wine_demand_bottles=None, vin_demand_m3=6000.0, allow_specialties=True,
-                            spec_abs_cap_m3=1500.0, allow_carr=False, time_limit=45, gap=0.01)
+                            spec_abs_cap_m3=1500.0, allow_carr=mv.REFORM, time_limit=600 if mv.REFORM else 45, gap=0.01)
         s_sb = mv.build_and_solve_v15(c_sb)
         live["scale_b_full_v15"] = s_sb
         print(f"  Scale B Full v15: obj={s_sb['obj']:.1f} (gap {s_sb['gap']*100:.2f}%) | fruit={s_sb['products']['fruta_t']:.0f} t | FCI={s_sb['tea']['FCI_MM']:.1f} | VPN={s_sb['tea']['NPV_MM']:.1f} | MIRR={s_sb['tea']['MIRR_pct']:.2f}%", flush=True)

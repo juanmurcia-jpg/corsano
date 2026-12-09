@@ -5,10 +5,10 @@ Follows Stage 2 of Bertran, Tula & Gani (2022) and Foo (2023, Ch. 10–11).
 
 ## Canonical Design Basis (Locked)
 - Currency & Cost Index: TRM = 4,150 COP/USD | CEPCI 2026 = 800 | Lang factor = 3.14 (Sinnott–Towler / Burk)
-- Feedstock processed: 1,255.0 t/yr rejected fruit + 3,750.8 t/yr whole-plant leaves (20.7 kg EtOH/t leaf juice)
+- Feedstock processed: 5,697.5 t/yr rejected fruit + -0.0 t/yr whole-plant leaves (20.7 kg EtOH/t leaf juice)
 - Legal compliance: Full Law 1816/2016 excise on all wine >2.5° (no Bag-in-Box exemption); V1 at 4.00% AcOH (NTC 2188).
 - ZNI Dynamic Certification: P-404 sized at 10 m³ with 7.5 °C chiller (HL/HG = 1.56) and UPS/ATS <= 30 s.
-- Stage-2 Certified Economics: FCI = 26,291.4 MM COP | NPV = 33,883.9 MM COP | MIRR = 21.13%.
+- Stage-2 Certified Economics: FCI = 33,219.8 MM COP | NPV = 29,512.3 MM COP | MIRR = 18.21%.
 
 ## Instructions
 1. Create a Batch/Semi-continuous process in SuperPro Designer with 6 sections: **Front-End & Pulp**, **Winery (Classic + W1)**, **Peel & Flour**, **Vinegar & Specialties (V1 + V2/V3)**, **Whole-Plant Leaves**, and **ZNI Utilities & Pinch**.

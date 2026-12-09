@@ -42,6 +42,11 @@ from biopro_sim.des import DispatchConfig, run_des_monte_carlo_suite
 RES_JSON = os.path.join(PARENT, "results", "v15", "cifras_v15.json")
 
 
+# Con la superestructura reformulada el MILP es más grande: los límites de tiempo de N1–N3 se multiplican por TLX
+# para que ningún diseño secuencial, heurístico o de sensibilidad quede peor solo por falta de tiempo del solver.
+TLX = 10.0 if mv.REFORM else 1.0
+
+
 def _std_irr(cfs):
     try:
         return brentq(lambda r: sum(c / ((1.0 + r) ** t) for t, c in enumerate(cfs)), -0.30, 3.0)
@@ -80,7 +85,7 @@ def run_n1_h1_non_strawman(base_sol):
                 allow_leaves=("leaves" in active_fracs),
                 leaf_etoh_kg_t=20.7,
                 fix=dict(fixed) if fixed else None,
-                time_limit=12.0,
+                time_limit=12.0 * TLX,
                 gap=0.015,
                 solver="highs",
             )
@@ -95,7 +100,7 @@ def run_n1_h1_non_strawman(base_sol):
         cfg_fin = mv.V15Config(
             wine_demand_bottles=500_000.0, vin_demand_m3=3000.0,
             allow_specialties=False, allow_leaves=True, leaf_etoh_kg_t=20.7,
-            fix=fixed, time_limit=12.0, gap=0.01, solver="highs",
+            fix=fixed, time_limit=12.0 * TLX, gap=0.01, solver="highs",
         )
         s_fin = mv.build_and_solve_v15(cfg_fin)
         row = dict(
@@ -105,6 +110,7 @@ def run_n1_h1_non_strawman(base_sol):
             FCI_MM=round(s_fin["tea"]["FCI_MM"], 1),
             NPV_MM=round(s_fin["tea"]["NPV_MM"], 1),
             MIRR_pct=round(s_fin["tea"]["MIRR_pct"], 2),
+            gap_pct=round(s_fin["gap"] * 100.0, 3),
         )
         seq_results.append(row)
         print(f"  Order {row['order']:24s} | Acet={row['acetifier']:8s} | Margin={row['margin_MM']:7.2f} | NPV={row['NPV_MM']:7.1f} MM", flush=True)
@@ -118,7 +124,7 @@ def run_n1_h1_non_strawman(base_sol):
     cfg_it = mv.V15Config(
         wine_demand_bottles=500_000.0, vin_demand_m3=3000.0,
         allow_specialties=False, allow_leaves=True, leaf_etoh_kg_t=20.7,
-        fix=fixed_it, time_limit=15.0, gap=0.01, solver="highs",
+        fix=fixed_it, time_limit=15.0 * TLX, gap=0.01, solver="highs",
     )
     s_it = mv.build_and_solve_v15(cfg_it)
 
@@ -136,36 +142,36 @@ def run_n1_h1_non_strawman(base_sol):
     cfg_exp = mv.V15Config(
         wine_demand_bottles=500_000.0, vin_demand_m3=3000.0,
         allow_specialties=False, allow_leaves=True, leaf_etoh_kg_t=20.7,
-        fix=expert_fix, time_limit=15.0, gap=0.01, solver="highs",
+        fix=expert_fix, time_limit=15.0 * TLX, gap=0.01, solver="highs",
     )
     s_exp = mv.build_and_solve_v15(cfg_exp)
 
     # Seasonality regime test: market-limited (1x central, R_mkt < 1) vs capacity-limited (1x uncapped)
     cfg_flat_mkt = mv.V15Config(
         wine_demand_bottles=500_000.0, vin_demand_m3=3000.0,
-        allow_specialties=False, flat_season=True, time_limit=15.0, gap=0.01, solver="highs",
+        allow_specialties=False, flat_season=True, time_limit=15.0 * TLX, gap=0.01, solver="highs",
     )
     s_flat_mkt = mv.build_and_solve_v15(cfg_flat_mkt)
     s_flat_mkt_eval = mv.build_and_solve_v15(mv.V15Config(
         wine_demand_bottles=500_000.0, vin_demand_m3=3000.0,
         allow_specialties=False, flat_season=False, fix=s_flat_mkt["sizes"],
-        time_limit=12.0, gap=0.01, solver="highs",
+        time_limit=12.0 * TLX, gap=0.01, solver="highs",
     ))
 
     # Capacity-limited regime (uncapped wine + 6,000 m3 vinegar at 1x supply -> supply binds in peak months)
     s_flat_cap = mv.build_and_solve_v15(mv.V15Config(
         wine_demand_bottles=None, vin_demand_m3=6000.0,
-        allow_specialties=False, flat_season=True, time_limit=18.0, gap=0.015, solver="highs",
+        allow_specialties=False, flat_season=True, time_limit=18.0 * TLX, gap=0.015, solver="highs",
     ))
     s_flat_cap_eval = mv.build_and_solve_v15(mv.V15Config(
         wine_demand_bottles=None, vin_demand_m3=6000.0,
         allow_specialties=False, flat_season=False, fix=s_flat_cap["sizes"],
-        time_limit=10.0, gap=0.01, solver="highs",
+        time_limit=10.0 * TLX, gap=0.01, solver="highs",
     ))
     s_sim_cap = mv.build_and_solve_v15(mv.V15Config(
         wine_demand_bottles=None, vin_demand_m3=6000.0,
-        allow_specialties=False, flat_season=False, time_limit=22.0, gap=0.015, solver="highs",
-    ), hint=s_flat_cap["sizes"])
+        allow_specialties=False, flat_season=False, time_limit=22.0 * TLX, gap=0.015, solver="highs",
+    ), hint=base_sol["sizes"] if mv.REFORM else s_flat_cap["sizes"])
     if s_sim_cap["obj"] < s_flat_cap_eval["obj"]:
         s_sim_cap = s_flat_cap_eval
 
@@ -180,19 +186,22 @@ def run_n1_h1_non_strawman(base_sol):
         iterative_2pass=dict(
             margin_MM=round(s_it["obj"], 2), FCI_MM=round(s_it["tea"]["FCI_MM"], 1),
             NPV_MM=round(s_it["tea"]["NPV_MM"], 1), MIRR_pct=round(s_it["tea"]["MIRR_pct"], 2),
+            gap_pct=round(s_it["gap"] * 100.0, 3),
         ),
         expert_heuristic=dict(
             margin_MM=round(s_exp["obj"], 2), FCI_MM=round(s_exp["tea"]["FCI_MM"], 1),
             NPV_MM=round(s_exp["tea"]["NPV_MM"], 1), MIRR_pct=round(s_exp["tea"]["MIRR_pct"], 2),
+            gap_pct=round(s_exp["gap"] * 100.0, 3),
         ),
         seasonality_regimes=dict(
             market_limited=dict(
-                R_mkt_ratio=round(1255.0 / 6146.0, 2),
+                R_mkt_ratio=round(base_sol["products"]["fruta_t"] / 6146.0, 2),
                 sim_margin_MM=round(base_sol["obj"], 2),
                 flat_eval_margin_MM=round(s_flat_mkt_eval["obj"], 2),
                 sim_NPV_MM=round(base_sol["tea"]["NPV_MM"], 1),
                 flat_eval_NPV_MM=round(s_flat_mkt_eval["tea"]["NPV_MM"], 1),
                 loss_pct=round(max(0.0, 100.0 * (base_sol["obj"] - s_flat_mkt_eval["obj"]) / max(1.0, abs(base_sol["obj"]))), 2),
+                flat_gap_pct=round(s_flat_mkt["gap"] * 100.0, 3),
             ),
             capacity_limited=dict(
                 R_mkt_ratio=1.00,
@@ -201,6 +210,7 @@ def run_n1_h1_non_strawman(base_sol):
                 sim_NPV_MM=round(s_sim_cap["tea"]["NPV_MM"], 1),
                 flat_eval_NPV_MM=round(s_flat_cap_eval["tea"]["NPV_MM"], 1),
                 loss_pct=round(max(0.0, 100.0 * (s_sim_cap["obj"] - s_flat_cap_eval["obj"]) / max(1.0, abs(s_sim_cap["obj"]))), 2),
+                sim_gap_pct=round(s_sim_cap["gap"] * 100.0, 3), flat_gap_pct=round(s_flat_cap["gap"] * 100.0, 3),
             ),
         ),
     )
@@ -216,7 +226,7 @@ def run_n2_freight_and_leaves(base_sol):
         s = mv.build_and_solve_v15(mv.V15Config(
             wine_demand_bottles=500_000.0, vin_demand_m3=3000.0,
             vin_price_L=2200.0 - fr, allow_specialties=False,
-            time_limit=20.0, gap=0.01, solver="highs",
+            time_limit=20.0 * TLX, gap=0.01, solver="highs",
         ), hint=base_sol["sizes"])
         freight_rows.append(dict(
             freight_COP_L=int(fr), net_vin_price_L=int(2200 - fr),
@@ -231,7 +241,7 @@ def run_n2_freight_and_leaves(base_sol):
         s = mv.build_and_solve_v15(mv.V15Config(
             wine_demand_bottles=500_000.0, vin_demand_m3=3000.0,
             leaf_supply_mult=mult, allow_specialties=False,
-            time_limit=20.0, gap=0.01, solver="highs",
+            time_limit=20.0 * TLX, gap=0.01, solver="highs",
         ), hint=base_sol["sizes"])
         leaf_rows.append(dict(
             leaf_density_t_ha=int(t_ha), avail_leaves_t=round(32469.0 * mult, 0),
@@ -251,7 +261,7 @@ def run_n3_flexibility_index(base_sol):
     s_auto = mv.build_and_solve_v15(mv.V15Config(
         wine_demand_bottles=500_000.0, vin_demand_m3=3000.0,
         allow_specialties=False, fossil_max_gj=0.0, allow_hp=True,
-        time_limit=25.0, gap=0.03, solver="highs",
+        time_limit=25.0 * TLX, gap=0.03, solver="highs",
     ))
 
     def _flex_index(fixed_sizes, fossil_cap):
@@ -437,16 +447,29 @@ def main():
     db = json.load(open(RES_JSON, encoding="utf-8"))
     n_store = db.get("N_revisor2_v4_campaign", {})
 
+    if part == "h1":
+        # N1–N3 sobre el Caso Base ya resuelto (A_core), sin volver a resolverlo
+        base_sol = db["A_core"]["central_no_spec"]
+        n_store["N1_H1_non_strawman"] = run_n1_h1_non_strawman(base_sol)
+        n_store["N2_freight_and_leaves"] = run_n2_freight_and_leaves(base_sol)
+        n_store["N3_H2_flexibility"] = run_n3_flexibility_index(base_sol)
+        db = json.load(open(RES_JSON, encoding="utf-8"))
+        db["N_revisor2_v4_campaign"] = n_store
+        with open(RES_JSON, "w", encoding="utf-8") as fh:
+            json.dump(db, fh, indent=2, default=float, ensure_ascii=False)
+        print(f"\n[PASS] Block N (part=h1) completed in {time.time()-t0:.1f} s -> {RES_JSON}", flush=True)
+        return
+
     print(f"=== Solving Crisp Base Case & Exploratory Specialties Case (part={part}) ===", flush=True)
     base_sol = mv.build_and_solve_v15(mv.V15Config(
         wine_demand_bottles=500_000.0, vin_demand_m3=3000.0,
         allow_specialties=False, leaf_etoh_kg_t=20.7,
-        time_limit=45.0, gap=0.005, solver="highs",
+        time_limit=600.0 if mv.REFORM else 45.0, gap=0.005, solver="highs",
     ), hint=db["A_core"]["central_no_spec"].get("sizes"))
     spec_sol = mv.build_and_solve_v15(mv.V15Config(
         wine_demand_bottles=500_000.0, vin_demand_m3=3000.0,
         allow_specialties=True, leaf_etoh_kg_t=20.7,
-        time_limit=60.0, gap=0.005, solver="highs",
+        time_limit=600.0 if mv.REFORM else 60.0, gap=0.005, solver="highs",
     ), hint=db["A_core"]["central_v15"].get("sizes"))
     print(f"  Base No-Spec: obj={base_sol['obj']:.2f}, gap={base_sol['gap']*100:.3f}%, FCI={base_sol['tea']['FCI_MM']:.1f}, NPV={base_sol['tea']['NPV_MM']:.1f}, MIRR={base_sol['tea']['MIRR_pct']:.2f}%", flush=True)
     print(f"  Exploratory Spec: obj={spec_sol['obj']:.2f}, gap={spec_sol['gap']*100:.3f}%, FCI={spec_sol['tea']['FCI_MM']:.1f}, NPV={spec_sol['tea']['NPV_MM']:.1f}, MIRR={spec_sol['tea']['MIRR_pct']:.2f}%", flush=True)
