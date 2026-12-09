@@ -20,6 +20,17 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PARENT = os.path.dirname(HERE)
 RES_JSON = os.path.join(PARENT, "results", "v15", "cifras_v15.json")
 OUT_DOCX = os.path.join(PARENT, "respuesta_comite", "Respuesta_Revisor2_80_puntos.docx")
+OLD_JSON = os.path.join(PARENT, "results", "v15", "cifras_v15_antes_reformulacion.json")
+
+
+def es(x, dec=1):
+    """Formato español: espacio para miles y coma decimal."""
+    return f"{x:,.{dec}f}".replace(",", " ").replace(".", ",")
+
+
+def sgn(x, dec=1):
+    """Número con signo explícito (+/−)."""
+    return ("+" if x >= 0 else "−") + f"{abs(x):,.{dec}f}"
 
 
 def _style_table(tbl, col_widths=None):
@@ -76,6 +87,19 @@ def build_response_docx():
     n3 = nb.get("N3_H2_flexibility", {})
     n4 = nb.get("N4_clean_carr_and_multiscale", {})
     n5 = nb.get("N5_mirr_and_des_conv", {})
+    mc_b = db["I_stochastic_mc_evei"]["mc_no_spec"]["P_pos"] * 100.0
+    mc_s = db["I_stochastic_mc_evei"]["mc_certified_v15"]["P_pos"] * 100.0
+    r_var = {r["key"]: r for r in db.get("R_reformulation", {}).get("variants", [])}
+    r_leafvin = r_var.get("R1_leaf_vinegar_restored", {})
+    r_rej = r_var.get("R2_reject_supply_25pct", {})
+    r_pow = r_var.get("R4_powder_price_x2", {})
+    g25 = r_var.get("R3_gasifier_capex_25pct", {})
+    h3 = r_var.get("R4_hub_price_x3", {})
+    nsp = ns["products"]
+    fruit_share = nsp["fruta_t"] / 6146.0 * 100.0
+    old = json.load(open(OLD_JSON, encoding="utf-8")) if os.path.exists(OLD_JSON) else None
+    s_old = (old["N_revisor2_v4_campaign"]["N1_H1_non_strawman"]["seasonality_regimes"]["market_limited"]
+             if old else dict(R_mkt_ratio=0.20, loss_pct=0.05))
 
     doc = docx.Document()
     for sec in doc.sections:
@@ -105,14 +129,16 @@ def build_response_docx():
     )
     doc.add_paragraph(
         f"Tres decisiones estructurales unifican ahora toda la tesis:\n"
-        f"1. Un solo resultado central inequívoco: El Caso Base Reconciliado sin Especialidades "
-        f"(vino embotellado bajo Ley 1816/2016 + vinagre a granel + harina de cáscara + etanol/vinagre de hojas, "
-        f"con tanques de 90 d/30 d y auxiliares integrados en el MILP, TRM = 4,150, Lang = 3.14) es el ÚNICO óptimo "
-        f"central en Título, Abstract (<=350 palabras, sin jerga), Resumen, Capítulo 5 y Conclusiones: "
-        f"FCI = {ns['tea']['FCI_MM']:,.1f} MM COP, VPN = +{ns['tea']['NPV_MM']:,.1f} MM COP, "
-        f"MIRR = {ns['tea']['MIRR_pct']:.2f}%, gap de optimalidad = {ns['gap']*100:.2f}%, "
-        f"P(VPN > 0) = 64.9%, y evaluación social DNP MGA Fase II a la tasa social oficial del 9% real "
-        f"(Res. DNP 1092/2022) de VPNS = +{mga_b.get('vpns_MM', 0):,.1f} MM COP (TIRS = {mga_b.get('tirs_pct', 0):.1f}%).\n"
+        f"1. Un solo resultado central inequívoco: El Caso Base Reconciliado sin Especialidades, sobre la "
+        f"superestructura reformulada (vino embotellado bajo Ley 1816/2016 + vinagre a granel acetificado desde vino "
+        f"desviado y jugo de cáscara + harina de cáscara + bromelaína cruda por carragenina, con tanques de 90 d/30 d y "
+        f"auxiliares integrados en el MILP, TRM = 4,150, Lang = 3.14) es el ÚNICO óptimo central en Título, Abstract "
+        f"(<=350 palabras, sin jerga), Resumen, Capítulo 5 y Conclusiones: compra {nsp['fruta_t']:,.0f} t/año de fruta "
+        f"({fruit_share:.0f}% de la producción del Chocó), FCI = {ns['tea']['FCI_MM']:,.1f} MM COP, VPN = "
+        f"{sgn(ns['tea']['NPV_MM'])} MM COP, MIRR = {ns['tea']['MIRR_pct']:.2f}%, gap de optimalidad = "
+        f"{ns['gap']*100:.2f}%, P(VPN > 0) condicional = {mc_b:.1f}%, y evaluación social DNP MGA Fase II a la tasa "
+        f"social oficial del 9% real (Res. DNP 1092/2022) de VPNS = {sgn(mga_b.get('vpns_MM', 0))} MM COP "
+        f"(TIRS = {mga_b.get('tirs_pct', 0):.1f}%).\n"
         f"2. Especialidades, operabilidad dinámica ZNI y Hub-and-Spoke como Escenarios Exploratorios (Sección 5.12): "
         f"W1, V1 (formulado al piso legal NTC 2188 de 4.00% AcOH), V2/V3 (con chips tostados de roble certificado "
         f"FSC/FDA Q. petraea/Q. alba en sustitución del vedado Q. humboldtii), operabilidad dinámica 4/7/6-ODE + "
@@ -122,6 +148,31 @@ def build_response_docx():
         f"posteriori; se fortalecen H1 (6 órdenes secuenciales + 2 pasadas + heurístico experto + regla de régimen "
         f"adimensional R_mkt), H2 (índice de flexibilidad de Swaney–Grossmann ejecutado), H3 (umbral ex ante de costo "
         f"de abatimiento <= 250,000 COP/t CO2e) y H4."
+    )
+
+    doc.add_heading("1.1 Cambio posterior a la revisión: reformulación de la superestructura", level=2)
+    doc.add_paragraph(
+        f"Después de atender las 80 observaciones, el autor reformuló la superestructura por tres razones de fondo, "
+        f"y el Caso Base de toda la tesis se recalculó sobre ella (Sección 5.12.2, Tabla 5.12.2). Primero, se retiró "
+        f"el vinagre de jugo de hoja: ese producto no existe en el mercado, de modo que las hojas solo pueden entrar "
+        f"como combustible sólido. Segundo, se conservaron el ácido cítrico y la goma xantana del jugo de cáscara, y "
+        f"la bromelaína cruda con polvo nutracéutico del corazón, como opciones que el optimizador valora a cualquier "
+        f"escala, porque la región necesita productos alimenticios terminados. Tercero, se añadió la gasificación de "
+        f"bagazo y hojas con cogeneración, pertinente en una Zona No Interconectada, y el excedente eléctrico solo se "
+        f"acredita si hay comprador."
+    )
+    doc.add_paragraph(
+        f"Consecuencias que el comité debe conocer: (a) con el vinagre de hoja restituido el VPN sería "
+        f"{sgn(r_leafvin.get('NPV_MM', float('nan')))} MM COP con {r_leafvin.get('fruit_t', 0):,.0f} t/año de fruta, "
+        f"de modo que buena parte del resultado anterior descansaba en un producto inexistente; (b) el Caso Base "
+        f"reformulado compra {nsp['fruta_t']:,.0f} t/año de fruta ({fruit_share:.0f}% de la producción del Chocó) y "
+        f"supone compra regional de fruta, no solo de rechazo: limitado al piso de rechazo de 1,536 t/año el VPN cae "
+        f"a {sgn(r_rej.get('NPV_MM', float('nan')))} MM COP; (c) la gasificación no se selecciona ni con el 25% de su "
+        f"capital estimado (gap {g25.get('gap_pct', float('nan')):.0f}%), el hub de ácido cítrico y xantana no se "
+        f"selecciona ni con precios triplicados (gap {h3.get('gap_pct', float('nan')):.0f}%), y el polvo nutracéutico "
+        f"es la palanca principal (a 80,000 COP/kg el VPN sube a {sgn(r_pow.get('NPV_MM', float('nan')))} MM COP). "
+        f"Por esto varias respuestas de la matriz (puntos 9, 19, 21–23, 37, 46–49, 52, 55 y 57–61) se actualizaron "
+        f"con las cifras reformuladas; las cifras previas se conservan en cifras_v15_antes_reformulacion.json."
     )
 
     # Extract key N-block numbers for precise responses
@@ -151,7 +202,7 @@ def build_response_docx():
         ("4", "Abstract", "Aceptado (Bloqueante)",
          "Se reescribió el Abstract en UN solo texto unificado (<= 350 palabras), sin jerga de simulador (sin 4-EDO, CRN, VBA, DES-INOSIM ni HL/HG) y con un solo VPN/MIRR/P(VPN>0) central."),
         ("5", "Resumen (ES)", "Aceptado",
-         "Se unificó el Resumen en español con el mismo resultado central único y formato decimal español consistente (coma decimal y espacio para miles: 6 146; 16 771,5; 3 282,3; 12,15 %)."),
+         f"Se unificó el Resumen en español con el mismo resultado central único y formato decimal español consistente (coma decimal y espacio para miles: 6 146; {es(ns['tea']['FCI_MM'])}; {es(ns['tea']['NPV_MM'])}; {es(ns['tea']['MIRR_pct'], 2)} %)."),
         ("6", "Nomenclature / Conteos", "Aceptado",
          "Se cuadraron exactamente todos los conteos en Front Matter, Capítulo 1 y Anexo F (56 figuras embebidas, 88 ecuaciones OMML, tablas exactas y 192 referencias verificadas sin duplicados)."),
         ("7", "Sec. 1.1.1", "Aceptado",
@@ -159,7 +210,7 @@ def build_response_docx():
         ("8", "Sec. 1.1.2", "Aceptado",
          "Se verificó Bustos et al. (2014) (SSRN 2603023) y se eliminó la marca '[not verified]' del texto principal (0 marcas residuales auditadas por Gate 4)."),
         ("9", "Sec. 1.2.2", "Aceptado",
-         f"Se formalizó como contribución PSE la regla adimensional de régimen R_mkt = F_fruta^mkt / F_fruta^avail: en régimen limitado por mercado (R_mkt = {sreg.get('market_limited',{}).get('R_mkt_ratio',0.20):.2f}) la estacionalidad vale {sreg.get('market_limited',{}).get('loss_pct',0.0):.2f}%, mientras en régimen limitado por capacidad (R_mkt = 1.00) vale {sreg.get('capacity_limited',{}).get('loss_pct',0.0):.2f}%."),
+         f"Se formalizó como contribución PSE la regla adimensional R_mkt = F_fruta^mkt / F_fruta^avail, ahora con tres puntos: ignorar la estacionalidad cuesta {s_old['loss_pct']:.2f}% del margen con R_mkt = {s_old['R_mkt_ratio']:.2f} (caso anterior con vinagre de hoja), {sreg.get('market_limited',{}).get('loss_pct',0.0):.2f}% con R_mkt = {sreg.get('market_limited',{}).get('R_mkt_ratio',0.0):.2f} (Caso Base reformulado) y {sreg.get('capacity_limited',{}).get('loss_pct',0.0):.2f}% con R_mkt = {sreg.get('capacity_limited',{}).get('R_mkt_ratio',1.0):.2f} (sin topes). Las dos pérdidas reformuladas son cotas superiores, porque los diseños de flujo promedio quedaron con gaps de {sreg.get('market_limited',{}).get('flat_gap_pct',0.0):.0f}% y {sreg.get('capacity_limited',{}).get('flat_gap_pct',0.0):.0f}%."),
         ("10", "Tabla 1.3.4", "Aceptado",
          f"Se ajustó la celda de Incertidumbre especificando que Sobol con reoptimización se ejecutó a nivel de tren de fermentación y reportando el índice de flexibilidad de Swaney–Grossmann ahora ejecutado (F_ZNI = {f_zni:.2f}, F_auto = {f_auto:.2f})."),
         ("11", "Tabla 1.3.4", "Aceptado",
@@ -179,15 +230,15 @@ def build_response_docx():
         ("18", "Sec. 1.6", "Aceptado",
          "Se eliminó la colisión de notación V1–V5 (renombrando a C9–C13 dentro de la tabla unificada C1–C13) y se sustituyó el tono promocional ('decisive advances', 'zero tax evasion') por lenguaje académico sobrio."),
         ("19", "Sec. 2.1.2", "Aceptado + Aclaración",
-         "Se explicitó que el óptimo central (1,255–1,276 t/año) cabe íntegramente dentro del escenario realista de 25% de rechazo (1,536 t/año), y que casos > 1,536 t/año (neto cero 2,439 t y barridos de escala) implican acopio regional Urabá–Bajo Atrato."),
+         f"Se corrigió la premisa de oferta: el Caso Base reformulado compra {nsp['fruta_t']:,.0f} t/año, {fruit_share:.0f}% de la producción de 2022 y muy por encima del escenario de 25% de rechazo (1,536 t/año). La tesis declara ahora que el Caso Base supone compra regional de fruta de primera y segunda en el corredor Urabá–Bajo Atrato, y reporta que con solo fruta de rechazo el VPN cae a {sgn(r_rej.get('NPV_MM', float('nan')))} MM COP (Tabla 5.12.2). El acopio y los contratos de fruta pasan al WP8."),
         ("20", "Sec. 2.2.2", "Aceptado",
          "Se auditó explícitamente el dato de 574.64 g/L (~50 °Brix) en Murcia Palacios (2013) como probable artefacto de dilución/base seca en la fuente de pregrado, anclando 158.8 g/L contra literatura estándar de jugo de piña (12–16 °Brix) y priorizando muestreo HPLC en WP1."),
         ("21", "Sec. 2.2.5 (Hojas)", "Aceptado + Re-cómputo",
-         f"Se reconoció explícitamente la brecha entre MD2 de alta densidad (125 t/ha) y el rendimiento de Chocó (6.92 t/ha) y el carácter estacional de la renovación; se ejecutó sensibilidad de densidad foliar (Bloque N2): {lf_str}."),
+         f"Se reconoció la brecha entre MD2 de alta densidad (125 t/ha) y Chocó (6.92 t/ha) y se ejecutó la sensibilidad de densidad foliar (Bloque N2): {lf_str}. En la superestructura reformulada el Caso Base no recolecta hojas, porque sin vinagre de hoja solo pueden entrar como combustible sólido y no pagan su acopio; la densidad foliar deja de afectar el óptimo."),
         ("22", "Sec. 2.2.5 (Inocuidad)", "Aceptado",
-         "Se añadió una discusión explícita de inocuidad alimentaria, registro sanitario INVIMA para ingredientes no tradicionales (jugo de hoja) y riesgo de residuos de agroquímicos (etefón/herbicidas) en la renovación, con protocolo de cribado LMR en WP1–WP2."),
+         "Se resolvió de raíz: la superestructura reformulada retira la ruta de jugo de hoja a vinagre (el producto no existe), de modo que el jugo de hoja ya no entra a la cadena alimentaria ni requiere registro INVIMA como ingrediente no tradicional. Se mantiene el cribado de residuos de agroquímicos (etefón, desecantes) en WP1 para fruta, cáscara y corazón, que sí alimentan productos alimenticios y el polvo nutracéutico."),
         ("23", "Sec. 2.2.5 (Fortaleza)", "Conservado + Unificado",
-         "Se conservó intacta la prueba de cierre estequiométrico de Chen et al. (2020) y se unificó su interpretación exacta en la Sección 5.12.2 (eliminando contradicciones)."),
+         "Se conservó la prueba de cierre estequiométrico de Chen et al. (2020) en el Capítulo 2; tras la reformulación el rendimiento de etanol del jugo de hoja solo afecta rutas exploratorias de etanol foliar y no el Caso Base."),
         ("24", "Sec. 2.4.2", "Aceptado",
          "Se reformuló Sec. 2.4.2 como análisis de sensibilidad de datos sobre el diseño final y se trasladó el historial de versiones (v8–v15) al Anexo F.2 (Model Evolution Summary)."),
         ("25", "Sec. 2.5.6", "Aceptado",
@@ -215,7 +266,7 @@ def build_response_docx():
         ("36", "Sec. 3.9.1 (Obj.)", "Parcialmente aceptado",
          "Se mantuvo el MILP estacional de un año por tratabilidad, cerrando FCI y contribución operativa al 0.0000% interno y reportando siempre el VPN exacto de Burk TEA en cada diseño (sin depender de la regresión Ec. 5.1)."),
         ("37", "Sec. 3.12.1 (H1)", "Aceptado + Re-cómputo",
-         f"Se eliminó la comparación contra hombre de paja: se corrieron los 6 órdenes secuenciales (3!=6), secuencial iterativo en 2 pasadas (VPN {it2.get('NPV_MM',0):,.1f} MM) y diseño heurístico experto (VPN {exph.get('NPV_MM',0):,.1f} MM). El mejor orden secuencial ({best_seq.get('order','')}, VPN {best_seq.get('NPV_MM',0):,.1f} MM) demuestra que el orden óptimo no puede conocerse a priori sin resolver el problema simultáneo."),
+         f"Se eliminó la comparación contra hombre de paja: sobre el Caso Base reformulado se corrieron los 6 órdenes secuenciales (3!=6), el secuencial iterativo de 2 pasadas (VPN {sgn(it2.get('NPV_MM',0))} MM) y un diseño heurístico experto (VPN {sgn(exph.get('NPV_MM',0))} MM), con límites de tiempo diez veces mayores que en la primera corrida y el gap de cada fila registrado. Los mejores órdenes ({best_seq.get('order','')}, VPN {sgn(best_seq.get('NPV_MM',0))} MM) igualan al simultáneo ({sgn(ns['tea']['NPV_MM'])} MM) dentro del gap, mientras los que empiezan por la pulpa caen a VPN {sgn(max(r['NPV_MM'] for r in n1.get('six_sequential_orders', []) if r['order'].startswith('pulp')))} MM: el orden correcto no puede conocerse sin resolver la planta completa."),
         ("38", "Sec. 3.14 (HiGHS–SCIP)", "Aceptado",
          "Se reformuló el alcance de la paridad HiGHS–SCIP (0.0243%) como verificación numérica independiente entre dos solvers sobre una topología fija, nunca como certificado externo de optimalidad global."),
         ("39", "Sec. 4.1.2 (Lang/Mant.)", "Aceptado",
@@ -229,41 +280,41 @@ def build_response_docx():
         ("43", "Sec. 4.4 (MC/Correl.)", "Aceptado",
          "Se justificó rho = 0.45 como comovimiento inflacionario/agrícola entre precios de venta e insumos y se presentó P(VPN > 0) estrictamente como probabilidad condicional a las distribuciones [S] asumidas."),
         ("44", "Sec. 4.8.3 (MGA 9%)", "Aceptado + Re-cómputo",
-         f"Se actualizó MGA_FaseII_v15.xlsx y el texto a la Tasa Social de Descuento oficial de Colombia del 9% real (Resolución DNP 1092 de 2022), citando DNP (2023) para RPC y precio sombra del carbono, aclarando que GWP_net positivo entra como COSTO social (-85.9 MM/año base; -513.0 MM/año especialidades) y reportando ambos casos."),
+         f"Se actualizó MGA_FaseII_v15.xlsx y el texto a la Tasa Social de Descuento oficial de Colombia del 9% real (Resolución DNP 1092 de 2022), citando DNP (2023) para RPC y precio sombra del carbono, y reportando la externalidad de carbono con su signo: {sgn(mga_b.get('carbon_ext_MM', 0))} MM/año en el Caso Base (GWP neto negativo) y {sgn(mga_s.get('carbon_ext_MM', 0))} MM/año en el escenario con especialidades."),
         ("45", "Cap. 5 (Estructura)", "Aceptado (Bloqueante)",
          "Se reestructuró el Capítulo 5 alrededor de UN solo resultado central (Caso Base Reconciliado sin Especialidades) y se enmarcó Sec. 5.12 como auditorías del caso base + escenarios exploratorios."),
         ("46", "Sec. 5.0", "Aceptado (Bloqueante)",
-         "Se reescribió Sec. 5.0 eliminando la dualidad de dos 'óptimos' y trazando explícitamente el puente contable único entre el modelo con tanques externos y el Caso Base Reconciliado (FCI 16,771.5 MM, VPN +3,282.3 MM)."),
+         f"Se reescribió Sec. 5.0 eliminando la dualidad de dos 'óptimos': hay un solo Caso Base, el reformulado (FCI {ns['tea']['FCI_MM']:,.1f} MM, VPN {sgn(ns['tea']['NPV_MM'])} MM). Las Secciones 5.1–5.11 se declaran explícitamente como análisis de la superestructura anterior, cuyas cifras quedan superadas por la Sec. 5.12, y la Tabla 5.12.2 traza el puente con el caso anterior (VPN {sgn(r_leafvin.get('NPV_MM', float('nan')))} MM con vinagre de hoja)."),
         ("47", "Sec. 5.1.2 (Panela)", "Aceptado",
-         "Se discutió explícitamente que 43–84% del ácido acético proviene de panela, con implicaciones directas sobre la identidad regulatoria INVIMA y el etiquetado comercial ('vinagre de piña fermentado con panela')."),
+         f"Se resolvió de raíz: en el Caso Base reformulado el vinagre se acetifica desde vino de fruta desviado ({nsp.get('vino_a_vinagre_m3', 0):,.0f} m³/año) y jugo de cáscara, con {nsp.get('azucar_t', 0):,.1f} t/año de panela, de modo que puede comercializarse como vinagre de piña; la ruta de jugo de hoja, que requería panela para 43–84% del ácido acético, se retiró."),
         ("48", "Sec. 5.6.4 (GWP x6)", "Aceptado",
-         "Se conservó la transparencia del GWP positivo en el Caso Base (+344 t CO2e/año) y se reportó explícitamente en el texto y resumen que el escenario exploratorio con especialidades multiplica por seis el GWP neto (+2,052 t CO2e/año) por empaques e ingredientes."),
+         f"Se reportó con su signo el GWP neto del Caso Base reformulado ({sgn(nsp['gwp_net_t'], 0)} t CO2e/año) y el del escenario exploratorio con especialidades ({sgn(sp['products']['gwp_net_t'], 0)} t CO2e/año), atribuyendo la diferencia a empaques PET/vidrio e ingredientes culinarios."),
         ("49", "Sec. 5.9.1 (Estacionalidad)", "Aceptado",
-         "Se convirtió el hallazgo de estacionalidad nula a escala de Chocó en la contribución metodológica central (regla adimensional de régimen R_mkt, validada en mercado vs. capacidad en Bloque N1) y se ajustó el título de la tesis."),
+         f"Se convirtió el hallazgo de estacionalidad en una regla adimensional de régimen (R_mkt): con el caso anterior (R_mkt = {s_old['R_mkt_ratio']:.2f}) la estacionalidad valía {s_old['loss_pct']:.2f}%, y con el Caso Base reformulado, que compra {fruit_share:.0f}% de la fruta (R_mkt = {sreg.get('market_limited',{}).get('R_mkt_ratio',0.0):.2f}), dimensionar sin estacionalidad pierde hasta {sreg.get('market_limited',{}).get('loss_pct',0.0):.2f}% del margen (Bloque N1)."),
         ("50", "Sec. 5.12.1 (Mercados)", "Aceptado (Bloqueante)",
          "Las especialidades W1/V1/V2-V3 se reubicaron estrictamente como escenario exploratorio condicionado a validación comercial [S], dejando el Caso Base sin Especialidades como conclusión central coherente con H4."),
         ("51", "Sec. 5.12.1 (Gaps)", "Aceptado",
          f"Se reportó honestamente el gap de optimalidad en cada tabla y caso (Base Central {ns['gap']*100:.2f}%, Exploratorio {sp['gap']*100:.3f}%, barridos H4 y escala con su gap explícito) eliminando el rótulo 'certified' en casos con gap abierto."),
         ("52", "Sec. 5.12.2 (Hojas 6.5–20.7)", "Aceptado",
-         "Se unificó la interpretación física exacta con el Capítulo 2: 20.7 kg/t = 90% del máximo estequiométrico, 11.1 kg/t = rendimiento sobre azúcares libres (0.42 g/g), 6.5 kg/t = piso compatible con la biomasa de levadura reportada; y se destacó explícitamente el cambio de diseño a 6.5 kg/t (2,439 t fruta, 1,392 t hojas)."),
+         "Se unificó la interpretación física con el Capítulo 2 (20.7 kg/t = 90% del máximo estequiométrico; 11.1 kg/t sobre azúcares libres; 6.5 kg/t como piso). Tras la reformulación este rendimiento ya no cambia el Caso Base, porque el jugo de hoja no se acetifica; la Sec. 5.12.2 se dedica ahora a la auditoría de la reformulación (Tabla 5.12.2)."),
         ("53", "Sec. 5.12.3 (Fiscal/BiB)", "Aceptado",
          "Se explicó la diferencia entre 5,065 COP/bot (base legal DANE PVP sin IVA, Ley 1816 Art. 20, unificada en todo el documento) y 4,220 COP/bot (aproximación sobre precio fábrica); se desglosó la columna 'Classic / BiB / W1 (m³/yr)' haciendo visible los 375 m³ de BiB gravado; y se condicionó la protección fiscal al concepto vinculante DIAN (WP7)."),
         ("54", "Sec. 5.12.4 (DES)", "Aceptado + Re-cómputo",
          f"Se definió el tope de 95 kW (capacidad nominal del grupo electrógeno dedicado de la planta), la regla 'Off-Peak Dispatch' y se aclaró que es un simulador Python DES propio inspirado en la metodología INOSIM (no software comercial). Convergencia IC95 verificada (Bloque N5): {des_str}."),
         ("55", "Sec. 5.12.5 (H1 gap)", "Aceptado + Re-cómputo",
-         "Se corrigió el error de gap donde flat_season superaba al simultáneo; la nueva prueba H1 sobre el Caso Base Reconciliado con gap <0.5% garantiza que el simultáneo domina o iguala a toda línea base (6 órdenes, iterativo, heurístico y flujo promedio)."),
+         f"Se corrigió el error de gap donde flat_season superaba al simultáneo. La nueva prueba H1 sobre el Caso Base reformulado (gap {ns['gap']*100:.2f}%) muestra que ningún orden secuencial, iterativo o heurístico supera al simultáneo en margen ni en VPN; los mejores lo igualan dentro del gap y los diseños de flujo promedio pierden hasta {sreg.get('market_limited',{}).get('loss_pct',0.0):.2f}% del margen."),
         ("56", "Sec. 5.12.6 (H2/CHP)", "Aceptado",
          "Se retiró 'Strictly Monotone' del título de la Tabla 5.12.6, se explicó la no monotonicidad de FCI por saltos discretos de digestor/caldera y se reconcilió la diferencia entre el cálculo estacionario de techo CHP (MS-CHP) y la factibilidad horaria/estacional del MILP."),
         ("57", "Sec. 5.12.6 (P(VPN>0))", "Aceptado",
-         "Se presentó P(VPN > 0) = 64.9% (Caso Base) y 99.8% (Escenario Exploratorio) explícitamente como indicadores condicionales a las distribuciones asumidas [S] de precios y mercados, no como probabilidades absolutas de éxito comercial."),
+         f"Se presentó P(VPN > 0) = {mc_b:.1f}% (Caso Base reformulado) y {mc_s:.1f}% (Escenario Exploratorio) explícitamente como indicadores condicionales a las distribuciones asumidas [S] de precios y mercados, no como probabilidades absolutas de éxito comercial."),
         ("58", "Tabla 5.12.11 (Carr.)", "Aceptado + Bug corregido",
-         "Se corrigió el bug de corrida sin topes/gap corto en Bloque N4: sobre el Caso Base acotado, todas las celdas con enzima = 'no' arrojan exactamente el mismo VPN base (+3,282.3 MM COP), independientemente del precio de la bromelaína."),
+         f"Se corrigió el bug de corrida sin topes/gap corto en Bloque N4. Sobre el Caso Base reformulado la bromelaína por carragenina (I3cCarr) se selecciona en {sum(1 for r in n4.get('carrageenan_phase_map', []) if r['selected_enzyme'] != 'no')} de {len(n4.get('carrageenan_phase_map', []))} celdas de rendimiento–precio, con VPN entre {sgn(min(r['NPV_MM'] for r in n4.get('carrageenan_phase_map', [{'NPV_MM': 0}])))} y {sgn(max(r['NPV_MM'] for r in n4.get('carrageenan_phase_map', [{'NPV_MM': 0}])))} MM COP; la bromelaína cruda forma parte del diseño central, sujeta al ensayo WP3."),
         ("59", "Tabla 5.12.12 (Escala)", "Aceptado + Bug corregido",
-         "Se corrigió el desacople en Bloque N4 escalando proporcionalmente los mercados base (0.5x–16x) con techo fijo de 1,500 m³/SKU: 1x Central ahora coincide exactamente con el caso insignia (+38,409 MM COP), se reportan explícitamente los gaps MIP por escala y se explica el mecanismo físico por el cual a 16x la abundancia foliar sustituye fruta y satura el catálogo unitario (exigiendo numbering-up modular de trenes 1x–2x)."),
+         f"Se corrigió el desacople en Bloque N4 escalando proporcionalmente los mercados base (0.5x–16x) con techo fijo de 1,500 m³/SKU y se reportan los gaps MIP de cada escala ({min(r['gap_pct'] for r in n4.get('multiscale_clean', [{'gap_pct': 0}])):.0f}–{max(r['gap_pct'] for r in n4.get('multiscale_clean', [{'gap_pct': 0}])):.0f}%). Con gaps de ese tamaño el barrido de escala se presenta solo como indicativo: el catálogo unitario se satura cerca de 2x–5x y la operación a 20 t/h exige numbering-up modular de trenes 1x–2x."),
         ("60", "Sec. 5.12.8 (TIRS 82.8%)", "Aceptado + Re-cómputo",
-         f"Se reportó primero la MGA Fase II (TSD = 9% oficial) del Caso Base sin Especialidades: VPNS = +{mga_b.get('vpns_MM',0):,.1f} MM COP, TIRS = {mga_b.get('tirs_pct',0):.2f}%, RBC = {mga_b.get('rbc',0):.2f}x (costo carbono -85.9 MM/año); el escenario exploratorio (TIRS {mga_s.get('tirs_pct',0):.1f}%) se marca explícitamente como cota superior condicionada a precios [S]."),
+         f"Se reportó primero la MGA Fase II (TSD = 9% oficial) del Caso Base reformulado: VPNS = {sgn(mga_b.get('vpns_MM',0))} MM COP, TIRS = {mga_b.get('tirs_pct',0):.2f}%, RBC = {mga_b.get('rbc',0):.2f}x (externalidad de carbono {sgn(mga_b.get('carbon_ext_MM',0))} MM/año); el escenario exploratorio (TIRS {mga_s.get('tirs_pct',0):.1f}%) se marca explícitamente como cota superior condicionada a precios [S]."),
         ("61", "Sec. 5.12.9 (0.157% gap)", "Aceptado",
-         "Se propagó el diseño único de gap apretado (Base Central 0.48% / Exploratorio 0.157%, obj 12,116.49 MM/año, NPV_S1 38,409.3 MM) consistentemente a todas las tablas y figuras."),
+         f"Se propagó un diseño único por caso a todas las tablas y figuras: Caso Base reformulado con gap {ns['gap']*100:.2f}% (margen {ns['obj']:,.2f} MM/año) y escenario exploratorio con gap {sp['gap']*100:.2f}% (margen {sp['obj']:,.2f} MM/año, VPN {sgn(sp['tea']['NPV_MM'])} MM), declarando el gap de cada uno."),
         ("62", "Tabla 5.12.16 (MIRR)", "Aceptado + Re-cómputo",
          f"Se reemplazó la MIRR con reinversión ligada al WACC por MIRR con tasa de reinversión fija al 10% real + TIR estándar (IRR) en Base y Exploratorio (estrés extremo exploratorio: VPN {ext_row.get('NPV_E2_MM',0):,.1f} MM, IRR {ext_row.get('IRR_pct',0):.2f}%, MIRR_10% {ext_row.get('MIRR_reinv10_pct',0):.2f}%), eliminando el artificio de MIRR creciente."),
         ("63", "Sec. 6.2 (Fortaleza)", "Conservado",
