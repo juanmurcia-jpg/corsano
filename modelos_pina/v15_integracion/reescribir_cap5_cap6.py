@@ -1,0 +1,915 @@
+# -*- coding: utf-8 -*-
+"""
+Alineación de las secciones 5.1–5.11 y del capítulo 6 con el caso base reformulado (2026-12).
+
+Se llama desde evolucionar_tesis_v3_completa.py justo antes de guardar el .docx. Solo cambia texto:
+  * Cada sección 5.1–5.11 abre con una subsección «5.k.0 Primary base case ...» escrita con las
+    cifras de results/v15/cifras_v15.json (A_core.central_no_spec y bloques I, L, N, R, H).
+  * El texto heredado del diseño anterior (superestructura con vinagre de jugo de hoja) se conserva,
+    rotulado como escenario de comparación: aviso al inicio, subtítulos y leyendas de tablas y figuras.
+  * El capítulo 6 se reescribe sobre el caso base (6.1–6.3, 6.4.1, 6.4.2, 6.5, 6.6 y 6.7);
+    la hoja de ruta (6.4.3 y Tabla 6.1) se conserva.
+Toda cifra sale del JSON. Donde el caso base no tiene un resultado calculado se deja el marcador
+visible PENDING_MARK, que la auditoría Gate 4 cuenta y reporta.
+"""
+import copy
+import re
+
+PENDING_MARK = "⟦PENDING"
+
+
+def _f(x, d=1):
+    s = f"{abs(x):,.{d}f}"
+    return ("−" if x < 0 and float(s.replace(",", "")) != 0 else "") + s
+
+
+def _s(x, d=1):
+    s = f"{abs(x):,.{d}f}"
+    if float(s.replace(",", "")) == 0:
+        return s
+    return ("+" if x > 0 else "−") + s
+
+
+def _pend(what):
+    return f"{PENDING_MARK}: {what}⟧"
+
+
+class _Anchor:
+    """Ancla mínima para DocInserter: solo usa ._p.addprevious()."""
+
+    def __init__(self, el):
+        self._p = el
+
+
+def _style(p):
+    try:
+        return p.style.name or ""
+    except Exception:
+        return ""
+
+
+def _is_heading(p, level=None):
+    st = _style(p)
+    if not st.startswith("Heading"):
+        return False
+    return level is None or st == f"Heading {level}"
+
+
+def _remove_el(el):
+    el.getparent().remove(el)
+
+
+def _body_after_heading(doc, heading_p):
+    """Elementos del cuerpo entre un encabezado y el siguiente encabezado de igual o mayor nivel."""
+    lvl = int(_style(heading_p).split()[-1])
+    out = []
+    el = heading_p._p.getnext()
+    pmap = {p._p: p for p in doc.paragraphs}
+    while el is not None:
+        p = pmap.get(el)
+        if p is not None and _is_heading(p):
+            plvl = int(_style(p).split()[-1])
+            if plvl <= lvl:
+                break
+        out.append(el)
+        el = el.getnext()
+    return out
+
+
+def _next_heading_anchor(doc, heading_p):
+    """Ancla en el siguiente encabezado de igual o mayor nivel (para insertar al final de la sección)."""
+    lvl = int(_style(heading_p).split()[-1])
+    seen = False
+    for p in doc.paragraphs:
+        if p._p is heading_p._p:
+            seen = True
+            continue
+        if seen and _is_heading(p) and int(_style(p).split()[-1]) <= lvl:
+            return p
+    raise ValueError("no next heading")
+
+
+def _find(doc, prefix, style_prefix="Heading"):
+    for p in doc.paragraphs:
+        if p.text.strip().startswith(prefix) and _style(p).startswith(style_prefix):
+            return p
+    raise ValueError(f"heading not found: {prefix!r}")
+
+
+def _find_para(doc, start, after=None):
+    seen = after is None
+    for p in doc.paragraphs:
+        if not seen:
+            if p._p is after._p:
+                seen = True
+            continue
+        if p.text.strip().startswith(start):
+            return p
+    return None
+
+
+def _set_text_keep_first_run(p, text):
+    """Reemplaza el texto del párrafo. Si empieza con un rótulo en negrita que el texto nuevo conserva,
+    deja el rótulo en negrita y el resto en letra normal."""
+    runs = p.runs
+    if not runs:
+        p.add_run(text)
+        return
+    pre = runs[0].text
+    if runs[0].bold and len(runs) > 1 and pre.strip() and text.startswith(pre.strip()):
+        rest = text[len(pre):] if text.startswith(pre) else text[len(pre.strip()):]
+        runs[1].text = rest
+        for r in runs[2:]:
+            r.text = ""
+        return
+    runs[0].text = text
+    for r in runs[1:]:
+        r.text = ""
+
+
+def _relabel_prefix(p, ident, label):
+    """Cambia 'Table 5.1.1b.' por 'Table 5.1.1b (label).' conservando el formato del run."""
+    old = ident + "."
+    new = f"{ident} ({label})."
+    for r in p.runs:
+        if old in r.text:
+            r.text = r.text.replace(old, new, 1)
+            return
+    _set_text_keep_first_run(p, p.text.replace(old, new, 1))
+
+
+def rewrite_chapters_5_6(doc, ins, db):
+    c = db["A_core"]["central_no_spec"]
+    pr, led, tea, fis, sz = c["products"], c["ledger"], c["tea"], c["fiscal"], c["sizes"]
+    rb, vb = led["rev_breakdown_MM"], led["var_breakdown_MM"]
+    mc = db["I_stochastic_mc_evei"]["mc_no_spec"]
+    torn = {t["label"]: t for t in mc["tornado"]}
+    n1 = db["N_revisor2_v4_campaign"]["N1_H1_non_strawman"]
+    n2 = db["N_revisor2_v4_campaign"]["N2_freight_and_leaves"]
+    n3 = db["N_revisor2_v4_campaign"]["N3_H2_flexibility"]
+    n4 = db["N_revisor2_v4_campaign"]["N4_clean_carr_and_multiscale"]
+    n5 = db["N_revisor2_v4_campaign"]["N5_mirr_and_des_conv"]
+    mga = db["L_mga_social_summary"]["base_no_spec"]
+    h2 = db["H_stage2_dynamic"]["central_no_spec"]
+    rv = {r["key"]: r for r in db["R_reformulation"]["variants"]}
+    r1, r2 = rv["R1_leaf_vinegar_restored"], rv["R2_reject_supply_25pct"]
+    gx = rv["R3_gasifier_capex_25pct_export"]
+    core45, pw2 = rv["R4_core_bromelain_4p5"], rv["R4_powder_price_x2"]
+    cfg = c["cfg"]
+    fis_rows = db["C_fiscal"]
+
+    fruit_share = pr["fruta_t"] / 6146.0 * 100.0
+    gap_pct = c["gap"] * 100.0
+    brom_share = rb["bromelain"] / led["margin_MM"] * 100.0
+    fruit_price = vb["fruit"] / pr["fruta_t"] * 1000.0  # COP/kg (MM COP / t × 1e6 / 1e3)
+    seq = n1["six_sequential_orders"]
+    pulp_first = [r for r in seq if r["order"].startswith("pulp")]
+    seq_best = max(seq, key=lambda r: r["NPV_MM"])
+    expert = n1["expert_heuristic"]
+    it2 = n1["iterative_2pass"]
+    s_mkt, s_cap = n1["seasonality_regimes"]["market_limited"], n1["seasonality_regimes"]["capacity_limited"]
+    fr = {round(x["freight_COP_L"]): x for x in n2.get("bulk_vinegar_freight", [])}
+    carr = {(x["yield_kg_tcc"], x["price_COP_kg"]): x for x in db["J_carr_multiscale_social"]["carrageenan_phase_map"]}
+    stress = {x["scenario"].split(" (")[0]: x for x in n5["stress_base_no_spec"]}
+    e2 = h2["certified_e2_tea"]
+    des = {x["scenario"]: x for x in h2["des_peak_may"]}
+    des_u = des.get("Unmitigated (No Peak-Shaving)")
+    des_h = des.get("VBA Off-Peak + Holiday Shift")
+    alt_reg = [r for r in fis_rows if r.get("regime") != "law_1816"]
+    alt_npv = [r["no_spec_opt"]["NPV_MM"] for r in alt_reg if "no_spec_opt" in r]
+    law_bib = next((r["no_spec_opt"] for r in fis_rows if r.get("regime") == "law_1816"), None)
+
+    pending = []
+
+    def pend(what):
+        pending.append(what)
+        return _pend(what)
+
+    EARLIER = "earlier design"
+    comp_intro = (
+        "Comparison scenario: earlier design. The rest of this section documents the earlier "
+        "superstructure, which still converted leaf juice into vinegar with panela and bought about a fifth "
+        "of the fruit (in its original evaluation 1,276 t/year of fruit, 3,746 t/year of leaves, an NPV of "
+        "5,273 MM COP and an MIRR of 13.4 %). Re-evaluated with the current model (endogenous storage and "
+        "the exact statutory excise), that design is variant R1 of Table 5.12.2, with "
+        f"{_f(r1['fruit_t'], 0)} t/year of fruit, {_f(r1['leaves_t'], 0)} t/year of leaves and an NPV of "
+        f"{_s(r1['NPV_MM'])} MM COP; it is no longer a candidate because pineapple-leaf vinegar has no market "
+        "(Section 5.12.2). Its figures are kept for comparison and for the structural lessons on the pulp, "
+        "peel and wine lines; they do not describe the primary base case."
+    )
+
+    # ------------------------------------------------------------------
+    # 1. Introducción del capítulo 5: párrafos heredados de la versión 2
+    # ------------------------------------------------------------------
+    ch5 = _find(doc, "Chapter 5.")
+    p = _find_para(doc, "**Leaf-juice yield and labels.**", ch5) or _find_para(doc, "Leaf-juice yield and labels.", ch5)
+    if p is not None:
+        _set_text_keep_first_run(
+            p,
+            "Leaf-juice yield and labels. The primary base case does not use leaf juice, so the leaf-juice "
+            "ethanol yield (20.7 kg/t, range 6.5–21.8 kg/t; Section 2.2.5) does not change it: at 6.5 kg/t the "
+            f"re-optimized base keeps the same equipment and an NPV of {_s(db['B_leaves'][0]['NPV_MM'])} MM COP. "
+            "The yield matters only for the comparison scenario, whose figures computed at the former value are "
+            "labelled «(at 21.8 kg/t)».",
+        )
+    p = _find_para(doc, "**Optimality.**", ch5) or _find_para(doc, "Optimality. The central optimum", ch5)
+    if p is not None:
+        _set_text_keep_first_run(
+            p,
+            f"Optimality. The primary base case is solved to a {gap_pct:.2f} % gap (margin "
+            f"{_f(c['obj'], 1)} MM COP/year against a dual bound of {_f(c['dual_bound'], 1)}; HiGHS 1.16). The "
+            "comparison scenario was certified within 1.5 % by the nesting arguments of Section 5.1.1. Every "
+            "hypothesis test reports its dual bound beside the solution.",
+        )
+
+    # ------------------------------------------------------------------
+    # 2. Secciones 5.1–5.11: subsección de caso base + rótulos de comparación
+    # ------------------------------------------------------------------
+    sec_heads = {}
+    for k in range(1, 12):
+        sec_heads[k] = _find(doc, f"5.{k} ", "Heading 3")
+    h512 = _find(doc, "5.12 ", "Heading 3")
+
+    def open_section(k, title):
+        h = sec_heads[k]
+        anchor = _Anchor(h._p.getnext())
+        ins.insert_p(anchor, f"5.{k}.0 {title}", style="Heading 4")
+        return anchor
+
+    def close_base(anchor, k):
+        ins.insert_p(anchor, comp_intro, style="Normal", italic=True)
+
+    # ---- 5.1 ----
+    a = open_section(1, "Primary base case: the optimum on the reformulated superstructure")
+    ins.insert_p(
+        a,
+        f"On the reformulated superstructure of Section 5.12.2, without leaf-juice vinegar, without sales of "
+        f"surplus power and without the exploratory specialties, the MILP finds a plant that earns an annual "
+        f"margin of {_f(led['margin_MM'])} MM COP with a dual bound of {_f(c['dual_bound'])} MM COP, a gap of "
+        f"{gap_pct:.2f} %. It buys {_f(pr['fruta_t'], 0)} t/year of fruit, {fruit_share:.0f} % of the 2022 "
+        f"harvest of Chocó, and no leaves. Its products are {_f(pr['botellas_clasico'], 0)} bottles of wine "
+        f"({_f(pr['vino_bot_m3'])} m³), {_f(pr['vinagre_granel_m3'], 0)} m³ of bulk 5 % vinegar, "
+        f"{_f(pr['harina_vendida_t'])} t of peel flour and {_f(pr['enzima_kg'], 0)} kg of crude bromelain. "
+        f"Of the {_f(pr['vino_total_m3'])} m³ of wine fermented, {_f(pr['vino_a_vinagre_m3'])} m³ go to the "
+        f"acetifier together with {_f(pr['jugo_cascara_vin_t'])} t of peel juice and "
+        f"{_f(pr['azucar_t'])} t of panela, so the vinegar is made from pineapple, not from leaves. Tables "
+        f"5.1.0a and 5.1.0b give its equipment and its annual ledger.",
+    )
+    eq_rows = [
+        ["Front end (washing, sorting, crushing)", sz["Frente"]],
+        ["Press (shared by pulp and peel)", sz["Prensa"]],
+        ["Clarification", sz["Clarificación"].replace("Flotación", "Flotation")],
+        ["Stabilization", sz["Estabilización"].replace("SO2", "SO₂")],
+        ["Must store", sz["Almacén de mosto"]],
+        ["Pulp winery", sz["Bodega"]],
+        ["Peel-juice winery", sz["Bodega cáscara"]],
+        ["Peel pretreatment", "water"],
+        ["Peel bromelain (carrageenan extraction, spray drying)", sz["Enzima cáscara"].replace("Carr+SD ", "").replace("1200 t/a", "1,200 t/year capacity")],
+        ["Wine storage tanks", sz["Tanques vino"]],
+        ["Bottling line", sz["Embotelladora"].replace("bot/h", "bottles/h")],
+        ["Acetifier", sz["Acetificador"]],
+        ["Vinegar storage tanks", sz["Tanques vinagre"]],
+        ["Flour dryer", sz["Secador"].replace("kg agua/h", "kg water/h")],
+        ["Crown boiler", sz["Caldera de corona"]],
+        ["Not selected", "leaf extractor, ethanol distillation, digester and biogas engine, gasifier, heat pump, "
+                         "citric acid, xanthan, core module, specialty modules, third shift"],
+    ]
+    ins.insert_table(a, "Table 5.1.0a. Equipment of the primary base case.", ["Section", "Selected unit"], eq_rows)
+    led_rows = [
+        ["Bottled wine", _f(rb["wine_bot"])],
+        ["Bulk vinegar", _f(rb["v_bulk"])],
+        ["Peel flour", _f(rb["flour"])],
+        ["Crude bromelain", _f(rb["bromelain"])],
+        ["**Revenue**", f"**{_f(led['rev_MM'])}**"],
+        [f"Fruit ({_f(pr['fruta_t'], 0)} t at {_f(fruit_price, 0)} COP/kg)", _f(-vb["fruit"])],
+        ["Wine excise and packaging", _f(-vb["wine_tax_pack"])],
+        ["Utilities", _f(-vb["util"])],
+        ["Chemicals and enzymes", _f(-vb["chem"])],
+        ["Panela and waste", _f(-(vb["panela"] + vb["waste"]))],
+        ["**Contribution**", f"**{_f(led['contrib_MM'])}**"],
+        ["Annualized capital charge (MILP)", _f(-(led["contrib_MM"] - led["margin_MM"]))],
+        ["**Annual margin (MILP objective)**", f"**{_f(led['margin_MM'])}**"],
+    ]
+    ins.insert_table(a, "Table 5.1.0b. Annual ledger of the primary base case (MM COP/year, 2026).",
+                     ["Item", "MM COP/year"], led_rows, right_align_cols=[1])
+    ins.insert_p(
+        a,
+        f"The TEA closes with the MILP to the last digit (FCI and contribution gaps below 10⁻¹⁰ %; "
+        f"Section 3.14): fixed-capital investment "
+        f"{_f(tea['FCI_MM'])} MM COP (equipment purchase {_f(tea['purchase_MM'])}), working capital "
+        f"{_f(tea['WC_MM'])}, EBITDA {_f(tea['ebitda_MM'])} MM COP/year, NPV {_s(tea['NPV_MM'])} MM COP, MIRR "
+        f"{tea['MIRR_pct']:.2f} %, payback {tea['payback_yr']:.1f} years ({tea['payback_disc_yr']:.1f} "
+        f"discounted) and {tea['workers']} workers. The design is thin: crude bromelain sales "
+        f"({_f(rb['bromelain'])} MM COP/year) equal {brom_share:.0f} % of the annual margin and rest on an "
+        f"assumed yield of {cfg['carr_yield_kg_tcc']:.1f} kg/t and price of {_f(cfg['carr_price_kg'], 0)} "
+        f"COP/kg [S] (Section 5.4.0).",
+    )
+    ins.insert_p(
+        a,
+        f"Alternatives it beats. The six sequential fraction orders, a two-pass iteration and an expert "
+        f"heuristic are compared with it in Table 5.12.1b (Section 5.9.0). Restricting supply to reject fruit "
+        f"(1,536 t/year) makes the plant lose money (margin {_f(r2['margin_MM'])} MM COP/year, NPV "
+        f"{_s(r2['NPV_MM'])} MM COP; Table 5.12.2). Adding the core bromelain module pays only at a core yield "
+        f"of 4.5 kg/t (NPV {_s(core45['NPV_MM'])} MM COP) or a powder price of 80,000 COP/kg (NPV "
+        f"{_s(pw2['NPV_MM'])} MM COP). The earlier design with leaf-juice vinegar would earn more (NPV "
+        f"{_s(r1['NPV_MM'])} MM COP) but sells a product that has no market. "
+        + pend("figure of the base-case equipment by alternative, equivalent to Figure 5.1, not yet generated"),
+    )
+    close_base(a, 1)
+
+    # ---- 5.2 ----
+    a = open_section(2, "Primary base case: balances and annual schedule")
+    ins.insert_p(
+        a,
+        f"Each year the base case receives {_f(pr['fruta_t'], 0)} t of fruit and no leaves, presses "
+        f"{_f(pr['mosto_m3'])} m³ of must and ferments {_f(pr['vino_total_m3'])} m³ of wine. The crown "
+        f"({_f(pr['corona_caldera_t'])} t/year) fires a 100 kWt boiler that supplies "
+        f"{_f(pr['heat_boiler_MJ']/1000.0)} GJ/year of heat; LPG supplies {_f(pr['heat_glp_MJ']/1000.0)} "
+        f"GJ/year more. Net electricity demand is {_f(pr['elec_net_kWh']/1000.0)} MWh/year, total fossil energy "
+        f"{_f(pr['fossil_GJ'], 0)} GJ/year and process water {_f(pr['water_t'], 0)} t/year. Table 5.2.0 gives "
+        f"the monthly schedule: fruit intake follows the two harvest peaks, wine is made every month, and "
+        f"vinegar output ranges from {_f(min(m['vin_m3'] for m in c['monthly']), 0)} to "
+        f"{_f(max(m['vin_m3'] for m in c['monthly']), 0)} m³/month, lowest in November and May.",
+    )
+    mrows = []
+    for m in c["monthly"]:
+        mrows.append([str(m["month"]), _f(m["fruit_t"]), _f(m["wine_m3"]), _f(m["vin_m3"])])
+    mrows.append(["**Year**", f"**{_f(sum(m['fruit_t'] for m in c['monthly']), 0)}**",
+                  f"**{_f(sum(m['wine_m3'] for m in c['monthly']))}**",
+                  f"**{_f(sum(m['vin_m3'] for m in c['monthly']), 0)}**"])
+    ins.insert_table(a, "Table 5.2.0. Monthly schedule of the primary base case.",
+                     ["Month", "Fruit (t)", "Wine (m³)", "Vinegar (m³)"], mrows, right_align_cols=[1, 2, 3])
+    _mf = sum(m["fruit_t"] for m in c["monthly"])
+    _mw = sum(m["wine_m3"] for m in c["monthly"])
+    ins.insert_p(
+        a,
+        f"The monthly rows come from the same run as the annual totals but sum to "
+        f"{_f(c['products']['fruta_t'] - _mf)} t less fruit and {_f(c['products']['vino_total_m3'] - _mw)} m³ "
+        f"less wine than the annual figures ({_f(c['products']['fruta_t'])} t; "
+        f"{_f(c['products']['vino_total_m3'])} m³); the difference has not been traced.",
+        italic=True,
+    )
+    ins.insert_p(
+        a,
+        "The dynamic and hourly checks of this schedule (thermal stability of the fermenters and the "
+        "acetifier, aeration cuts, peak-May dispatch under the 95 kW genset cap) are reported in Section "
+        "5.12.4. "
+        + pend("mass and energy balance diagrams, process flow diagram, layout and Gantt chart of the base case, "
+               "equivalent to Figures 5.2–5.6, not yet generated"),
+    )
+    close_base(a, 2)
+
+    # ---- 5.3 ----
+    a = open_section(3, "Primary base case: what changes with scale")
+    ins.insert_p(
+        a,
+        f"The base case is limited by its markets, not by supply: it buys {fruit_share:.0f} % of the fruit "
+        f"because 500,000 bottles and 3,000 m³ of vinegar are the binding caps, and the market-to-supply ratio "
+        f"is R_mkt = {s_mkt['R_mkt_ratio']:.2f} (Section 5.12.1). With uncapped wine and 6,000 m³ of vinegar "
+        f"(R_mkt = {s_cap['R_mkt_ratio']:.2f}) the margin rises to {_f(s_cap['sim_margin_MM'])} MM COP/year and "
+        f"the NPV to {_s(s_cap['sim_NPV_MM'])} MM COP, so growth depends on demand. Numbering-up of the "
+        f"exploratory portfolio is reported in Table 5.12.12. "
+        + pend("supply-scale sweep of the primary base case, equivalent to Figure 5.7, not yet computed"),
+    )
+    close_base(a, 3)
+
+    # ---- 5.4 ----
+    a = open_section(4, "Primary base case: prices, excise and markets")
+    ins.insert_p(
+        a,
+        f"Under Law 1816 of 2016 a bottle sold at {_f(fis['pvp'], 0)} COP pays {_f(fis['excise_bot'], 0)} COP "
+        f"of departmental excise on the statutory DANE price basis and {_f(fis['pack_bot'], 0)} COP of "
+        f"packaging, which leaves {_f(fis['net_bot'], 0)} COP per bottle ({_f(fis['net_L'], 0)} COP/L): the "
+        f"excise takes more than the plant keeps. Even so, bottled wine brings {_f(rb['wine_bot'])} MM COP/year, "
+        f"bulk vinegar {_f(rb['v_bulk'])}, flour {_f(rb['flour'])} and crude bromelain {_f(rb['bromelain'])}. "
+        f"Prices carry the project: the NPV falls to zero if all product prices drop "
+        f"{(1.0-mc['breakeven_price_mult'])*100:.1f} %, and at ±20 % it ranges from "
+        f"{_s(torn['Product prices (mult)']['NPV_lo_MM'], 0)} to {_s(torn['Product prices (mult)']['NPV_hi_MM'], 0)} "
+        f"MM COP (Section 5.6.0).",
+    )
+    ins.insert_p(
+        a,
+        f"Three assumptions sit under these revenues. First, the vinegar leaves the plant with no freight cost; "
+        f"at 250 and 450 COP/L of river and road freight the NPV becomes "
+        f"{_s(fr[250]['NPV_MM']) if 250 in fr else pend('NPV at 250 COP/L')} and "
+        f"{_s(fr[450]['NPV_MM']) if 450 in fr else pend('NPV at 450 COP/L')} MM COP (Table 5.12.1c). Second, "
+        f"the crude bromelain is valued at {cfg['carr_yield_kg_tcc']:.1f} kg/t and "
+        f"{_f(cfg['carr_price_kg'], 0)} COP/kg; at 2.0 kg/t and 150,000 COP/kg the NPV is "
+        f"{_s(carr[(2.0, 150000)]['NPV_MM'])} MM COP and at 3.0 kg/t and 500,000 COP/kg "
+        f"{_s(carr[(3.0, 500000)]['NPV_MM'])} MM COP (Table 5.12.11). Third, all fruit is bought at "
+        f"{_f(fruit_price, 0)} COP/kg, a reject-fruit price, although the plant buys {fruit_share:.0f} % of "
+        f"the harvest. Under the stricter regimes of Table 5.12.3 (three times the specific rate, the annulled "
+        f"Decree 1474 of 2025 and the 2026 bill) the "
+        f"re-optimized plant without specialties stops bottling wine and its NPV falls to between "
+        f"{_s(min(alt_npv), 0) if alt_npv else pend('NPV under the alternative regimes')} and "
+        f"{_s(max(alt_npv), 0) if alt_npv else ''} MM COP. The Law 1816 "
+        f"row of that table ({_s(law_bib['NPV_MM']) if law_bib else ''} MM COP) sells all "
+        f"{_f(law_bib['vino_bib_m3']) if law_bib else ''} m³ of wine in bag-in-box, a packaging option the "
+        f"base case does not include, and is therefore not the base case. "
+        + pend("wine-price × vinegar-price map and market-size sweep of the base case, equivalent to "
+               "Figures 5.9–5.10, not yet computed"),
+    )
+    close_base(a, 4)
+
+    # ---- 5.5 ----
+    a = open_section(5, "Primary base case: leaves and energy")
+    ins.insert_p(
+        a,
+        f"Leaves do not enter the base case. With leaf-juice vinegar removed, leaf juice has no outlet that "
+        f"pays: the base collects no leaves at a foliar density of 125, 80 or 40 t/ha (Table 5.12.1c) and at "
+        f"any leaf-juice yield tested from 6.5 to 20.7 kg/t (Figure 5.23). Leaves return only in exploratory designs "
+        f"that sell surplus power: with the gasifier at 25 % of its estimated capital and power exported at the "
+        f"diesel tariff, the plant takes {_f(gx['leaves_t'], 0)} t/year of leaves and generates "
+        f"{_f(gx['elec_gas_kWh']/1000.0, 0)} MWh/year, but the NPV falls to {_s(gx['NPV_MM'])} MM COP.",
+    )
+    ins.insert_p(
+        a,
+        f"Energy enters through heat, not power. The crown boiler covers {_f(pr['heat_boiler_MJ']/1000.0)} GJ/year "
+        f"and LPG {_f(pr['heat_glp_MJ']/1000.0)} GJ/year; electricity ({_f(pr['elec_net_kWh']/1000.0)} MWh/year) "
+        f"comes from diesel generation in the non-interconnected zone. Gasification, the digester, the heat pump "
+        f"and the Pinch network are not selected. Full energy autonomy is priced in Section 5.9.0.",
+    )
+    close_base(a, 5)
+
+    # ---- 5.6 ----
+    a = open_section(6, "Primary base case: economic, environmental and social performance under uncertainty")
+    ins.insert_p(
+        a,
+        f"Techno-economic result. The base case has FCI = {_f(tea['FCI_MM'])} MM COP, NPV = "
+        f"{_s(tea['NPV_MM'])} MM COP and MIRR = {tea['MIRR_pct']:.2f} % at a 10 % real discount rate. Under "
+        f"correlated Monte Carlo sampling of the [S] parameters (N = {mc['n_iter']:,}, Section 4.8), P(NPV > 0) "
+        f"= {mc['P_pos']*100:.1f} %, the mean NPV is {_s(mc['mean_MM'])} MM COP, the median "
+        f"{_s(mc['P50_MM'])} MM COP, the 5th and 95th percentiles {_s(mc['P5_MM'], 0)} and "
+        f"{_s(mc['P95_MM'], 0)} MM COP and the CVaR at 5 % {_s(mc['CVaR5_MM'], 0)} MM COP. Viability is "
+        f"therefore close to even odds: the deterministic NPV is positive, but the expected NPV is near zero "
+        f"and slightly negative. Table 5.6.0 ranks what moves it.",
+    )
+    t_rows = []
+    for lab, lab_en in (("Product prices (mult)", "Product prices (×0.8 / ×1.2)"),
+                        ("CAPEX / FCI (mult)", "Fixed capital (×0.8 / ×1.3)"),
+                        ("Production / demand (mult)", "Production and demand (×0.75 / ×1.1)"),
+                        ("Discount rate r (real)", "Real discount rate (8 % / 14 %)"),
+                        ("Tax / logistics cost (mult)", "Tax and logistics (×0.9 / ×1.25)"),
+                        ("Feedstock & inputs (mult)", "Feedstock and inputs (×0.85 / ×1.25)"),
+                        ("ZNI electricity (COP/kWh)", "Electricity (1,100 / 1,800 COP/kWh)"),
+                        ("LPG heat (COP/MJ)", "LPG heat (120 / 210 COP/MJ)")):
+        t = torn[lab]
+        t_rows.append([lab_en, _s(t["NPV_lo_MM"], 0), _s(t["NPV_hi_MM"], 0), _s(mc["prcc"][lab], 2)])
+    ins.insert_table(a, "Table 5.6.0. Sensitivity of the base-case NPV: one-at-a-time ranges and PRCC (MM COP).",
+                     ["Parameter (low / high)", "NPV at low", "NPV at high", "PRCC"], t_rows,
+                     right_align_cols=[1, 2, 3])
+    st_b, st12, st15 = stress.get("Base"), stress.get("PDET Risk"), stress.get("High ZNI WACC")
+    ins.insert_p(
+        a,
+        f"Financing. With the Stage-2 operability upgrades (genset, chiller and holiday dispatch; Section 5.12.4) "
+        f"the FCI rises to {_f(e2['FCI_E2_MM'])} MM COP and the NPV falls to {_s(e2['NPV_E2_MM'])} MM COP. At a "
+        f"12 % real rate, typical of PDET financing, it is {_s(st12['NPV_E2_MM']) if st12 else pend('NPV at 12 %')} "
+        f"MM COP, and at 15 % {_s(st15['NPV_E2_MM']) if st15 else pend('NPV at 15 %')} MM COP (Table 5.12.16).",
+    )
+    ins.insert_p(
+        a,
+        f"Environment. On the linear GWP of the MILP the base case emits {_f(pr['gwp_proc_t'])} t CO₂e/year in "
+        f"process against {_f(pr['gwp_base_t'])} t for the decomposing baseline, a net "
+        f"{_s(pr['gwp_net_t'])} t CO₂e/year. "
+        + pend("life-cycle inventory, contribution analysis and decomposition-factor sensitivity of the base case, "
+               "equivalent to Tables 5.6.4a–b and Figure 5.12, not yet computed")
+        + " The two-stage stochastic program of Section 5.12.6 was solved for the exploratory portfolio only. "
+        + pend("value of the stochastic solution of the base case not yet computed"),
+    )
+    ins.insert_p(
+        a,
+        f"Social. The plant employs {tea['workers']} people (labour {_f(tea['labor_MM'])} MM COP/year) and pays "
+        f"growers {_f(vb['fruit'])} MM COP/year for fruit. At the official 9 % social discount rate its social "
+        f"NPV is {_s(mga['vpns_MM'])} MM COP, social IRR {mga['tirs_pct']:.1f} % and benefit–cost ratio "
+        f"{mga['rbc']:.2f}, including an excise transfer of {_f(mga['excise_transfer_MM'])} MM COP/year to the "
+        f"department (Section 5.12.8). "
+        + pend("value retained in the territory for the base case, not yet computed"),
+    )
+    close_base(a, 6)
+
+    # ---- 5.7 ----
+    a = open_section(7, "Primary base case: hot spots")
+    ins.insert_p(
+        a,
+        f"In the base case the largest variable costs are the wine excise and packaging "
+        f"({_f(vb['wine_tax_pack'])} MM COP/year), fruit ({_f(vb['fruit'])}), utilities ({_f(vb['util'])}) and "
+        f"chemicals and enzymes ({_f(vb['chem'])}); annualized capital takes "
+        f"{_f(led['contrib_MM'] - led['margin_MM'])} MM COP/year of a {_f(led['contrib_MM'])} MM COP "
+        f"contribution. The section-level hot-spot analysis of Table 5.12.14 covers the exploratory portfolio. "
+        + pend("hot spots of the base case by plant section, equivalent to Figure 5.17, not yet computed"),
+    )
+    close_base(a, 7)
+
+    # ---- 5.8 ----
+    a = open_section(8, "Primary base case: verification")
+    ins.insert_p(
+        a,
+        f"For the base case, the MILP and the TEA share one ledger: FCI {_f(tea['reconciliation']['FCI_MILP_MM'])} "
+        f"MM COP in both, and contributions of {_f(tea['reconciliation']['contrib_MILP_MM'])} MM COP/year that "
+        f"agree to 10⁻¹² MM COP (Section 3.14). The SuperPro Designer package of Appendix E was generated for the "
+        f"exploratory design, not for the base case. "
+        + pend("SuperPro Designer verification of the base case not yet run"),
+    )
+    close_base(a, 8)
+
+    # ---- 5.9 ----
+    a = open_section(9, "Primary base case: hypothesis tests")
+    ins.insert_p(
+        a,
+        f"H1, simultaneous against sequential design. On the base case the order of the fractions decides the "
+        f"answer (Table 5.12.1b). The two orders that start with the pulp earn "
+        f"{_f(min(r['margin_MM'] for r in pulp_first))}–{_f(max(r['margin_MM'] for r in pulp_first))} MM COP/year "
+        f"and end with negative NPV ({_s(min(r['NPV_MM'] for r in pulp_first))} and "
+        f"{_s(max(r['NPV_MM'] for r in pulp_first))} MM COP), with FCI of up to "
+        f"{_f(max(r['FCI_MM'] for r in pulp_first))} MM COP. The best "
+        f"order ({seq_best['order'].replace(' -> ', ', ')}) and the two-pass iteration reach the simultaneous design within the "
+        f"optimality gap (NPV {_s(seq_best['NPV_MM'])} and {_s(it2['NPV_MM'])} MM COP), and an expert "
+        f"heuristic loses money (NPV {_s(expert['NPV_MM'])} MM COP). Simultaneous design is never worse and "
+        f"protects against a wrong order, but a well-chosen sequence finds the same plant. Ignoring seasonality "
+        f"costs {s_mkt['loss_pct']:.2f} % of margin at the base R_mkt = {s_mkt['R_mkt_ratio']:.2f} and "
+        f"{s_cap['loss_pct']:.2f} % when capacity binds.",
+    )
+    ins.insert_p(
+        a,
+        f"H2, energy autonomy. The base design keeps its feasibility under ±{n3['nominal_delta_supply_pct']:.0f} % "
+        f"supply deviations with diesel backup and with full autonomy (Swaney–Grossmann index F = "
+        f"{n3['zni_diesel_backup_F']:.1f} in both). Full autonomy has a price: FCI "
+        f"{_f(n3['autonomy_100pct_base_FCI_MM'])} MM COP and NPV {_s(n3['autonomy_100pct_base_NPV_MM'])} MM COP. "
+        + pend("fossil-energy cap sweep of the base case, equivalent to Table 5.12.6, not yet computed"),
+    )
+    ins.insert_p(
+        a,
+        f"H3, net GWP. The economic optimum is already net negative on the MILP basis "
+        f"({_s(pr['gwp_net_t'])} t CO₂e/year against the decomposing baseline). "
+        + pend("margin–net GWP front of the base case, equivalent to Table 5.12.7, not yet computed"),
+    )
+    ins.insert_p(
+        a,
+        f"H4, minimum viable demand. The base case is viable only near its caps: production or demand 25 % "
+        f"lower gives an NPV of {_s(torn['Production / demand (mult)']['NPV_lo_MM'], 0)} MM COP, and prices "
+        f"{(1.0-mc['breakeven_price_mult'])*100:.1f} % lower bring it to zero. The demand map without "
+        f"specialties stored in the results (E_H4_demand_map, specialty share 0) does not reproduce the base "
+        f"case at its own caps (NPV −4,035.3 MM COP at 500,000 bottles and 3,000 m³ against "
+        f"{_s(tea['NPV_MM'])}), so it is not used here. "
+        + pend("wine × vinegar demand map of the base case, consistent with the base run, not yet computed"),
+    )
+    close_base(a, 9)
+
+    # ---- 5.10 ----
+    a = open_section(10, "Primary base case: verdicts on H1–H4")
+    vrows = [
+        ["H1. Simultaneous design outperforms sequential design",
+         "Partly supported",
+         f"Pulp-first orders: NPV {_s(min(r['NPV_MM'] for r in pulp_first), 0)} and "
+         f"{_s(max(r['NPV_MM'] for r in pulp_first), 0)}; best order and two-pass iteration match the "
+         f"simultaneous optimum; expert heuristic {_s(expert['NPV_MM'], 0)} (MM COP)"],
+        ["H2. Autonomy has a measurable price and the design is flexible",
+         "Supported",
+         f"F = {n3['zni_diesel_backup_F']:.1f}; full autonomy NPV {_s(n3['autonomy_100pct_base_NPV_MM'], 0)} "
+         f"against {_s(tea['NPV_MM'], 0)} MM COP"],
+        ["H3. Net GWP can be reduced to zero at a known cost",
+         "Not tested on the base case",
+         f"Economic optimum already at {_s(pr['gwp_net_t'], 0)} t CO₂e/year (MILP basis); front not computed"],
+        ["H4. A minimum viable demand exists",
+         "Supported, narrow",
+         f"Viable at the caps; NPV {_s(torn['Production / demand (mult)']['NPV_lo_MM'], 0)} MM COP at −25 % "
+         f"volume; P(NPV > 0) = {mc['P_pos']*100:.1f} %"],
+    ]
+    ins.insert_table(a, "Table 5.10.0. Verdicts on the hypotheses for the primary base case.",
+                     ["Hypothesis", "Verdict", "Evidence"], vrows)
+    close_base(a, 10)
+
+    # ---- 5.11 ----
+    a = open_section(11, "Primary base case: multiscale couplings")
+    ins.insert_p(
+        a,
+        f"Two couplings were re-measured on the base case. Seasonal against flat sizing costs "
+        f"{s_mkt['loss_pct']:.2f} % of the margin (NPV {_s(s_mkt['flat_eval_NPV_MM'])} against "
+        f"{_s(s_mkt['sim_NPV_MM'])} MM COP). In the hourly simulation of the peak month, off-peak dispatch with "
+        f"holiday shifting cuts fruit spoilage from {_f(des_u['spoilage_t'])} to {_f(des_h['spoilage_t'])} "
+        f"± {_f(des_h['spoilage_ci95'])} t, with a 95th-percentile power peak of {_f(des_h['peak_kw_p95'])} kW "
+        f"and {des_h['hours_above_95']:.2f} h above the 95 kW genset cap (Section 5.12.4). The kinetics–train coupling is a property of the fermentation train and "
+        f"carries over (Section 5.11.3). "
+        + pend("kinetic band, plant–week and plant–territory couplings of the base case, equivalent to "
+               "Table 5.1 and Figure 5.20, not yet computed"),
+    )
+    close_base(a, 11)
+
+    # Subtítulos y leyendas del diseño anterior dentro de 5.1–5.11
+    in_range = False
+    cap_re = re.compile(r"^\*?((?:Table|Figure|Figures) 5\.(?:[1-9]|1[01])(?:\.\d+[a-z]?)?(?:–5\.\d+)?)\.")
+    for p in doc.paragraphs:
+        if p._p is sec_heads[1]._p:
+            in_range = True
+            continue
+        if p._p is h512._p:
+            break
+        if not in_range:
+            continue
+        txt = p.text.strip()
+        if _is_heading(p, 4) and re.match(r"^5\.\d+\.\d+ ", txt) and not re.match(r"^5\.\d+\.0 ", txt):
+            p.add_run(f" ({EARLIER})")
+            continue
+        m = cap_re.match(txt)
+        if m and not txt.startswith("Table 5.1.0") and not re.match(r"^Table 5\.\d+\.0[ .]", txt):
+            _relabel_prefix(p, m.group(1), EARLIER)
+
+    # ------------------------------------------------------------------
+    # 3. Capítulo 6
+    # ------------------------------------------------------------------
+    ch6 = _find(doc, "Chapter 6.")
+    # Intro del capítulo
+    first = _find_para(doc, "The simultaneous model changed the answer", ch6)
+    if first is not None:
+        _set_text_keep_first_run(
+            first,
+            "The value of a Bajo Atrato biorefinery lies in bottled wine, in vinegar fermented from wine and peel "
+            "juice, in peel flour and in crude bromelain; not in a sugar hub, not in an energy island and not in "
+            "the leaves. The plant is sized by two markets that have no data yet, and its viability is close to "
+            f"even odds (P(NPV > 0) = {mc['P_pos']*100:.1f} %). This chapter discusses why, what it means for "
+            "design methodology and for policy in non-interconnected zones, and what remains to be done.",
+        )
+
+    def replace_body(prefix, paragraphs, keep_first=0):
+        """Sustituye el cuerpo de una sección por párrafos nuevos; conserva los primeros keep_first."""
+        h = _find(doc, prefix)
+        body = _body_after_heading(doc, h)
+        anchor = _next_heading_anchor(doc, h)
+        # solo cuerpo directo (no subsecciones): body ya se detiene en el primer encabezado
+        for el in body[keep_first:]:
+            _remove_el(el)
+        for item in paragraphs:
+            if isinstance(item, tuple):
+                bold, txt = item
+                ins.insert_p(anchor, txt, bold_prefix=bold)
+            else:
+                ins.insert_p(anchor, item)
+
+    # 6.1
+    p_train = None
+    h61 = _find(doc, "6.1 ")
+    for el in _body_after_heading(doc, h61):
+        pp = next((q for q in doc.paragraphs if q._p is el), None)
+        if pp is not None and pp.text.startswith("At the level of a fermentation train"):
+            p_train = pp.text
+    replace_body("6.1 ", [
+        "The gain from deciding synthesis, sizing and operation together appears at two levels, and at each it "
+        "has a different cause.",
+        p_train or "At the level of a fermentation train, fixing the kinetics before sizing costs 7.1 to 9.0 % "
+                   "of the total annualized cost (Section 2.8.2).",
+        f"At the level of the plant, the primary base case gives a more nuanced answer than the earlier design. "
+        f"With the superstructure and parameters fixed, the two sequential orders that start with the pulp end "
+        f"with negative NPV ({_s(min(r['NPV_MM'] for r in pulp_first), 0)} and "
+        f"{_s(max(r['NPV_MM'] for r in pulp_first), 0)} MM COP against {_s(tea['NPV_MM'])}), and an expert "
+        f"heuristic loses money ({_s(expert['NPV_MM'], 0)} MM COP); but the best of the six orders and a "
+        f"two-pass iteration find the simultaneous plant within the optimality gap (Section 5.9.0). The value "
+        f"of simultaneous design is therefore insurance: it removes the risk of choosing the wrong order, a "
+        f"risk worth about {_f(tea['NPV_MM'] - min(r['NPV_MM'] for r in pulp_first), 0)} MM COP of NPV here. "
+        f"In the earlier design, where peel juice and leaf juice competed for one acetifier, the sequential "
+        f"design lost 42.6 % of the margin; removing leaf-juice vinegar removed most of that competition.",
+        f"Seasonality behaves as the dimensionless ratio R_mkt predicts: designing with average flows costs "
+        f"{s_mkt['loss_pct']:.2f} % of the margin at the base R_mkt = {s_mkt['R_mkt_ratio']:.2f} and "
+        f"{s_cap['loss_pct']:.2f} % when capacity binds (R_mkt = {s_cap['R_mkt_ratio']:.2f}), against 0.05 % in "
+        f"the earlier design, which bought a fifth of the fruit. The more of the harvest the plant takes, the "
+        f"more the seasonal model is worth.",
+        f"The price of simultaneity is an MILP gap. For the base case it is small ({gap_pct:.2f} %, dual bound "
+        f"{_f(c['dual_bound'])} MM COP/year), and every verdict reports its bound. Other runs, the exploratory "
+        f"sweeps among them, keep weak bounds and are reported as best designs found. The alternative, a "
+        f"nonconvex MINLP solved locally, would have offered no bound at all.",
+    ])
+
+    # 6.2
+    replace_body("6.2 ", [
+        ("The sugar hub. ",
+         "The hub was the organizing idea of the earlier formulation. It does not enter the base case, and it "
+         "does not enter even at three times the current citric-acid and xanthan prices (Table 5.12.2). The "
+         "reasons are those found earlier: pineapple residue juices are dilute (60–110 g/L of sugar), which "
+         "removes the benefit of vinasse recycle and puts hub ethanol above its price (Section 2.8.5); xanthan "
+         "yields on pineapple residue are low; and the juices have a better use, as vinegar substrate and, for "
+         "the peel, as the source of bromelain. The hub would return with concentrated sugar streams or a "
+         "higher-value product."),
+        ("Gasification. ",
+         "Gasification is not selected in the base case even with its capital at 25 % of the estimate. With "
+         f"surplus power sold at the diesel tariff it enters, takes {_f(gx['leaves_t'], 0)} t/year of leaves "
+         f"and generates {_f(gx['elec_gas_kWh']/1000.0, 0)} MWh/year, but the NPV falls to "
+         f"{_s(gx['NPV_MM'])} MM COP. The energy need of the plant is heat for drying and fermentation, which "
+         f"a 100 kWt crown boiler covers ({_f(pr['heat_boiler_MJ']/1000.0)} GJ/year)."),
+        ("What the off-grid condition does. ",
+         f"The absent grid still shapes the design through the cost and emissions of diesel electricity "
+         f"({_f(pr['elec_net_kWh']/1000.0)} MWh/year) and through operability: the Stage-2 analysis adds a "
+         f"genset, a chiller and holiday dispatch that lower the NPV to {_s(e2['NPV_E2_MM'])} MM COP "
+         f"(Section 5.12.4). Full autonomy costs {_f(tea['NPV_MM'] - n3['autonomy_100pct_base_NPV_MM'], 0)} "
+         f"MM COP of NPV, so it is a policy choice, not an engineering default."),
+    ])
+
+    # 6.3
+    replace_body("6.3 ", [
+        ("Value density, revisited. ",
+         "The optimization corrects the a priori ranking of fractions by value density twice. First, the "
+         "binding constraint is the market of the product, not the fraction: once 500,000 bottles and 3,000 m³ "
+         f"of vinegar are sold, more fruit has no value. Second, removing a product changes which residue is "
+         f"worth collecting: without leaf-juice vinegar the leaves drop out and the plant buys "
+         f"{fruit_share:.0f} % of the fruit instead of a fifth, making its vinegar from diverted wine and peel "
+         f"juice. Value density is a property of a product in a market, not of a fraction."),
+        ("Markets. ",
+         f"The plant is limited by its markets and carried by its prices. The NPV is zero if prices fall "
+         f"{(1.0-mc['breakeven_price_mult'])*100:.1f} %, crude bromelain sales equal {brom_share:.0f} % of the "
+         f"margin on assumed yield and price, and vinegar freight of 250 COP/L turns the NPV negative "
+         f"({_s(fr[250]['NPV_MM']) if 250 in fr else pend('NPV at 250 COP/L')} MM COP). The excise takes "
+         f"{_f(fis['excise_bot'], 0)} COP of a {_f(fis['pvp'], 0)} COP bottle, more than the "
+         f"{_f(fis['net_bot'], 0)} COP the plant keeps, and under the stricter regimes tested the re-optimized "
+         f"plant stops bottling wine. All of these are assumptions today: the modelling consequence is to "
+         f"replace demand caps by demand curves, and the practical one is that market, freight and bromelain "
+         f"data come before further process modelling."),
+        ("Transferability. ",
+         "The method transfers to other seasonal tropical fruits in off-grid regions, mango, guava or passion "
+         "fruit for example, with three requirements: a catalogue of TRL-9 alternatives for each fraction, "
+         "with costs; a monthly supply profile; and demand caps or curves for each product. The result that "
+         "markets bind before feedstock should be expected wherever the main product is a niche consumer good. "
+         "The specific design does not transfer: it depends on the Chocó registry, the Colombian wine excise "
+         "and the bromelain market."),
+    ])
+
+    # 6.4.1: última frase
+    p = _find_para(doc, "Colombia's national bioeconomy strategy", ch6)
+    if p is not None and "The optimal plant would retain" in p.text:
+        head = p.text.split("The optimal plant would retain")[0]
+        _set_text_keep_first_run(
+            p,
+            head + f"The base-case plant would employ {tea['workers']} people and pay growers "
+            f"{_f(vb['fruit'])} MM COP/year for {_f(pr['fruta_t'], 0)} t of fruit, {fruit_share:.0f} % of the "
+            f"department's harvest; its social NPV at the official 9 % rate is {_s(mga['vpns_MM'])} MM COP. "
+            + pend("value retained in the territory for the base case not yet computed"),
+        )
+    # 6.4.2: viñetas con cifras del diseño anterior
+    p = _find_para(doc, "**Excise on fruit wines.**", ch6) or _find_para(doc, "Excise on fruit wines.", ch6)
+    if p is not None:
+        _set_text_keep_first_run(
+            p,
+            p.text.replace("takes almost as much per bottle as the plant keeps",
+                           f"takes more per bottle ({_f(fis['excise_bot'], 0)} COP) than the plant keeps "
+                           f"({_f(fis['net_bot'], 0)} COP)")
+            .replace("at its rates the best design makes no wine", "at its rates the re-optimized plant bottles no wine"),
+        )
+    p = _find_para(doc, "**Income tax and works for taxes.**", ch6) or _find_para(doc, "Income tax and works for taxes.", ch6)
+    if p is not None:
+        _set_text_keep_first_run(
+            p,
+            p.text.replace("would add about 1,600 MM COP of NPV",
+                           "added about 1,600 MM COP of NPV to the earlier design "
+                           + pend("effect on the base case not yet computed"))
+            .replace("such as roads for leaf collection", "such as the river pier and roads for fruit collection"),
+        )
+
+    # 6.5: objetivos 3–6 se reescriben; 1 y 2 se conservan con una precisión
+    h65 = _find(doc, "6.5 ")
+    body = _body_after_heading(doc, h65)
+    pmap = {q._p: q for q in doc.paragraphs}
+    start = None
+    for i, el in enumerate(body):
+        q = pmap.get(el)
+        if q is not None and q.text.startswith("Objective 3"):
+            start = i
+            break
+        if q is not None and q.text.startswith("**Objective 3"):
+            start = i
+            break
+    for el in body:
+        q = pmap.get(el)
+        if q is not None and q.text.startswith("Objective 2") and "At the wine flow of the optimum" in q.text:
+            _set_text_keep_first_run(q, q.text.replace("At the wine flow of the optimum",
+                                                       "At the wine flow of the earlier design"))
+        elif q is not None and "At the wine flow of the optimum" in q.text:
+            for r in q.runs:
+                if "At the wine flow of the optimum" in r.text:
+                    r.text = r.text.replace("At the wine flow of the optimum", "At the wine flow of the earlier design")
+    if start is not None:
+        for el in body[start:]:
+            _remove_el(el)
+    anchor = _next_heading_anchor(doc, h65)
+    ins.insert_p(anchor,
+                 "The design problem was reformulated exactly as an MILP, except for the kinetics, with catalogue "
+                 "disjunctions, exact size × hours products, a 24-period seasonal grid, Moresi's winery in linear "
+                 "form with a filling-time rule, perishable buffers, blending, added sugar, market demand and, in "
+                 "the reformulated superstructure, endogenous wine and vinegar storage that closes exactly with the "
+                 f"TEA. The primary base case is solved to a {gap_pct:.2f} % gap; exploratory sweeps keep weaker "
+                 "bounds and are reported as best designs found.",
+                 bold_prefix="Objective 3: the simultaneous MILP. ")
+    ins.insert_p(anchor,
+                 f"The base case has an NPV of {_s(tea['NPV_MM'])} MM COP and an MIRR of {tea['MIRR_pct']:.2f} %, "
+                 f"but under the [S] uncertainties P(NPV > 0) = {mc['P_pos']*100:.1f} % and the mean NPV is "
+                 f"{_s(mc['mean_MM'])} MM COP: viability is close to even odds. The NPV is zero if prices fall "
+                 f"{(1.0-mc['breakeven_price_mult'])*100:.1f} %; product prices, capital and volume dominate (PRCC "
+                 f"{_s(mc['prcc']['Product prices (mult)'], 2)}, {_s(mc['prcc']['CAPEX / FCI (mult)'], 2)} and "
+                 f"{_s(mc['prcc']['Production / demand (mult)'], 2)}). Three assumptions carry the result: crude "
+                 f"bromelain ({brom_share:.0f} % of the margin), zero vinegar freight and fruit at "
+                 f"{_f(fruit_price, 0)} COP/kg. The plant is net negative in GWP on the MILP basis "
+                 f"({_s(pr['gwp_net_t'])} t CO₂e/year), employs {tea['workers']} people and has a social NPV of "
+                 f"{_s(mga['vpns_MM'])} MM COP at 9 %.",
+                 bold_prefix="Objective 4: assessment under uncertainty. ")
+    ins.insert_p(anchor,
+                 f"The optimal plant buys {_f(pr['fruta_t'], 0)} t/year of fruit ({fruit_share:.0f} % of the "
+                 f"2022 harvest) and no leaves, and sells {_f(pr['botellas_clasico'], 0)} bottles of wine, "
+                 f"{_f(pr['vinagre_granel_m3'], 0)} m³ of vinegar made from wine and peel juice, "
+                 f"{_f(pr['harina_vendida_t'])} t of peel flour and {_f(pr['enzima_kg'], 0)} kg of crude "
+                 f"bromelain, with FCI = {_f(tea['FCI_MM'])} MM COP. Its equipment is a 2 t/h front end and one "
+                 f"shared press, flotation and SO₂, two 10 m³ wineries for pulp and peel juice, a 500 bottles/h "
+                 f"line, a 10 m³ acetifier, carrageenan bromelain extraction, a flour dryer and a 100 kWt crown "
+                 f"boiler. The hypotheses come out as follows: H1 partly supported (simultaneous design is never "
+                 f"worse and protects against a wrong order, but the best sequence matches it); H2 supported "
+                 f"(F = {n3['zni_diesel_backup_F']:.1f}, autonomy priced at "
+                 f"{_f(tea['NPV_MM'] - n3['autonomy_100pct_base_NPV_MM'], 0)} MM COP of NPV); H3 not tested on "
+                 f"the base case beyond its net GWP; H4 supported with a narrow margin.",
+                 bold_prefix="Objective 5: the Bajo Atrato biorefinery. ")
+    ins.insert_p(anchor,
+                 "Markets, the wine excise, vinegar freight and the bromelain yield and price now limit the "
+                 "project, not feedstock or technology. The order of work is therefore: a study of bulk vinegar "
+                 "demand and freight; a peel bromelain trial with the Chocó cultivars and a price for crude "
+                 "bromelain; a fruit-purchase agreement that fixes price and volume for most of the harvest; and "
+                 "a study of the volume and price of bottled fruit wine (Table 6.1). The policy levers are demand, "
+                 "a stable and differentiated excise for small regional fruit-wine producers, river logistics and "
+                 "renewable electricity.",
+                 bold_prefix="Objective 6: rules and policy. ")
+
+    # 6.6 Limitaciones: viñetas del diseño anterior
+    h66 = _find(doc, "6.6 ")
+    lim_body = _body_after_heading(doc, h66)
+    for el in lim_body:
+        q = pmap.get(el) or next((x for x in doc.paragraphs if x._p is el), None)
+        if q is None:
+            continue
+        t = q.text
+        if t.startswith("Optimality.") or t.startswith("**Optimality.**"):
+            _set_text_keep_first_run(q, f"Optimality. The primary base case is solved to a {gap_pct:.2f} % gap; "
+                                        "the exploratory sweeps, the margin–GWP front among them, keep weak dual "
+                                        "bounds and report the best design found. Polishing guarantees a local "
+                                        "optimum among catalogue neighbours, not a global optimum.")
+        elif t.startswith("Margin and NPV.") or t.startswith("**Margin and NPV.**"):
+            _set_text_keep_first_run(q, t.replace(
+                "the design with 500,000 bottles and no vinegar earns 184 MM COP/year and has an NPV of −5,409 MM COP (Section 5.9.2)",
+                f"the expert-heuristic design earns {_f(expert['margin_MM'])} MM COP/year and has an NPV of "
+                f"{_s(expert['NPV_MM'])} MM COP (Table 5.12.1b)"))
+        elif "at the flow of the optimum" in t:
+            _set_text_keep_first_run(q, t.replace("at the flow of the optimum", "at the flow of the earlier design"))
+        elif "at which the margin of the optimum falls" in t:
+            _set_text_keep_first_run(q, t.replace("at which the margin of the optimum falls",
+                                                  "at which the margin of the earlier design falls"))
+        elif t.startswith("Field-return accounting.") or t.startswith("**Field-return accounting.**"):
+            _set_text_keep_first_run(q, t + " The base case collects no leaves, so this applies only to the "
+                                            "comparison and exploratory designs.")
+    anchor66 = _next_heading_anchor(doc, h66)
+    lim_tpl = None
+    for el in _body_after_heading(doc, h66):
+        q = next((x for x in doc.paragraphs if x._p is el), None)
+        if q is not None and q.text.startswith("Optimality.") and len(q.runs) > 1:
+            lim_tpl = q
+    for bold, txt in (
+        ("Viability. ", f"P(NPV > 0) = {mc['P_pos']*100:.1f} % and the mean NPV is {_s(mc['mean_MM'])} MM COP; "
+                        "the deterministic NPV is positive but the base case is not robustly viable under the "
+                        "present [S] distributions."),
+        ("Bromelain. ", f"Crude bromelain sales ({_f(rb['bromelain'])} MM COP/year) equal {brom_share:.0f} % of "
+                        f"the margin and rest on an assumed yield of {cfg['carr_yield_kg_tcc']:.1f} kg/t and a "
+                        f"price of {_f(cfg['carr_price_kg'], 0)} COP/kg [S] (Table 5.12.11)."),
+        ("Vinegar freight. ", "The base case carries no freight for 3,000 m³ of bulk vinegar; at 250 COP/L its "
+                              f"NPV is {_s(fr[250]['NPV_MM']) if 250 in fr else pend('NPV at 250 COP/L')} MM COP."),
+        ("Fruit price and supply. ", f"All fruit is priced at {_f(fruit_price, 0)} COP/kg, a reject-fruit price, "
+                                     f"although the plant buys {fruit_share:.0f} % of the harvest; buying that "
+                                     "share needs purchase agreements whose price is not yet known."),
+        ("Base-case analyses not yet run. ", "Several analyses exist only for the comparison or exploratory "
+                                             "designs and are marked in Sections 5.1–5.11: balance and layout "
+                                             "figures, the scale sweep, the demand map, the margin–GWP front, the "
+                                             "life-cycle inventory, the hot spots by section, the value retained "
+                                             "in the territory and the SuperPro verification."),
+    ):
+        if lim_tpl is not None:
+            new_el = copy.deepcopy(lim_tpl._p)
+            anchor66._p.addprevious(new_el)
+            newp = next(x for x in doc.paragraphs if x._p is new_el)
+            newp.runs[0].text = bold.strip()
+            newp.runs[1].text = " " + txt
+            for r in newp.runs[2:]:
+                r.text = ""
+        else:
+            ins.insert_p(anchor66, txt, bold_prefix=bold)
+
+    # 6.7 Trabajo futuro: primer punto nuevo con el mismo formato de lista
+    h67 = _find(doc, "6.7 ")
+    fw = [pmap.get(el) or next((x for x in doc.paragraphs if x._p is el), None) for el in _body_after_heading(doc, h67)]
+    fw = [q for q in fw if q is not None and q.text.strip()]
+    if fw:
+        new_el = copy.deepcopy(fw[0]._p)
+        fw[0]._p.addprevious(new_el)
+        newp = next(x for x in doc.paragraphs if x._p is new_el)
+        runs = newp.runs
+        if runs:
+            runs[0].text = "Base-case evidence. "
+            runs[0].bold = True
+            for r in runs[1:]:
+                r.text = ""
+            r2 = newp.add_run(
+                "A peel bromelain trial with Chocó cultivars and a price for crude bromelain; freight quotes and "
+                "off-take terms for bulk vinegar; a fruit-purchase agreement for most of the harvest; and the "
+                "base-case analyses still marked as pending in Sections 5.1–5.11.")
+            r2.bold = False
+
+    return pending
