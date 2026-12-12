@@ -298,7 +298,7 @@ def build_response_docx():
         ("52", "Sec. 5.12.2 (Hojas 6.5–20.7)", "Aceptado",
          "Se unificó la interpretación física con el Capítulo 2 (20.7 kg/t = 90% del máximo estequiométrico; 11.1 kg/t sobre azúcares libres; 6.5 kg/t como piso). Tras la reformulación este rendimiento ya no cambia el Caso Base, porque el jugo de hoja no se acetifica; la Sec. 5.12.2 se dedica ahora a la auditoría de la reformulación (Tabla 5.12.2)."),
         ("53", "Sec. 5.12.3 (Fiscal/BiB)", "Aceptado",
-         "Se explicó la diferencia entre 5,065 COP/bot (base legal DANE PVP sin IVA, Ley 1816 Art. 20, unificada en todo el documento) y 4,220 COP/bot (aproximación sobre precio fábrica); se desglosó la columna 'Classic / BiB / W1 (m³/yr)' haciendo visible los 375 m³ de BiB gravado; y se condicionó la protección fiscal al concepto vinculante DIAN (WP7)."),
+         "Se unificó el impuesto en una sola álgebra (Ec. 2.6 = Ec. 3.34): la Ley 1816, arts. 19–20, toma como base ad valórem el PVP sin IVA y sin el propio impuesto al consumo, lo que da 4,220 COP/bot en todo el documento (la cifra de 5,065 COP/bot dejaba el impuesto dentro de su propia base y se corrigió); se desglosó la columna 'Classic / BiB / W1 (m³/yr)' haciendo visible los 375 m³ de BiB gravado; y se condicionó la protección fiscal al concepto vinculante DIAN (WP7)."),
         ("54", "Sec. 5.12.4 (DES)", "Aceptado + Re-cómputo",
          f"Se definió el tope de 95 kW (capacidad nominal del grupo electrógeno dedicado de la planta), la regla 'Off-Peak Dispatch' y se aclaró que es un simulador Python DES propio inspirado en la metodología INOSIM (no software comercial). Convergencia IC95 verificada (Bloque N5): {des_str}."),
         ("55", "Sec. 5.12.5 (H1 gap)", "Aceptado + Re-cómputo",
