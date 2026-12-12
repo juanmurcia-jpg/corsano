@@ -15,6 +15,8 @@ visible PENDING_MARK, que la auditoría Gate 4 cuenta y reporta.
 import copy
 import re
 
+import hipotesis_textos as HT
+
 PENDING_MARK = "⟦PENDING"
 
 
@@ -288,6 +290,7 @@ def rewrite_chapters_5_6(doc, ins, db):
     n3 = db["N_revisor2_v4_campaign"]["N3_H2_flexibility"]
     n4 = db["N_revisor2_v4_campaign"]["N4_clean_carr_and_multiscale"]
     n5 = db["N_revisor2_v4_campaign"]["N5_mirr_and_des_conv"]
+    HY = HT.build(db)
     mga = db["L_mga_social_summary"]["base_no_spec"]
     h2 = db["H_stage2_dynamic"]["central_no_spec"]
     rv = {r["key"]: r for r in db["R_reformulation"]["variants"]}
@@ -630,8 +633,8 @@ def rewrite_chapters_5_6(doc, ins, db):
         f"{_s(pr['gwp_net_t'])} t CO₂e/year. "
         + pend("life-cycle inventory, contribution analysis and decomposition-factor sensitivity of the base case, "
                "equivalent to Tables 5.6.4a–b and Figure 5.12, not yet computed")
-        + " The two-stage stochastic program of Section 5.12.6 was solved for the exploratory portfolio only. "
-        + pend("value of the stochastic solution of the base case not yet computed"),
+        + f" The two-stage stochastic program of the base case (Table 5.12.9a) gives a value of the stochastic "
+        f"solution of at least {_f(HY['st']['VSS_lb_margin_MM'])} MM COP/year.",
     )
     ins.insert_p(
         a,
@@ -671,66 +674,95 @@ def rewrite_chapters_5_6(doc, ins, db):
 
     # ---- 5.9 ----
     a = open_section(9, "Primary base case: hypothesis tests")
+    _h1 = HY["h1"]
     ins.insert_p(
         a,
-        f"H1, simultaneous against sequential design. On the base case the order of the fractions decides the "
-        f"answer (Table 5.12.1b). The two orders that start with the pulp earn "
+        f"H1, simultaneous against sequential design. As first stated, H1 claimed that the simultaneous design "
+        f"outperforms all six sequential orders. On the base case {_h1['n_within']} of the six orders {'reaches' if _h1['n_within'] == 1 else 'reach'} the "
+        f"simultaneous margin within its {_h1['gap']:.2f} % optimality gap; the best order "
+        f"({_h1['best'].replace(' -> ', ', ')}) is {_h1['best_diff']:.3f} % below it, a difference the gap cannot "
+        f"resolve, so that statement is not supported (Table 5.12.1b). What the results do support is the refined "
+        f"H1 of Section 1.4, declared as a refinement made after the first results: the outcome of a sequential "
+        f"design depends on the order. The two orders that start with the pulp earn "
         f"{_f(min(r['margin_MM'] for r in pulp_first))}–{_f(max(r['margin_MM'] for r in pulp_first))} MM COP/year "
-        f"and end with {'negative NPV' if max(r['NPV_MM'] for r in pulp_first) < 0 else 'a lower NPV'} ({_s(min(r['NPV_MM'] for r in pulp_first))} and "
-        f"{_s(max(r['NPV_MM'] for r in pulp_first))} MM COP), with FCI of up to "
-        f"{_f(max(r['FCI_MM'] for r in pulp_first))} MM COP. The best "
-        f"order ({seq_best['order'].replace(' -> ', ', ')}) and the two-pass iteration reach the simultaneous design within the "
-        f"optimality gap (NPV {_s(seq_best['NPV_MM'])} and {_s(it2['NPV_MM'])} MM COP), and an expert "
-        f"heuristic loses money (NPV {_s(expert['NPV_MM'])} MM COP). Simultaneous design is never worse and "
-        f"protects against a wrong order, but a well-chosen sequence finds the same plant. Ignoring seasonality "
-        f"costs {s_mkt['loss_pct']:.2f} % of margin at the base R_mkt = {s_mkt['R_mkt_ratio']:.2f} and "
-        f"{s_cap['loss_pct']:.2f} % when capacity binds.",
+        f"and end with {'negative NPV' if max(r['NPV_MM'] for r in pulp_first) < 0 else 'a lower NPV'} "
+        f"({_s(min(r['NPV_MM'] for r in pulp_first))} and {_s(max(r['NPV_MM'] for r in pulp_first))} MM COP), "
+        f"with FCI of up to {_f(max(r['FCI_MM'] for r in pulp_first))} MM COP, and an expert heuristic ends at "
+        f"{_s(expert['NPV_MM'])} MM COP; which order is good is only known once the whole plant has been solved. "
+        f"Ignoring seasonality costs {s_mkt['loss_pct']:.2f} % of margin at the base R_mkt = "
+        f"{s_mkt['R_mkt_ratio']:.2f} and {s_cap['loss_pct']:.2f} % when capacity binds.",
     )
+    _h2 = HY["h2"]
+    _a2 = _h2["auto"]
     ins.insert_p(
         a,
-        f"H2, energy autonomy. The base design keeps its feasibility under ±{n3['nominal_delta_supply_pct']:.0f} % "
-        f"supply deviations with diesel backup and with full autonomy (Swaney–Grossmann index F = "
-        f"{n3['zni_diesel_backup_F']:.1f} in both). Full autonomy has a price: FCI "
-        f"{_f(n3['autonomy_100pct_base_FCI_MM'])} MM COP and NPV {_s(n3['autonomy_100pct_base_NPV_MM'])} MM COP. "
-        + pend("fossil-energy cap sweep of the base case, equivalent to Table 5.12.6, not yet computed"),
+        f"H2, energy autonomy. Capping fossil energy from {_f(_h2['base_GJ'], 0)} GJ/year to zero (Table 5.12.6) "
+        + (f"gives a full-autonomy NPV of {_s(_a2['NPV_MM'])} MM COP (FCI {_f(_a2['FCI_MM'])} MM COP, gap "
+           f"{_a2['gap_pct']:.2f} %) against {_s(tea['NPV_MM'])} MM COP for the base case. " if _a2.get("feasible")
+           else "becomes infeasible before full autonomy. ")
+        + (f"The bounds resolve the price: autonomy costs at least {_f(_h2['pen_lb'])} MM COP/year of margin. "
+           if _h2["resolved"] else "The margin difference is within the gaps, so the price is not resolved. ")
+        + f"With the flexibility index defined without truncation, {_h2['f_txt']}. "
+        + (f"{_h2['why_f']}. " if _h2.get("why_f") else "")
+        + f"Verdict: {HT.lc(_h2['verdict'])}.",
     )
+    _h3 = HY["h3"]
+    _fs = _h3["first"]
     ins.insert_p(
         a,
-        f"H3, net GWP. The economic optimum is already net negative on the MILP basis "
-        f"({_s(pr['gwp_net_t'])} t CO₂e/year against the decomposing baseline). "
-        + pend("margin–net GWP front of the base case, equivalent to Table 5.12.7, not yet computed"),
+        f"H3, net GWP. The economic optimum is already net negative on the MILP basis ({_s(pr['gwp_net_t'])} t "
+        f"CO₂e/year against the decomposing baseline) and the minimum-GWP design reaches "
+        f"{_s(_h3['gmin'], 0)} t CO₂e/year (Table 5.12.7). "
+        + (f"The first segment of the front abates {_f(_fs['abated_cap_t'], 0)} t CO₂e/year at an incumbent "
+           f"cost of {_f(_fs['mac_margin_COP_t'], 0)} COP/t, but the bounds of the solves only place it between "
+           f"{_f(_fs['mac_lo_COP_t'], 0)} and {_f(_fs['mac_hi_COP_t'], 0)} COP/t, so the comparison with "
+           f"250,000 COP/t (a threshold adopted as an assumption because no official source was found for it) is "
+           f"not resolved. " if _fs else "")
+        + f"Verdict: {HT.lc(_h3['verdict'])}.",
     )
+    _h4 = HY["h4"]
     ins.insert_p(
         a,
-        f"H4, minimum viable demand. The base case is viable only near its caps: production or demand 25 % "
-        f"lower gives an NPV of {_s(torn['Production / demand (mult)']['NPV_lo_MM'], 0)} MM COP, and prices "
-        f"{(1.0-mc['breakeven_price_mult'])*100:.1f} % lower bring it to zero. The demand map without "
-        f"specialties stored in the results (E_H4_demand_map, specialty share 0) does not reproduce the base "
-        f"case at its own caps (NPV −4,035.3 MM COP at 500,000 bottles and 3,000 m³ against "
-        f"{_s(tea['NPV_MM'])}), so it is not used here. "
-        + pend("wine × vinegar demand map of the base case, consistent with the base run, not yet computed"),
+        f"H4, demand against technology. On the 4 × 4 demand map of the base case (Table 5.12.5) the NPV spans "
+        f"{_f(_h4['span_dem'], 0)} MM COP and is positive in {_h4['n_pos']} of {_h4['n']} cells; the excise regimes "
+        f"span {_f(_h4['span_fis'], 0)} MM COP; the technology options are not selected at central prices and could add at most "
+        f"{_f(_h4['tech_bound'], 0)} MM COP of NPV by the dual bound of the base solve. Production "
+        f"or demand 25 % lower gives an NPV of {_s(torn['Production / demand (mult)']['NPV_lo_MM'], 0)} MM COP. "
+        + (f"The sign of the NPV is not resolved by the bound in {len(_h4['unres'])} cell(s). " if _h4["unres"] else "")
+        + f"Verdict: {HT.lc(_h4['verdict'])}.",
+    )
+    _st = HY["st"]
+    ins.insert_p(
+        a,
+        f"Two-stage stochastic program. With scenarios on fruit price, vinegar freight and bromelain price, "
+        f"{_st['n_moved']} of five scenario optima change the design; the value of the stochastic solution is at "
+        f"least {_f(_st['VSS_lb_margin_MM'])} MM COP/year and the expected value of perfect information at most "
+        f"{_f(_st['EVPI_ub_margin_MM'])} MM COP/year (Table 5.12.9a). By margin the base design is the stochastic "
+        f"choice; by expected NPV the {HT.lc(_st['best_npv_lab'])} is better by {_f(_st['npv_gain'])} MM COP. "
+        + ("All candidates have a negative expected NPV because the scenario set is one-sided (four adverse "
+           "scenarios, none favourable), so it works as a downside stress test." if _st["all_neg"] else ""),
     )
     close_base(a, 9)
 
     # ---- 5.10 ----
     a = open_section(10, "Primary base case: verdicts on H1–H4")
     vrows = [
-        ["H1. Simultaneous design outperforms sequential design",
-         "Partly supported",
-         f"Pulp-first orders: NPV {_s(min(r['NPV_MM'] for r in pulp_first), 0)} and "
-         f"{_s(max(r['NPV_MM'] for r in pulp_first), 0)}; best order and two-pass iteration match the "
-         f"simultaneous optimum; expert heuristic {_s(expert['NPV_MM'], 0)} (MM COP)"],
-        ["H2. Autonomy has a measurable price and the design is flexible",
-         "Supported",
-         f"F = {n3['zni_diesel_backup_F']:.1f}; full autonomy NPV {_s(n3['autonomy_100pct_base_NPV_MM'], 0)} "
-         f"against {_s(tea['NPV_MM'], 0)} MM COP"],
-        ["H3. Net GWP can be reduced to zero at a known cost",
-         "Not tested on the base case",
-         f"Economic optimum already at {_s(pr['gwp_net_t'], 0)} t CO₂e/year (MILP basis); front not computed"],
-        ["H4. A minimum viable demand exists",
-         "Supported, narrow",
-         f"Viable at the caps; NPV {_s(torn['Production / demand (mult)']['NPV_lo_MM'], 0)} MM COP at −25 % "
-         f"volume; P(NPV > 0) = {mc['P_pos']*100:.1f} %"],
+        ["H1 as first stated: simultaneous design outperforms all six sequential orders",
+         _h1["verdict_orig"], _h1["evidence"]],
+        ["H1 refined: the sequential result depends on the order, which is unknown before the simultaneous solve",
+         _h1["verdict_new"], _h1["evidence"]],
+        ["H2. Autonomy has a price larger than the gap and lowers F",
+         _h2["verdict"],
+         (f"Full autonomy NPV {_s(_a2['NPV_MM'], 0)} against {_s(tea['NPV_MM'], 0)} MM COP; " if _a2.get("feasible") else "")
+         + f"F = {_h2['Fd']:.2f} (diesel) and {_h2['Fa']:.2f} (autonomy)"],
+        ["H3. The front abates GHG below 250,000 COP/t CO₂e [S]",
+         _h3["verdict"],
+         f"First-segment cost {_f(_h3['first']['mac_margin_COP_t'], 0)} COP/t at the incumbent, bounds {_f(_h3['first']['mac_lo_COP_t'], 0)} to {_f(_h3['first']['mac_hi_COP_t'], 0)}; optimum {_s(_h3['g0'], 0)}, minimum "
+         f"{_s(_h3['gmin'], 0)} t CO₂e/year"],
+        ["H4. Demand and excise govern bankability more than technology",
+         _h4["verdict"],
+         f"Demand map span {_f(_h4['span_dem'], 0)}, excise span {_f(_h4['span_fis'], 0)} MM COP; "
+         f"NPV > 0 in {_h4['n_pos']} of {_h4['n']} cells; P(NPV > 0) = {mc['P_pos']*100:.1f} %"],
     ]
     ins.insert_table(a, "Table 5.10.0. Verdicts on the hypotheses for the primary base case.",
                      ["Hypothesis", "Verdict", "Evidence"], vrows)
@@ -985,11 +1017,11 @@ def rewrite_chapters_5_6(doc, ins, db):
                  f"bromelain, with FCI = {_f(tea['FCI_MM'])} MM COP. Its equipment is a 2 t/h front end and one "
                  f"shared press, flotation and SO₂, two 10 m³ wineries for pulp and peel juice, a 500 bottles/h "
                  f"line, a 10 m³ acetifier, carrageenan bromelain extraction, a flour dryer and a 100 kWt crown "
-                 f"boiler. The hypotheses come out as follows: H1 partly supported (simultaneous design is never "
-                 f"worse and protects against a wrong order, but the best sequence matches it); H2 supported "
-                 f"(F = {n3['zni_diesel_backup_F']:.1f}, autonomy priced at "
-                 f"{_f(tea['NPV_MM'] - n3['autonomy_100pct_base_NPV_MM'], 0)} MM COP of NPV); H3 not tested on "
-                 f"the base case beyond its net GWP; H4 supported with a narrow margin.",
+                 f"boiler. On this base case the hypotheses come out as follows: H1 as first stated is not supported "
+                 f"(the best sequential order matches the simultaneous plant within the gap), while the refined H1 "
+                 f"is supported (the sequential result depends on the order, from {_s(HY['h1']['npv_min'], 0)} to "
+                 f"{_s(HY['h1']['npv_max'], 0)} MM COP of NPV); H2 {HT.lc(HY['h2']['verdict'])}; H3 "
+                 f"{HT.lc(HY['h3']['verdict'])}; H4 {HT.lc(HY['h4']['verdict'])} (Table 5.10.0).",
                  bold_prefix="Objective 5: the Bajo Atrato biorefinery. ")
     ins.insert_p(anchor,
                  "Markets, the wine excise, vinegar freight and the bromelain yield and price now limit the "

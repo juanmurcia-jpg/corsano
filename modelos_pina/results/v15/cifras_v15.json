@@ -5105,5 +5105,3793 @@
       }
     },
     "reopt_time_limit_s": 400.0
+  },
+  "U_hipotesis_caso_base": {
+    "meta": {
+      "base": "A_core.central_no_spec",
+      "free_time_limit_s": 600.0,
+      "gap_target": 0.005,
+      "solver": "HiGHS"
+    },
+    "H1": {
+      "sim_margin_MM": 2733.22,
+      "sim_dual_MM": 2746.87,
+      "sim_gap_pct": 0.499,
+      "orders": [
+        {
+          "order": "pulp -> peel -> leaves",
+          "margin_MM": 2558.85,
+          "NPV_MM": 1466.7,
+          "gap_pct": 0.442,
+          "diff_vs_sim_MM": 174.37,
+          "diff_pct": 6.379,
+          "within_sim_gap": false
+        },
+        {
+          "order": "pulp -> leaves -> peel",
+          "margin_MM": 2576.39,
+          "NPV_MM": 1463.6,
+          "gap_pct": 0.671,
+          "diff_vs_sim_MM": 156.83,
+          "diff_pct": 5.738,
+          "within_sim_gap": false
+        },
+        {
+          "order": "peel -> pulp -> leaves",
+          "margin_MM": 2714.85,
+          "NPV_MM": 2842.1,
+          "gap_pct": 0.772,
+          "diff_vs_sim_MM": 18.37,
+          "diff_pct": 0.672,
+          "within_sim_gap": false
+        },
+        {
+          "order": "peel -> leaves -> pulp",
+          "margin_MM": 2732.59,
+          "NPV_MM": 3434.0,
+          "gap_pct": 0.057,
+          "diff_vs_sim_MM": 0.63,
+          "diff_pct": 0.023,
+          "within_sim_gap": true
+        },
+        {
+          "order": "leaves -> pulp -> peel",
+          "margin_MM": 2699.79,
+          "NPV_MM": 3271.6,
+          "gap_pct": 0.0,
+          "diff_vs_sim_MM": 33.43,
+          "diff_pct": 1.223,
+          "within_sim_gap": false
+        },
+        {
+          "order": "leaves -> peel -> pulp",
+          "margin_MM": 2714.66,
+          "NPV_MM": 2841.3,
+          "gap_pct": 0.918,
+          "diff_vs_sim_MM": 18.56,
+          "diff_pct": 0.679,
+          "within_sim_gap": false
+        }
+      ],
+      "n_within_gap": 1,
+      "best_order": "peel -> leaves -> pulp",
+      "best_diff_pct": 0.023,
+      "pulp_first_NPV_MM": [
+        1466.7,
+        1463.6
+      ],
+      "expert_NPV_MM": -1187.3,
+      "iterative_NPV_MM": 3435.2
+    },
+    "H2": {
+      "baseline_fossil_GJ": 5852.2,
+      "sweep": [
+        {
+          "status": "optimal",
+          "feasible": true,
+          "margin_MM": 2733.24,
+          "ledger_margin_MM": 2733.24,
+          "dual_MM": 2746.78,
+          "gap_pct": 0.496,
+          "FCI_MM": 21036.2,
+          "NPV_MM": 3436.4,
+          "MIRR_pct": 11.82,
+          "fruit_t": 5629.4,
+          "leaves_t": 0.0,
+          "wine_m3": 368.7,
+          "vinegar_m3": 3000.0,
+          "flour_t": 161.9,
+          "bromelain_kg": 4786.8,
+          "fossil_GJ": 5852.2,
+          "gwp_proc_t": 924.5,
+          "gwp_base_t": 1069.0,
+          "gwp_net_t": -144.5,
+          "sizes": {
+            "Frente": "2 t/h",
+            "Prensa": "2 t/h",
+            "Clarificación": "Flotación 1 m³/h",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "100 kg agua/h",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "500 bot/h",
+            "Bodega cáscara": "2×10 m³",
+            "Acetificador": "10 m³",
+            "Pretratamiento cáscara": "agua",
+            "Caldera de corona": "100 kWt",
+            "Tanques vino": "100 m³",
+            "Tanques vinagre": "300 m³",
+            "Enzima cáscara": "Carr+SD 1200 t/a"
+          },
+          "turno3": 0,
+          "design_changes": {},
+          "elapsed_s": 519.4,
+          "design": {
+            "Frente": "2 t/h",
+            "Prensa": "2 t/h",
+            "Prensa cáscara": "no",
+            "Decantadora": "no",
+            "Clarificación": "Flotación 1 m³/h",
+            "MF lías": "no",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "100 kg agua/h",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "500 bot/h",
+            "Bodega cáscara": "2×10 m³",
+            "Acetificador": "10 m³",
+            "Pretratamiento cáscara": "agua",
+            "Caldera de corona": "100 kWt",
+            "Tanques vino": "100 m³",
+            "Tanques vinagre": "300 m³",
+            "Extractora hojas": "no",
+            "Bodega etanol": "no",
+            "Destilación": "no",
+            "Digestor": "no",
+            "Motor biogás": "no",
+            "Módulo W1": "no",
+            "Módulo V1": "no",
+            "Módulo V2/V3": "no",
+            "Enzima cáscara": "Carr+SD 1200 t/a",
+            "Red Pinch": "no",
+            "Bomba de calor": "no",
+            "Secador bagazo": "no",
+            "Gasificador CHP": "no",
+            "Ácido cítrico": "no",
+            "Xantana": "no",
+            "Módulo corazón": "no",
+            "turno3": 0
+          },
+          "time_limit_s": 600.0,
+          "fossil_cut_pct": 0,
+          "cap_GJ": 5852.2
+        },
+        {
+          "status": "optimal",
+          "feasible": true,
+          "margin_MM": 2557.4,
+          "ledger_margin_MM": 2557.4,
+          "dual_MM": 2569.97,
+          "gap_pct": 0.491,
+          "FCI_MM": 21595.7,
+          "NPV_MM": 2695.3,
+          "MIRR_pct": 11.41,
+          "fruit_t": 4530.8,
+          "leaves_t": 726.7,
+          "wine_m3": 368.7,
+          "vinegar_m3": 3000.0,
+          "flour_t": 142.4,
+          "bromelain_kg": 3852.7,
+          "fossil_GJ": 4386.7,
+          "gwp_proc_t": 878.2,
+          "gwp_base_t": 998.4,
+          "gwp_net_t": -120.2,
+          "sizes": {
+            "Frente": "2 t/h",
+            "Prensa": "2 t/h",
+            "Clarificación": "Flotación 1 m³/h",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "100 kg agua/h",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "500 bot/h",
+            "Bodega cáscara": "2×10 m³",
+            "Acetificador": "10 m³",
+            "Pretratamiento cáscara": "agua",
+            "Caldera de corona": "100 kWt",
+            "Tanques vino": "100 m³",
+            "Tanques vinagre": "300 m³",
+            "Extractora hojas": "2 t/h",
+            "Enzima cáscara": "Carr+SD 1200 t/a"
+          },
+          "turno3": 0,
+          "design_changes": {
+            "Extractora hojas": [
+              "no",
+              "2 t/h"
+            ]
+          },
+          "elapsed_s": 411.0,
+          "design": {
+            "Frente": "2 t/h",
+            "Prensa": "2 t/h",
+            "Prensa cáscara": "no",
+            "Decantadora": "no",
+            "Clarificación": "Flotación 1 m³/h",
+            "MF lías": "no",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "100 kg agua/h",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "500 bot/h",
+            "Bodega cáscara": "2×10 m³",
+            "Acetificador": "10 m³",
+            "Pretratamiento cáscara": "agua",
+            "Caldera de corona": "100 kWt",
+            "Tanques vino": "100 m³",
+            "Tanques vinagre": "300 m³",
+            "Extractora hojas": "2 t/h",
+            "Bodega etanol": "no",
+            "Destilación": "no",
+            "Digestor": "no",
+            "Motor biogás": "no",
+            "Módulo W1": "no",
+            "Módulo V1": "no",
+            "Módulo V2/V3": "no",
+            "Enzima cáscara": "Carr+SD 1200 t/a",
+            "Red Pinch": "no",
+            "Bomba de calor": "no",
+            "Secador bagazo": "no",
+            "Gasificador CHP": "no",
+            "Ácido cítrico": "no",
+            "Xantana": "no",
+            "Módulo corazón": "no",
+            "turno3": 0
+          },
+          "time_limit_s": 600.0,
+          "fossil_cut_pct": 25,
+          "cap_GJ": 4389.1
+        },
+        {
+          "status": "optimal",
+          "feasible": true,
+          "margin_MM": 2168.66,
+          "ledger_margin_MM": 2168.66,
+          "dual_MM": 2178.9,
+          "gap_pct": 0.472,
+          "FCI_MM": 24012.3,
+          "NPV_MM": 798.3,
+          "MIRR_pct": 10.39,
+          "fruit_t": 5630.2,
+          "leaves_t": 2544.9,
+          "wine_m3": 368.7,
+          "vinegar_m3": 3000.0,
+          "flour_t": 161.9,
+          "bromelain_kg": 4787.5,
+          "fossil_GJ": 2801.5,
+          "gwp_proc_t": 921.8,
+          "gwp_base_t": 1552.5,
+          "gwp_net_t": -630.7,
+          "sizes": {
+            "Frente": "2 t/h",
+            "Prensa": "2 t/h",
+            "Clarificación": "Flotación 1 m³/h",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "100 kg agua/h",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "500 bot/h",
+            "Bodega cáscara": "2×10 m³",
+            "Acetificador": "10 m³",
+            "Pretratamiento cáscara": "agua",
+            "Caldera de corona": "100 kWt",
+            "Tanques vino": "100 m³",
+            "Tanques vinagre": "300 m³",
+            "Extractora hojas": "2 t/h",
+            "Enzima cáscara": "Carr+SD 1200 t/a",
+            "Secador bagazo": "50 kg agua/h",
+            "Gasificador CHP": "30 kWe"
+          },
+          "turno3": 0,
+          "design_changes": {
+            "Extractora hojas": [
+              "no",
+              "2 t/h"
+            ],
+            "Secador bagazo": [
+              "no",
+              "50 kg agua/h"
+            ],
+            "Gasificador CHP": [
+              "no",
+              "30 kWe"
+            ]
+          },
+          "elapsed_s": 484.4,
+          "design": {
+            "Frente": "2 t/h",
+            "Prensa": "2 t/h",
+            "Prensa cáscara": "no",
+            "Decantadora": "no",
+            "Clarificación": "Flotación 1 m³/h",
+            "MF lías": "no",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "100 kg agua/h",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "500 bot/h",
+            "Bodega cáscara": "2×10 m³",
+            "Acetificador": "10 m³",
+            "Pretratamiento cáscara": "agua",
+            "Caldera de corona": "100 kWt",
+            "Tanques vino": "100 m³",
+            "Tanques vinagre": "300 m³",
+            "Extractora hojas": "2 t/h",
+            "Bodega etanol": "no",
+            "Destilación": "no",
+            "Digestor": "no",
+            "Motor biogás": "no",
+            "Módulo W1": "no",
+            "Módulo V1": "no",
+            "Módulo V2/V3": "no",
+            "Enzima cáscara": "Carr+SD 1200 t/a",
+            "Red Pinch": "no",
+            "Bomba de calor": "no",
+            "Secador bagazo": "50 kg agua/h",
+            "Gasificador CHP": "30 kWe",
+            "Ácido cítrico": "no",
+            "Xantana": "no",
+            "Módulo corazón": "no",
+            "turno3": 0
+          },
+          "time_limit_s": 600.0,
+          "fossil_cut_pct": 50,
+          "cap_GJ": 2926.1
+        },
+        {
+          "status": "timelimit",
+          "feasible": true,
+          "margin_MM": 1969.98,
+          "ledger_margin_MM": 1969.98,
+          "dual_MM": 2828.85,
+          "gap_pct": 43.598,
+          "FCI_MM": 29622.5,
+          "NPV_MM": -803.2,
+          "MIRR_pct": 9.67,
+          "fruit_t": 5622.4,
+          "leaves_t": 6369.2,
+          "wine_m3": 368.7,
+          "vinegar_m3": 3000.0,
+          "flour_t": 161.9,
+          "bromelain_kg": 4780.9,
+          "fossil_GJ": 1245.3,
+          "gwp_proc_t": 1175.2,
+          "gwp_base_t": 2277.2,
+          "gwp_net_t": -1102.0,
+          "sizes": {
+            "Frente": "2 t/h",
+            "Prensa": "2 t/h",
+            "Clarificación": "Flotación 1 m³/h",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "100 kg agua/h",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "500 bot/h",
+            "Bodega cáscara": "2×10 m³",
+            "Acetificador": "10 m³",
+            "Pretratamiento cáscara": "agua",
+            "Tanques vino": "100 m³",
+            "Tanques vinagre": "300 m³",
+            "Extractora hojas": "2 t/h",
+            "Enzima cáscara": "Carr+SD 1200 t/a",
+            "Secador bagazo": "100 kg agua/h",
+            "Gasificador CHP": "80 kWe",
+            "Módulo corazón": "50 kg agua/h"
+          },
+          "turno3": 0,
+          "design_changes": {
+            "Caldera de corona": [
+              "100 kWt",
+              "no"
+            ],
+            "Extractora hojas": [
+              "no",
+              "2 t/h"
+            ],
+            "Secador bagazo": [
+              "no",
+              "100 kg agua/h"
+            ],
+            "Gasificador CHP": [
+              "no",
+              "80 kWe"
+            ],
+            "Módulo corazón": [
+              "no",
+              "50 kg agua/h"
+            ]
+          },
+          "elapsed_s": 600.5,
+          "design": {
+            "Frente": "2 t/h",
+            "Prensa": "2 t/h",
+            "Prensa cáscara": "no",
+            "Decantadora": "no",
+            "Clarificación": "Flotación 1 m³/h",
+            "MF lías": "no",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "100 kg agua/h",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "500 bot/h",
+            "Bodega cáscara": "2×10 m³",
+            "Acetificador": "10 m³",
+            "Pretratamiento cáscara": "agua",
+            "Caldera de corona": "no",
+            "Tanques vino": "100 m³",
+            "Tanques vinagre": "300 m³",
+            "Extractora hojas": "2 t/h",
+            "Bodega etanol": "no",
+            "Destilación": "no",
+            "Digestor": "no",
+            "Motor biogás": "no",
+            "Módulo W1": "no",
+            "Módulo V1": "no",
+            "Módulo V2/V3": "no",
+            "Enzima cáscara": "Carr+SD 1200 t/a",
+            "Red Pinch": "no",
+            "Bomba de calor": "no",
+            "Secador bagazo": "100 kg agua/h",
+            "Gasificador CHP": "80 kWe",
+            "Ácido cítrico": "no",
+            "Xantana": "no",
+            "Módulo corazón": "50 kg agua/h",
+            "turno3": 0
+          },
+          "time_limit_s": 600.0,
+          "fossil_cut_pct": 75,
+          "cap_GJ": 1463.0
+        },
+        {
+          "status": "timelimit",
+          "feasible": true,
+          "margin_MM": 2022.3,
+          "ledger_margin_MM": 2022.3,
+          "dual_MM": 2210.52,
+          "gap_pct": 9.307,
+          "FCI_MM": 25015.0,
+          "NPV_MM": 95.9,
+          "MIRR_pct": 10.05,
+          "fruit_t": 5520.8,
+          "leaves_t": 5573.4,
+          "wine_m3": 368.7,
+          "vinegar_m3": 3000.0,
+          "flour_t": 160.7,
+          "bromelain_kg": 4694.5,
+          "fossil_GJ": 583.7,
+          "gwp_proc_t": 1157.2,
+          "gwp_base_t": 2106.8,
+          "gwp_net_t": -949.6,
+          "sizes": {
+            "Frente": "2 t/h",
+            "Prensa": "2 t/h",
+            "Clarificación": "Flotación 1 m³/h",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "100 kg agua/h",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "500 bot/h",
+            "Bodega cáscara": "2×10 m³",
+            "Acetificador": "10 m³",
+            "Pretratamiento cáscara": "agua",
+            "Tanques vino": "100 m³",
+            "Tanques vinagre": "300 m³",
+            "Extractora hojas": "2 t/h",
+            "Enzima cáscara": "Carr+SD 1200 t/a",
+            "Bomba de calor": "25 kWt",
+            "Secador bagazo": "50 kg agua/h",
+            "Gasificador CHP": "80 kWe"
+          },
+          "turno3": 0,
+          "design_changes": {
+            "Caldera de corona": [
+              "100 kWt",
+              "no"
+            ],
+            "Extractora hojas": [
+              "no",
+              "2 t/h"
+            ],
+            "Bomba de calor": [
+              "no",
+              "25 kWt"
+            ],
+            "Secador bagazo": [
+              "no",
+              "50 kg agua/h"
+            ],
+            "Gasificador CHP": [
+              "no",
+              "80 kWe"
+            ]
+          },
+          "elapsed_s": 600.4,
+          "design": {
+            "Frente": "2 t/h",
+            "Prensa": "2 t/h",
+            "Prensa cáscara": "no",
+            "Decantadora": "no",
+            "Clarificación": "Flotación 1 m³/h",
+            "MF lías": "no",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "100 kg agua/h",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "500 bot/h",
+            "Bodega cáscara": "2×10 m³",
+            "Acetificador": "10 m³",
+            "Pretratamiento cáscara": "agua",
+            "Caldera de corona": "no",
+            "Tanques vino": "100 m³",
+            "Tanques vinagre": "300 m³",
+            "Extractora hojas": "2 t/h",
+            "Bodega etanol": "no",
+            "Destilación": "no",
+            "Digestor": "no",
+            "Motor biogás": "no",
+            "Módulo W1": "no",
+            "Módulo V1": "no",
+            "Módulo V2/V3": "no",
+            "Enzima cáscara": "Carr+SD 1200 t/a",
+            "Red Pinch": "no",
+            "Bomba de calor": "25 kWt",
+            "Secador bagazo": "50 kg agua/h",
+            "Gasificador CHP": "80 kWe",
+            "Ácido cítrico": "no",
+            "Xantana": "no",
+            "Módulo corazón": "no",
+            "turno3": 0
+          },
+          "time_limit_s": 600.0,
+          "fossil_cut_pct": 90,
+          "cap_GJ": 585.2
+        },
+        {
+          "status": "timelimit",
+          "feasible": true,
+          "margin_MM": 1747.96,
+          "ledger_margin_MM": 1747.96,
+          "dual_MM": 2159.75,
+          "gap_pct": 23.559,
+          "FCI_MM": 22279.5,
+          "NPV_MM": -517.9,
+          "MIRR_pct": 9.72,
+          "fruit_t": 4293.3,
+          "leaves_t": 5132.7,
+          "wine_m3": 368.7,
+          "vinegar_m3": 3000.0,
+          "flour_t": 135.0,
+          "bromelain_kg": 0.0,
+          "fossil_GJ": 0.0,
+          "gwp_proc_t": 1031.8,
+          "gwp_base_t": 1790.0,
+          "gwp_net_t": -758.1,
+          "sizes": {
+            "Frente": "2 t/h",
+            "Prensa": "2 t/h",
+            "Clarificación": "Flotación 0.5 m³/h",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "100 kg agua/h",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "500 bot/h",
+            "Bodega cáscara": "2×10 m³",
+            "Acetificador": "10 m³",
+            "Pretratamiento cáscara": "agua",
+            "Tanques vino": "100 m³",
+            "Tanques vinagre": "300 m³",
+            "Extractora hojas": "2 t/h",
+            "Bomba de calor": "25 kWt",
+            "Secador bagazo": "50 kg agua/h",
+            "Gasificador CHP": "80 kWe"
+          },
+          "turno3": 0,
+          "design_changes": {
+            "Clarificación": [
+              "Flotación 1 m³/h",
+              "Flotación 0.5 m³/h"
+            ],
+            "Caldera de corona": [
+              "100 kWt",
+              "no"
+            ],
+            "Extractora hojas": [
+              "no",
+              "2 t/h"
+            ],
+            "Enzima cáscara": [
+              "Carr+SD 1200 t/a",
+              "no"
+            ],
+            "Bomba de calor": [
+              "no",
+              "25 kWt"
+            ],
+            "Secador bagazo": [
+              "no",
+              "50 kg agua/h"
+            ],
+            "Gasificador CHP": [
+              "no",
+              "80 kWe"
+            ]
+          },
+          "elapsed_s": 600.5,
+          "design": {
+            "Frente": "2 t/h",
+            "Prensa": "2 t/h",
+            "Prensa cáscara": "no",
+            "Decantadora": "no",
+            "Clarificación": "Flotación 0.5 m³/h",
+            "MF lías": "no",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "100 kg agua/h",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "500 bot/h",
+            "Bodega cáscara": "2×10 m³",
+            "Acetificador": "10 m³",
+            "Pretratamiento cáscara": "agua",
+            "Caldera de corona": "no",
+            "Tanques vino": "100 m³",
+            "Tanques vinagre": "300 m³",
+            "Extractora hojas": "2 t/h",
+            "Bodega etanol": "no",
+            "Destilación": "no",
+            "Digestor": "no",
+            "Motor biogás": "no",
+            "Módulo W1": "no",
+            "Módulo V1": "no",
+            "Módulo V2/V3": "no",
+            "Enzima cáscara": "no",
+            "Red Pinch": "no",
+            "Bomba de calor": "25 kWt",
+            "Secador bagazo": "50 kg agua/h",
+            "Gasificador CHP": "80 kWe",
+            "Ácido cítrico": "no",
+            "Xantana": "no",
+            "Módulo corazón": "no",
+            "turno3": 0
+          },
+          "time_limit_s": 600.0,
+          "fossil_cut_pct": 100,
+          "cap_GJ": 0.0
+        }
+      ]
+    },
+    "H2_flex": {
+      "definition": "F = largest delta such that, for supply multipliers 1 -/+ 0.20 delta, the fixed design delivers at least 99 % of its nominal wine, bulk vinegar, flour and bromelain; delta searched in [0, 5] (5 = total supply loss).",
+      "diesel_backup": {
+        "F": 0.078,
+        "max_supply_loss_pct": 1.6,
+        "nominal_slate": {
+          "wine": 368.7,
+          "vinegar": 3000.0,
+          "flour": 162.0,
+          "bromelain": 4790.2
+        },
+        "nominal_NPV_MM": 3438.3,
+        "log": [
+          {
+            "delta": 0.0,
+            "supply_mult": 1.0,
+            "ok": true,
+            "slate_ratio": {
+              "wine": 1.0,
+              "vinegar": 1.0,
+              "flour": 1.0,
+              "bromelain": 1.0
+            }
+          },
+          {
+            "delta": 0.0,
+            "supply_mult": 1.0,
+            "ok": true,
+            "slate_ratio": {
+              "wine": 1.0,
+              "vinegar": 1.0,
+              "flour": 1.0,
+              "bromelain": 1.0
+            }
+          },
+          {
+            "delta": 5.0,
+            "supply_mult": 0.0,
+            "ok": false,
+            "slate_ratio": {
+              "wine": 0.0,
+              "vinegar": 0.0,
+              "flour": 0.0,
+              "bromelain": 0.0
+            }
+          },
+          {
+            "delta": 2.5,
+            "supply_mult": 0.5,
+            "ok": false,
+            "slate_ratio": {
+              "wine": 1.0,
+              "vinegar": 0.6686,
+              "flour": 0.5964,
+              "bromelain": 0.5455
+            }
+          },
+          {
+            "delta": 1.25,
+            "supply_mult": 0.75,
+            "ok": false,
+            "slate_ratio": {
+              "wine": 1.0,
+              "vinegar": 1.0,
+              "flour": 0.8938,
+              "bromelain": 0.8175
+            }
+          },
+          {
+            "delta": 0.625,
+            "supply_mult": 0.875,
+            "ok": false,
+            "slate_ratio": {
+              "wine": 1.0,
+              "vinegar": 1.0,
+              "flour": 0.9736,
+              "bromelain": 0.9338
+            }
+          },
+          {
+            "delta": 0.3125,
+            "supply_mult": 0.9375,
+            "ok": false,
+            "slate_ratio": {
+              "wine": 1.0,
+              "vinegar": 1.0,
+              "flour": 0.9878,
+              "bromelain": 0.9693
+            }
+          },
+          {
+            "delta": 0.1562,
+            "supply_mult": 0.9688,
+            "ok": false,
+            "slate_ratio": {
+              "wine": 1.0,
+              "vinegar": 1.0,
+              "flour": 0.994,
+              "bromelain": 0.9849
+            }
+          },
+          {
+            "delta": 0.0781,
+            "supply_mult": 0.9844,
+            "ok": true,
+            "slate_ratio": {
+              "wine": 1.0,
+              "vinegar": 1.0,
+              "flour": 0.9972,
+              "bromelain": 0.993
+            }
+          },
+          {
+            "delta": 0.0781,
+            "supply_mult": 1.0156,
+            "ok": true,
+            "slate_ratio": {
+              "wine": 1.0,
+              "vinegar": 1.0,
+              "flour": 1.0023,
+              "bromelain": 1.0059
+            }
+          },
+          {
+            "delta": 0.1172,
+            "supply_mult": 0.9766,
+            "ok": false,
+            "slate_ratio": {
+              "wine": 1.0,
+              "vinegar": 1.0,
+              "flour": 0.9954,
+              "bromelain": 0.9884
+            }
+          }
+        ]
+      },
+      "autonomy_100": {
+        "F": 1.211,
+        "max_supply_loss_pct": 24.2,
+        "nominal_slate": {
+          "wine": 368.7,
+          "vinegar": 3000.0,
+          "flour": 135.3,
+          "bromelain": 0.0
+        },
+        "nominal_NPV_MM": -514.0,
+        "log": [
+          {
+            "delta": 0.0,
+            "supply_mult": 1.0,
+            "ok": true,
+            "slate_ratio": {
+              "wine": 1.0,
+              "vinegar": 1.0,
+              "flour": 1.0,
+              "bromelain": 1.0
+            }
+          },
+          {
+            "delta": 0.0,
+            "supply_mult": 1.0,
+            "ok": true,
+            "slate_ratio": {
+              "wine": 1.0,
+              "vinegar": 1.0,
+              "flour": 1.0,
+              "bromelain": 1.0
+            }
+          },
+          {
+            "delta": 5.0,
+            "supply_mult": 0.0,
+            "ok": false,
+            "slate_ratio": {}
+          },
+          {
+            "delta": 2.5,
+            "supply_mult": 0.5,
+            "ok": false,
+            "slate_ratio": {
+              "wine": 1.0,
+              "vinegar": 0.6686,
+              "flour": 0.7141,
+              "bromelain": 1.0
+            }
+          },
+          {
+            "delta": 1.25,
+            "supply_mult": 0.75,
+            "ok": false,
+            "slate_ratio": {
+              "wine": 1.0,
+              "vinegar": 1.0,
+              "flour": 0.9875,
+              "bromelain": 1.0
+            }
+          },
+          {
+            "delta": 0.625,
+            "supply_mult": 0.875,
+            "ok": true,
+            "slate_ratio": {
+              "wine": 1.0,
+              "vinegar": 1.0,
+              "flour": 1.0,
+              "bromelain": 1.0
+            }
+          },
+          {
+            "delta": 0.625,
+            "supply_mult": 1.125,
+            "ok": true,
+            "slate_ratio": {
+              "wine": 1.0,
+              "vinegar": 1.0,
+              "flour": 1.0006,
+              "bromelain": 1.0
+            }
+          },
+          {
+            "delta": 0.9375,
+            "supply_mult": 0.8125,
+            "ok": true,
+            "slate_ratio": {
+              "wine": 1.0,
+              "vinegar": 1.0,
+              "flour": 1.0011,
+              "bromelain": 1.0
+            }
+          },
+          {
+            "delta": 0.9375,
+            "supply_mult": 1.1875,
+            "ok": true,
+            "slate_ratio": {
+              "wine": 1.0,
+              "vinegar": 1.0,
+              "flour": 1.0,
+              "bromelain": 1.0
+            }
+          },
+          {
+            "delta": 1.0938,
+            "supply_mult": 0.7812,
+            "ok": true,
+            "slate_ratio": {
+              "wine": 1.0,
+              "vinegar": 1.0,
+              "flour": 1.0007,
+              "bromelain": 1.0
+            }
+          },
+          {
+            "delta": 1.0938,
+            "supply_mult": 1.2188,
+            "ok": true,
+            "slate_ratio": {
+              "wine": 1.0,
+              "vinegar": 1.0,
+              "flour": 1.0,
+              "bromelain": 1.0
+            }
+          },
+          {
+            "delta": 1.1719,
+            "supply_mult": 0.7656,
+            "ok": true,
+            "slate_ratio": {
+              "wine": 1.0,
+              "vinegar": 1.0,
+              "flour": 0.9949,
+              "bromelain": 1.0
+            }
+          },
+          {
+            "delta": 1.1719,
+            "supply_mult": 1.2344,
+            "ok": true,
+            "slate_ratio": {
+              "wine": 1.0,
+              "vinegar": 1.0,
+              "flour": 1.0,
+              "bromelain": 1.0
+            }
+          },
+          {
+            "delta": 1.2109,
+            "supply_mult": 0.7578,
+            "ok": true,
+            "slate_ratio": {
+              "wine": 1.0,
+              "vinegar": 1.0,
+              "flour": 0.9906,
+              "bromelain": 1.0
+            }
+          },
+          {
+            "delta": 1.2109,
+            "supply_mult": 1.2422,
+            "ok": true,
+            "slate_ratio": {
+              "wine": 1.0,
+              "vinegar": 1.0,
+              "flour": 1.0,
+              "bromelain": 1.0
+            }
+          }
+        ]
+      }
+    },
+    "H3": {
+      "front": [
+        {
+          "frac": 0.0,
+          "status": "optimal",
+          "feasible": true,
+          "margin_MM": 2733.24,
+          "ledger_margin_MM": 2733.24,
+          "dual_MM": 2746.78,
+          "gap_pct": 0.496,
+          "FCI_MM": 21036.2,
+          "NPV_MM": 3436.4,
+          "MIRR_pct": 11.82,
+          "fruit_t": 5629.4,
+          "leaves_t": 0.0,
+          "wine_m3": 368.7,
+          "vinegar_m3": 3000.0,
+          "flour_t": 161.9,
+          "bromelain_kg": 4786.8,
+          "fossil_GJ": 5852.2,
+          "gwp_proc_t": 924.5,
+          "gwp_base_t": 1069.0,
+          "gwp_net_t": -144.5,
+          "sizes": {
+            "Frente": "2 t/h",
+            "Prensa": "2 t/h",
+            "Clarificación": "Flotación 1 m³/h",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "100 kg agua/h",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "500 bot/h",
+            "Bodega cáscara": "2×10 m³",
+            "Acetificador": "10 m³",
+            "Pretratamiento cáscara": "agua",
+            "Caldera de corona": "100 kWt",
+            "Tanques vino": "100 m³",
+            "Tanques vinagre": "300 m³",
+            "Enzima cáscara": "Carr+SD 1200 t/a"
+          },
+          "turno3": 0,
+          "design_changes": {},
+          "elapsed_s": 522.8,
+          "design": {
+            "Frente": "2 t/h",
+            "Prensa": "2 t/h",
+            "Prensa cáscara": "no",
+            "Decantadora": "no",
+            "Clarificación": "Flotación 1 m³/h",
+            "MF lías": "no",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "100 kg agua/h",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "500 bot/h",
+            "Bodega cáscara": "2×10 m³",
+            "Acetificador": "10 m³",
+            "Pretratamiento cáscara": "agua",
+            "Caldera de corona": "100 kWt",
+            "Tanques vino": "100 m³",
+            "Tanques vinagre": "300 m³",
+            "Extractora hojas": "no",
+            "Bodega etanol": "no",
+            "Destilación": "no",
+            "Digestor": "no",
+            "Motor biogás": "no",
+            "Módulo W1": "no",
+            "Módulo V1": "no",
+            "Módulo V2/V3": "no",
+            "Enzima cáscara": "Carr+SD 1200 t/a",
+            "Red Pinch": "no",
+            "Bomba de calor": "no",
+            "Secador bagazo": "no",
+            "Gasificador CHP": "no",
+            "Ácido cítrico": "no",
+            "Xantana": "no",
+            "Módulo corazón": "no",
+            "turno3": 0
+          },
+          "time_limit_s": 600.0
+        },
+        {
+          "frac": 0.25,
+          "gwp_cap_t": -1645.3,
+          "status": "timelimit",
+          "feasible": true,
+          "margin_MM": 1724.39,
+          "ledger_margin_MM": 1724.39,
+          "dual_MM": 2923.93,
+          "gap_pct": 69.563,
+          "FCI_MM": 34354.0,
+          "NPV_MM": -3609.0,
+          "MIRR_pct": 8.71,
+          "fruit_t": 6146.0,
+          "leaves_t": 7304.3,
+          "wine_m3": 368.7,
+          "vinegar_m3": 3000.0,
+          "flour_t": 215.7,
+          "bromelain_kg": 5226.1,
+          "fossil_GJ": 609.8,
+          "gwp_proc_t": 598.0,
+          "gwp_base_t": 2554.2,
+          "gwp_net_t": -1956.3,
+          "sizes": {
+            "Frente": "2 t/h",
+            "Prensa": "1 t/h",
+            "Prensa cáscara": "1 t/h",
+            "Clarificación": "MF 20 m²",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "200 kg agua/h",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "500 bot/h",
+            "Bodega cáscara": "2×10 m³",
+            "Acetificador": "10 m³",
+            "Pretratamiento cáscara": "agua",
+            "Caldera de corona": "100 kWt",
+            "Tanques vino": "100 m³",
+            "Tanques vinagre": "300 m³",
+            "Extractora hojas": "2 t/h",
+            "Bodega etanol": "2×10 m³",
+            "Destilación": "25 L/h",
+            "Enzima cáscara": "Carr+SD 1200 t/a",
+            "Secador bagazo": "100 kg agua/h",
+            "Gasificador CHP": "80 kWe",
+            "Módulo corazón": "25 kg agua/h"
+          },
+          "turno3": 1,
+          "design_changes": {
+            "Prensa": [
+              "2 t/h",
+              "1 t/h"
+            ],
+            "Prensa cáscara": [
+              "no",
+              "1 t/h"
+            ],
+            "Clarificación": [
+              "Flotación 1 m³/h",
+              "MF 20 m²"
+            ],
+            "Secador": [
+              "100 kg agua/h",
+              "200 kg agua/h"
+            ],
+            "Extractora hojas": [
+              "no",
+              "2 t/h"
+            ],
+            "Bodega etanol": [
+              "no",
+              "2×10 m³"
+            ],
+            "Destilación": [
+              "no",
+              "25 L/h"
+            ],
+            "Secador bagazo": [
+              "no",
+              "100 kg agua/h"
+            ],
+            "Gasificador CHP": [
+              "no",
+              "80 kWe"
+            ],
+            "Módulo corazón": [
+              "no",
+              "25 kg agua/h"
+            ]
+          },
+          "elapsed_s": 600.5,
+          "design": {
+            "Frente": "2 t/h",
+            "Prensa": "1 t/h",
+            "Prensa cáscara": "1 t/h",
+            "Decantadora": "no",
+            "Clarificación": "MF 20 m²",
+            "MF lías": "no",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "200 kg agua/h",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "500 bot/h",
+            "Bodega cáscara": "2×10 m³",
+            "Acetificador": "10 m³",
+            "Pretratamiento cáscara": "agua",
+            "Caldera de corona": "100 kWt",
+            "Tanques vino": "100 m³",
+            "Tanques vinagre": "300 m³",
+            "Extractora hojas": "2 t/h",
+            "Bodega etanol": "2×10 m³",
+            "Destilación": "25 L/h",
+            "Digestor": "no",
+            "Motor biogás": "no",
+            "Módulo W1": "no",
+            "Módulo V1": "no",
+            "Módulo V2/V3": "no",
+            "Enzima cáscara": "Carr+SD 1200 t/a",
+            "Red Pinch": "no",
+            "Bomba de calor": "no",
+            "Secador bagazo": "100 kg agua/h",
+            "Gasificador CHP": "80 kWe",
+            "Ácido cítrico": "no",
+            "Xantana": "no",
+            "Módulo corazón": "25 kg agua/h",
+            "turno3": 1
+          },
+          "time_limit_s": 600.0
+        },
+        {
+          "frac": 0.5,
+          "gwp_cap_t": -3146.2,
+          "status": "timelimit",
+          "feasible": true,
+          "margin_MM": 1250.28,
+          "ledger_margin_MM": 1250.28,
+          "dual_MM": 1968.42,
+          "gap_pct": 57.438,
+          "FCI_MM": 37967.9,
+          "NPV_MM": -4786.3,
+          "MIRR_pct": 8.41,
+          "fruit_t": 5794.0,
+          "leaves_t": 15923.0,
+          "wine_m3": 368.7,
+          "vinegar_m3": 3000.0,
+          "flour_t": 182.1,
+          "bromelain_kg": 4601.9,
+          "fossil_GJ": 956.8,
+          "gwp_proc_t": 977.8,
+          "gwp_base_t": 4124.0,
+          "gwp_net_t": -3146.2,
+          "sizes": {
+            "Frente": "2 t/h",
+            "Prensa": "1 t/h",
+            "Prensa cáscara": "1 t/h",
+            "Clarificación": "Flotación 1 m³/h",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "200 kg agua/h",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "500 bot/h",
+            "Bodega cáscara": "2×10 m³",
+            "Acetificador": "10 m³",
+            "Pretratamiento cáscara": "agua",
+            "Caldera de corona": "300 kWt",
+            "Tanques vino": "100 m³",
+            "Tanques vinagre": "300 m³",
+            "Extractora hojas": "5 t/h",
+            "Bodega etanol": "4×10 m³",
+            "Destilación": "50 L/h",
+            "Enzima cáscara": "Carr+SD 1200 t/a",
+            "Secador bagazo": "100 kg agua/h",
+            "Gasificador CHP": "100 kWe",
+            "Módulo corazón": "50 kg agua/h"
+          },
+          "turno3": 0,
+          "design_changes": {
+            "Prensa": [
+              "2 t/h",
+              "1 t/h"
+            ],
+            "Prensa cáscara": [
+              "no",
+              "1 t/h"
+            ],
+            "Secador": [
+              "100 kg agua/h",
+              "200 kg agua/h"
+            ],
+            "Caldera de corona": [
+              "100 kWt",
+              "300 kWt"
+            ],
+            "Extractora hojas": [
+              "no",
+              "5 t/h"
+            ],
+            "Bodega etanol": [
+              "no",
+              "4×10 m³"
+            ],
+            "Destilación": [
+              "no",
+              "50 L/h"
+            ],
+            "Secador bagazo": [
+              "no",
+              "100 kg agua/h"
+            ],
+            "Gasificador CHP": [
+              "no",
+              "100 kWe"
+            ],
+            "Módulo corazón": [
+              "no",
+              "50 kg agua/h"
+            ]
+          },
+          "elapsed_s": 600.5,
+          "design": {
+            "Frente": "2 t/h",
+            "Prensa": "1 t/h",
+            "Prensa cáscara": "1 t/h",
+            "Decantadora": "no",
+            "Clarificación": "Flotación 1 m³/h",
+            "MF lías": "no",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "200 kg agua/h",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "500 bot/h",
+            "Bodega cáscara": "2×10 m³",
+            "Acetificador": "10 m³",
+            "Pretratamiento cáscara": "agua",
+            "Caldera de corona": "300 kWt",
+            "Tanques vino": "100 m³",
+            "Tanques vinagre": "300 m³",
+            "Extractora hojas": "5 t/h",
+            "Bodega etanol": "4×10 m³",
+            "Destilación": "50 L/h",
+            "Digestor": "no",
+            "Motor biogás": "no",
+            "Módulo W1": "no",
+            "Módulo V1": "no",
+            "Módulo V2/V3": "no",
+            "Enzima cáscara": "Carr+SD 1200 t/a",
+            "Red Pinch": "no",
+            "Bomba de calor": "no",
+            "Secador bagazo": "100 kg agua/h",
+            "Gasificador CHP": "100 kWe",
+            "Ácido cítrico": "no",
+            "Xantana": "no",
+            "Módulo corazón": "50 kg agua/h",
+            "turno3": 0
+          },
+          "time_limit_s": 600.0
+        },
+        {
+          "frac": 0.75,
+          "gwp_cap_t": -4647.0,
+          "status": "timelimit",
+          "feasible": true,
+          "margin_MM": 663.23,
+          "ledger_margin_MM": 663.23,
+          "dual_MM": 1891.01,
+          "gap_pct": 185.122,
+          "FCI_MM": 41722.2,
+          "NPV_MM": -8871.9,
+          "MIRR_pct": 7.25,
+          "fruit_t": 6146.0,
+          "leaves_t": 32468.7,
+          "wine_m3": 368.7,
+          "vinegar_m3": 3000.0,
+          "flour_t": 215.7,
+          "bromelain_kg": 5226.1,
+          "fossil_GJ": 5209.9,
+          "gwp_proc_t": 2685.9,
+          "gwp_base_t": 7332.9,
+          "gwp_net_t": -4647.0,
+          "sizes": {
+            "Frente": "2 t/h",
+            "Prensa": "1 t/h",
+            "Prensa cáscara": "1 t/h",
+            "Clarificación": "MF 20 m²",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "200 kg agua/h",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "500 bot/h",
+            "Bodega cáscara": "2×10 m³",
+            "Acetificador": "10 m³",
+            "Pretratamiento cáscara": "agua",
+            "Caldera de corona": "300 kWt",
+            "Tanques vino": "100 m³",
+            "Tanques vinagre": "300 m³",
+            "Extractora hojas": "10 t/h",
+            "Bodega etanol": "8×10 m³",
+            "Destilación": "100 L/h",
+            "Enzima cáscara": "Carr+SD 1200 t/a",
+            "Secador bagazo": "200 kg agua/h",
+            "Gasificador CHP": "100 kWe",
+            "Módulo corazón": "25 kg agua/h"
+          },
+          "turno3": 1,
+          "design_changes": {
+            "Prensa": [
+              "2 t/h",
+              "1 t/h"
+            ],
+            "Prensa cáscara": [
+              "no",
+              "1 t/h"
+            ],
+            "Clarificación": [
+              "Flotación 1 m³/h",
+              "MF 20 m²"
+            ],
+            "Secador": [
+              "100 kg agua/h",
+              "200 kg agua/h"
+            ],
+            "Caldera de corona": [
+              "100 kWt",
+              "300 kWt"
+            ],
+            "Extractora hojas": [
+              "no",
+              "10 t/h"
+            ],
+            "Bodega etanol": [
+              "no",
+              "8×10 m³"
+            ],
+            "Destilación": [
+              "no",
+              "100 L/h"
+            ],
+            "Secador bagazo": [
+              "no",
+              "200 kg agua/h"
+            ],
+            "Gasificador CHP": [
+              "no",
+              "100 kWe"
+            ],
+            "Módulo corazón": [
+              "no",
+              "25 kg agua/h"
+            ]
+          },
+          "elapsed_s": 600.5,
+          "design": {
+            "Frente": "2 t/h",
+            "Prensa": "1 t/h",
+            "Prensa cáscara": "1 t/h",
+            "Decantadora": "no",
+            "Clarificación": "MF 20 m²",
+            "MF lías": "no",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "200 kg agua/h",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "500 bot/h",
+            "Bodega cáscara": "2×10 m³",
+            "Acetificador": "10 m³",
+            "Pretratamiento cáscara": "agua",
+            "Caldera de corona": "300 kWt",
+            "Tanques vino": "100 m³",
+            "Tanques vinagre": "300 m³",
+            "Extractora hojas": "10 t/h",
+            "Bodega etanol": "8×10 m³",
+            "Destilación": "100 L/h",
+            "Digestor": "no",
+            "Motor biogás": "no",
+            "Módulo W1": "no",
+            "Módulo V1": "no",
+            "Módulo V2/V3": "no",
+            "Enzima cáscara": "Carr+SD 1200 t/a",
+            "Red Pinch": "no",
+            "Bomba de calor": "no",
+            "Secador bagazo": "200 kg agua/h",
+            "Gasificador CHP": "100 kWe",
+            "Ácido cítrico": "no",
+            "Xantana": "no",
+            "Módulo corazón": "25 kg agua/h",
+            "turno3": 1
+          },
+          "time_limit_s": 600.0
+        },
+        {
+          "frac": 1.0,
+          "status": "optimal",
+          "feasible": true,
+          "margin_MM": -6147.85,
+          "ledger_margin_MM": -6300.64,
+          "dual_MM": -6155.26,
+          "gap_pct": 0.121,
+          "FCI_MM": 48940.1,
+          "NPV_MM": -44503.1,
+          "MIRR_pct": -13.9,
+          "fruit_t": 6146.0,
+          "leaves_t": 32468.7,
+          "wine_m3": 0.0,
+          "vinegar_m3": 2944.7,
+          "flour_t": 150.2,
+          "bromelain_kg": 0.0,
+          "fossil_GJ": 0.0,
+          "gwp_proc_t": 1185.1,
+          "gwp_base_t": 7332.9,
+          "gwp_net_t": -6147.9,
+          "sizes": {
+            "Frente": "3 t/h",
+            "Prensa": "1 t/h",
+            "Decantadora": "1 t/h",
+            "Clarificación": "Flotación 1 m³/h",
+            "MF lías": "5 m²",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "100 kg agua/h",
+            "Almacén de mosto": "400 m³",
+            "Acetificador": "15 m³",
+            "Pretratamiento cáscara": "cal 0,1 %",
+            "Caldera de corona": "300 kWt",
+            "Tanques vinagre": "300 m³",
+            "Extractora hojas": "10 t/h",
+            "Bodega etanol": "8×10 m³",
+            "Destilación": "50 L/h",
+            "Digestor": "1000 m³",
+            "Motor biogás": "100 kWe",
+            "Secador bagazo": "300 kg agua/h",
+            "Gasificador CHP": "100 kWe",
+            "Módulo corazón": "50 kg agua/h"
+          },
+          "turno3": 1,
+          "design_changes": {
+            "Frente": [
+              "2 t/h",
+              "3 t/h"
+            ],
+            "Prensa": [
+              "2 t/h",
+              "1 t/h"
+            ],
+            "Decantadora": [
+              "no",
+              "1 t/h"
+            ],
+            "MF lías": [
+              "no",
+              "5 m²"
+            ],
+            "Almacén de mosto": [
+              "10 m³",
+              "400 m³"
+            ],
+            "Embotelladora": [
+              "500 bot/h",
+              "no"
+            ],
+            "Bodega cáscara": [
+              "2×10 m³",
+              "no"
+            ],
+            "Acetificador": [
+              "10 m³",
+              "15 m³"
+            ],
+            "Pretratamiento cáscara": [
+              "agua",
+              "cal 0,1 %"
+            ],
+            "Caldera de corona": [
+              "100 kWt",
+              "300 kWt"
+            ],
+            "Tanques vino": [
+              "100 m³",
+              "no"
+            ],
+            "Extractora hojas": [
+              "no",
+              "10 t/h"
+            ],
+            "Bodega etanol": [
+              "no",
+              "8×10 m³"
+            ],
+            "Destilación": [
+              "no",
+              "50 L/h"
+            ],
+            "Digestor": [
+              "no",
+              "1000 m³"
+            ],
+            "Motor biogás": [
+              "no",
+              "100 kWe"
+            ],
+            "Enzima cáscara": [
+              "Carr+SD 1200 t/a",
+              "no"
+            ],
+            "Secador bagazo": [
+              "no",
+              "300 kg agua/h"
+            ],
+            "Gasificador CHP": [
+              "no",
+              "100 kWe"
+            ],
+            "Módulo corazón": [
+              "no",
+              "50 kg agua/h"
+            ]
+          },
+          "elapsed_s": 295.9,
+          "design": {
+            "Frente": "3 t/h",
+            "Prensa": "1 t/h",
+            "Prensa cáscara": "no",
+            "Decantadora": "1 t/h",
+            "Clarificación": "Flotación 1 m³/h",
+            "MF lías": "5 m²",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "100 kg agua/h",
+            "Almacén de mosto": "400 m³",
+            "Embotelladora": "no",
+            "Bodega cáscara": "no",
+            "Acetificador": "15 m³",
+            "Pretratamiento cáscara": "cal 0,1 %",
+            "Caldera de corona": "300 kWt",
+            "Tanques vino": "no",
+            "Tanques vinagre": "300 m³",
+            "Extractora hojas": "10 t/h",
+            "Bodega etanol": "8×10 m³",
+            "Destilación": "50 L/h",
+            "Digestor": "1000 m³",
+            "Motor biogás": "100 kWe",
+            "Módulo W1": "no",
+            "Módulo V1": "no",
+            "Módulo V2/V3": "no",
+            "Enzima cáscara": "no",
+            "Red Pinch": "no",
+            "Bomba de calor": "no",
+            "Secador bagazo": "300 kg agua/h",
+            "Gasificador CHP": "100 kWe",
+            "Ácido cítrico": "no",
+            "Xantana": "no",
+            "Módulo corazón": "50 kg agua/h",
+            "turno3": 1
+          },
+          "time_limit_s": 600.0
+        }
+      ],
+      "segments": [
+        {
+          "frm": 0.0,
+          "to": 0.25,
+          "abated_t": 1811.8,
+          "mac_margin_COP_t": 556822.0,
+          "mac_npv_COP_t": 632855.0,
+          "gap_pct_max": 69.563
+        },
+        {
+          "frm": 0.25,
+          "to": 0.5,
+          "abated_t": 1189.9,
+          "mac_margin_COP_t": 398445.0,
+          "mac_npv_COP_t": 161022.0,
+          "gap_pct_max": 69.563
+        },
+        {
+          "frm": 0.5,
+          "to": 0.75,
+          "abated_t": 1500.8,
+          "mac_margin_COP_t": 391158.0,
+          "mac_npv_COP_t": 443039.0,
+          "gap_pct_max": 185.122
+        },
+        {
+          "frm": 0.75,
+          "to": 1.0,
+          "abated_t": 1500.9,
+          "mac_margin_COP_t": 4639796.0,
+          "mac_npv_COP_t": 3863558.0,
+          "gap_pct_max": 185.122
+        }
+      ],
+      "crf": 0.16275,
+      "decomp_sensitivity": [
+        {
+          "label": "Low anaerobic fraction (90 kg/t)",
+          "ef_kg_t": 90.0,
+          "gwp_proc_t": 854.6,
+          "gwp_base_t": 507.0,
+          "gwp_net_t": 347.6
+        },
+        {
+          "label": "Central field decomposition (190 kg/t)",
+          "ef_kg_t": 189.9,
+          "gwp_proc_t": 924.6,
+          "gwp_base_t": 1069.8,
+          "gwp_net_t": -145.1
+        },
+        {
+          "label": "High wet-tropical anaerobic (290 kg/t)",
+          "ef_kg_t": 290.0,
+          "gwp_proc_t": 994.8,
+          "gwp_base_t": 1633.7,
+          "gwp_net_t": -638.9
+        },
+        {
+          "label": "Open-burning counterfactual (115 kg/t non-CO2)",
+          "ef_kg_t": 115.0,
+          "gwp_proc_t": 872.2,
+          "gwp_base_t": 647.8,
+          "gwp_net_t": 224.3
+        }
+      ]
+    },
+    "H4": {
+      "grid": [
+        {
+          "wine_bottles": 250000,
+          "vin_m3": 0,
+          "status": "optimal",
+          "feasible": true,
+          "margin_MM": -614.65,
+          "ledger_margin_MM": -614.65,
+          "dual_MM": -614.65,
+          "gap_pct": 0.0,
+          "FCI_MM": 2532.1,
+          "NPV_MM": -5708.3,
+          "MIRR_pct": null,
+          "fruit_t": 0.0,
+          "leaves_t": -0.0,
+          "wine_m3": -0.0,
+          "vinegar_m3": 0.0,
+          "flour_t": 0.0,
+          "bromelain_kg": 0.0,
+          "fossil_GJ": -0.0,
+          "gwp_proc_t": -0.0,
+          "gwp_base_t": -0.0,
+          "gwp_net_t": -0.0,
+          "sizes": {
+            "Frente": "1 t/h",
+            "Prensa": "1 t/h",
+            "Clarificación": "Flotación 0.5 m³/h",
+            "Estabilización": "SO2",
+            "Almacén de mosto": "10 m³",
+            "Pretratamiento cáscara": "agua"
+          },
+          "turno3": 0,
+          "design_changes": {
+            "Frente": [
+              "2 t/h",
+              "1 t/h"
+            ],
+            "Prensa": [
+              "2 t/h",
+              "1 t/h"
+            ],
+            "Clarificación": [
+              "Flotación 1 m³/h",
+              "Flotación 0.5 m³/h"
+            ],
+            "Bodega": [
+              "2×10 m³",
+              "no"
+            ],
+            "Secador": [
+              "100 kg agua/h",
+              "no"
+            ],
+            "Embotelladora": [
+              "500 bot/h",
+              "no"
+            ],
+            "Bodega cáscara": [
+              "2×10 m³",
+              "no"
+            ],
+            "Acetificador": [
+              "10 m³",
+              "no"
+            ],
+            "Caldera de corona": [
+              "100 kWt",
+              "no"
+            ],
+            "Tanques vino": [
+              "100 m³",
+              "no"
+            ],
+            "Tanques vinagre": [
+              "300 m³",
+              "no"
+            ],
+            "Enzima cáscara": [
+              "Carr+SD 1200 t/a",
+              "no"
+            ]
+          },
+          "elapsed_s": 7.4,
+          "design": {
+            "Frente": "1 t/h",
+            "Prensa": "1 t/h",
+            "Prensa cáscara": "no",
+            "Decantadora": "no",
+            "Clarificación": "Flotación 0.5 m³/h",
+            "MF lías": "no",
+            "Estabilización": "SO2",
+            "Bodega": "no",
+            "Secador": "no",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "no",
+            "Bodega cáscara": "no",
+            "Acetificador": "no",
+            "Pretratamiento cáscara": "agua",
+            "Caldera de corona": "no",
+            "Tanques vino": "no",
+            "Tanques vinagre": "no",
+            "Extractora hojas": "no",
+            "Bodega etanol": "no",
+            "Destilación": "no",
+            "Digestor": "no",
+            "Motor biogás": "no",
+            "Módulo W1": "no",
+            "Módulo V1": "no",
+            "Módulo V2/V3": "no",
+            "Enzima cáscara": "no",
+            "Red Pinch": "no",
+            "Bomba de calor": "no",
+            "Secador bagazo": "no",
+            "Gasificador CHP": "no",
+            "Ácido cítrico": "no",
+            "Xantana": "no",
+            "Módulo corazón": "no",
+            "turno3": 0
+          },
+          "time_limit_s": 600.0
+        },
+        {
+          "wine_bottles": 250000,
+          "vin_m3": 1500,
+          "status": "optimal",
+          "feasible": true,
+          "margin_MM": -72.0,
+          "ledger_margin_MM": -72.0,
+          "dual_MM": -71.78,
+          "gap_pct": 0.306,
+          "FCI_MM": 15434.6,
+          "NPV_MM": -7050.4,
+          "MIRR_pct": 3.36,
+          "fruit_t": 2431.6,
+          "leaves_t": -0.0,
+          "wine_m3": 184.3,
+          "vinegar_m3": 1500.0,
+          "flour_t": 76.4,
+          "bromelain_kg": 1961.5,
+          "fossil_GJ": 3684.8,
+          "gwp_proc_t": 566.1,
+          "gwp_base_t": 461.8,
+          "gwp_net_t": 104.4,
+          "sizes": {
+            "Frente": "1 t/h",
+            "Prensa": "1 t/h",
+            "Clarificación": "Flotación 0.5 m³/h",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "50 kg agua/h",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "500 bot/h",
+            "Bodega cáscara": "2×10 m³",
+            "Acetificador": "5 m³",
+            "Pretratamiento cáscara": "agua",
+            "Tanques vino": "50 m³",
+            "Tanques vinagre": "200 m³",
+            "Enzima cáscara": "Carr+SD 400 t/a"
+          },
+          "turno3": 0,
+          "design_changes": {
+            "Frente": [
+              "2 t/h",
+              "1 t/h"
+            ],
+            "Prensa": [
+              "2 t/h",
+              "1 t/h"
+            ],
+            "Clarificación": [
+              "Flotación 1 m³/h",
+              "Flotación 0.5 m³/h"
+            ],
+            "Secador": [
+              "100 kg agua/h",
+              "50 kg agua/h"
+            ],
+            "Acetificador": [
+              "10 m³",
+              "5 m³"
+            ],
+            "Caldera de corona": [
+              "100 kWt",
+              "no"
+            ],
+            "Tanques vino": [
+              "100 m³",
+              "50 m³"
+            ],
+            "Tanques vinagre": [
+              "300 m³",
+              "200 m³"
+            ],
+            "Enzima cáscara": [
+              "Carr+SD 1200 t/a",
+              "Carr+SD 400 t/a"
+            ]
+          },
+          "elapsed_s": 34.7,
+          "design": {
+            "Frente": "1 t/h",
+            "Prensa": "1 t/h",
+            "Prensa cáscara": "no",
+            "Decantadora": "no",
+            "Clarificación": "Flotación 0.5 m³/h",
+            "MF lías": "no",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "50 kg agua/h",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "500 bot/h",
+            "Bodega cáscara": "2×10 m³",
+            "Acetificador": "5 m³",
+            "Pretratamiento cáscara": "agua",
+            "Caldera de corona": "no",
+            "Tanques vino": "50 m³",
+            "Tanques vinagre": "200 m³",
+            "Extractora hojas": "no",
+            "Bodega etanol": "no",
+            "Destilación": "no",
+            "Digestor": "no",
+            "Motor biogás": "no",
+            "Módulo W1": "no",
+            "Módulo V1": "no",
+            "Módulo V2/V3": "no",
+            "Enzima cáscara": "Carr+SD 400 t/a",
+            "Red Pinch": "no",
+            "Bomba de calor": "no",
+            "Secador bagazo": "no",
+            "Gasificador CHP": "no",
+            "Ácido cítrico": "no",
+            "Xantana": "no",
+            "Módulo corazón": "no",
+            "turno3": 0
+          },
+          "time_limit_s": 600.0
+        },
+        {
+          "wine_bottles": 250000,
+          "vin_m3": 3000,
+          "status": "optimal",
+          "feasible": true,
+          "margin_MM": 1784.54,
+          "ledger_margin_MM": 1784.54,
+          "dual_MM": 1784.84,
+          "gap_pct": 0.017,
+          "FCI_MM": 20777.0,
+          "NPV_MM": -131.2,
+          "MIRR_pct": 9.93,
+          "fruit_t": 5225.7,
+          "leaves_t": 0.0,
+          "wine_m3": 184.3,
+          "vinegar_m3": 3000.0,
+          "flour_t": 157.3,
+          "bromelain_kg": 4443.5,
+          "fossil_GJ": 5786.3,
+          "gwp_proc_t": 765.9,
+          "gwp_base_t": 992.4,
+          "gwp_net_t": -226.4,
+          "sizes": {
+            "Frente": "2 t/h",
+            "Prensa": "2 t/h",
+            "Clarificación": "Flotación 1 m³/h",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "100 kg agua/h",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "500 bot/h",
+            "Bodega cáscara": "2×10 m³",
+            "Acetificador": "10 m³",
+            "Pretratamiento cáscara": "agua",
+            "Caldera de corona": "100 kWt",
+            "Tanques vino": "50 m³",
+            "Tanques vinagre": "300 m³",
+            "Enzima cáscara": "Carr+SD 1200 t/a"
+          },
+          "turno3": 0,
+          "design_changes": {
+            "Tanques vino": [
+              "100 m³",
+              "50 m³"
+            ]
+          },
+          "elapsed_s": 254.5,
+          "design": {
+            "Frente": "2 t/h",
+            "Prensa": "2 t/h",
+            "Prensa cáscara": "no",
+            "Decantadora": "no",
+            "Clarificación": "Flotación 1 m³/h",
+            "MF lías": "no",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "100 kg agua/h",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "500 bot/h",
+            "Bodega cáscara": "2×10 m³",
+            "Acetificador": "10 m³",
+            "Pretratamiento cáscara": "agua",
+            "Caldera de corona": "100 kWt",
+            "Tanques vino": "50 m³",
+            "Tanques vinagre": "300 m³",
+            "Extractora hojas": "no",
+            "Bodega etanol": "no",
+            "Destilación": "no",
+            "Digestor": "no",
+            "Motor biogás": "no",
+            "Módulo W1": "no",
+            "Módulo V1": "no",
+            "Módulo V2/V3": "no",
+            "Enzima cáscara": "Carr+SD 1200 t/a",
+            "Red Pinch": "no",
+            "Bomba de calor": "no",
+            "Secador bagazo": "no",
+            "Gasificador CHP": "no",
+            "Ácido cítrico": "no",
+            "Xantana": "no",
+            "Módulo corazón": "no",
+            "turno3": 0
+          },
+          "time_limit_s": 600.0
+        },
+        {
+          "wine_bottles": 250000,
+          "vin_m3": 6000,
+          "status": "optimal",
+          "feasible": true,
+          "margin_MM": 3898.28,
+          "ledger_margin_MM": 3898.28,
+          "dual_MM": 3917.65,
+          "gap_pct": 0.497,
+          "FCI_MM": 30007.9,
+          "NPV_MM": 6679.1,
+          "MIRR_pct": 12.47,
+          "fruit_t": 6139.2,
+          "leaves_t": 0.0,
+          "wine_m3": 184.3,
+          "vinegar_m3": 4898.4,
+          "flour_t": 167.8,
+          "bromelain_kg": 5220.3,
+          "fossil_GJ": 8296.3,
+          "gwp_proc_t": 973.8,
+          "gwp_base_t": 1165.8,
+          "gwp_net_t": -192.0,
+          "sizes": {
+            "Frente": "3 t/h",
+            "Prensa": "1 t/h",
+            "Prensa cáscara": "1 t/h",
+            "Clarificación": "Centrífuga 1 m³/h",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "100 kg agua/h",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "500 bot/h",
+            "Bodega cáscara": "2×10 m³",
+            "Acetificador": "15 m³",
+            "Pretratamiento cáscara": "agua",
+            "Caldera de corona": "100 kWt",
+            "Tanques vino": "50 m³",
+            "Tanques vinagre": "500 m³",
+            "Enzima cáscara": "Carr+SD 1200 t/a",
+            "Módulo corazón": "50 kg agua/h"
+          },
+          "turno3": 0,
+          "design_changes": {
+            "Frente": [
+              "2 t/h",
+              "3 t/h"
+            ],
+            "Prensa": [
+              "2 t/h",
+              "1 t/h"
+            ],
+            "Prensa cáscara": [
+              "no",
+              "1 t/h"
+            ],
+            "Clarificación": [
+              "Flotación 1 m³/h",
+              "Centrífuga 1 m³/h"
+            ],
+            "Acetificador": [
+              "10 m³",
+              "15 m³"
+            ],
+            "Tanques vino": [
+              "100 m³",
+              "50 m³"
+            ],
+            "Tanques vinagre": [
+              "300 m³",
+              "500 m³"
+            ],
+            "Módulo corazón": [
+              "no",
+              "50 kg agua/h"
+            ]
+          },
+          "elapsed_s": 452.8,
+          "design": {
+            "Frente": "3 t/h",
+            "Prensa": "1 t/h",
+            "Prensa cáscara": "1 t/h",
+            "Decantadora": "no",
+            "Clarificación": "Centrífuga 1 m³/h",
+            "MF lías": "no",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "100 kg agua/h",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "500 bot/h",
+            "Bodega cáscara": "2×10 m³",
+            "Acetificador": "15 m³",
+            "Pretratamiento cáscara": "agua",
+            "Caldera de corona": "100 kWt",
+            "Tanques vino": "50 m³",
+            "Tanques vinagre": "500 m³",
+            "Extractora hojas": "no",
+            "Bodega etanol": "no",
+            "Destilación": "no",
+            "Digestor": "no",
+            "Motor biogás": "no",
+            "Módulo W1": "no",
+            "Módulo V1": "no",
+            "Módulo V2/V3": "no",
+            "Enzima cáscara": "Carr+SD 1200 t/a",
+            "Red Pinch": "no",
+            "Bomba de calor": "no",
+            "Secador bagazo": "no",
+            "Gasificador CHP": "no",
+            "Ácido cítrico": "no",
+            "Xantana": "no",
+            "Módulo corazón": "50 kg agua/h",
+            "turno3": 0
+          },
+          "time_limit_s": 600.0
+        },
+        {
+          "wine_bottles": 500000,
+          "vin_m3": 0,
+          "status": "optimal",
+          "feasible": true,
+          "margin_MM": 31.27,
+          "ledger_margin_MM": 31.27,
+          "dual_MM": 31.29,
+          "gap_pct": 0.067,
+          "FCI_MM": 6130.5,
+          "NPV_MM": -3807.6,
+          "MIRR_pct": 0.44,
+          "fruit_t": 1255.0,
+          "leaves_t": 0.0,
+          "wine_m3": 368.7,
+          "vinegar_m3": 0.0,
+          "flour_t": 0.0,
+          "bromelain_kg": 0.0,
+          "fossil_GJ": 515.1,
+          "gwp_proc_t": 443.3,
+          "gwp_base_t": 238.3,
+          "gwp_net_t": 205.0,
+          "sizes": {
+            "Frente": "1 t/h",
+            "Prensa": "1 t/h",
+            "Clarificación": "Flotación 0.5 m³/h",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "500 bot/h",
+            "Pretratamiento cáscara": "agua",
+            "Tanques vino": "100 m³"
+          },
+          "turno3": 0,
+          "design_changes": {
+            "Frente": [
+              "2 t/h",
+              "1 t/h"
+            ],
+            "Prensa": [
+              "2 t/h",
+              "1 t/h"
+            ],
+            "Clarificación": [
+              "Flotación 1 m³/h",
+              "Flotación 0.5 m³/h"
+            ],
+            "Secador": [
+              "100 kg agua/h",
+              "no"
+            ],
+            "Bodega cáscara": [
+              "2×10 m³",
+              "no"
+            ],
+            "Acetificador": [
+              "10 m³",
+              "no"
+            ],
+            "Caldera de corona": [
+              "100 kWt",
+              "no"
+            ],
+            "Tanques vinagre": [
+              "300 m³",
+              "no"
+            ],
+            "Enzima cáscara": [
+              "Carr+SD 1200 t/a",
+              "no"
+            ]
+          },
+          "elapsed_s": 10.3,
+          "design": {
+            "Frente": "1 t/h",
+            "Prensa": "1 t/h",
+            "Prensa cáscara": "no",
+            "Decantadora": "no",
+            "Clarificación": "Flotación 0.5 m³/h",
+            "MF lías": "no",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "no",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "500 bot/h",
+            "Bodega cáscara": "no",
+            "Acetificador": "no",
+            "Pretratamiento cáscara": "agua",
+            "Caldera de corona": "no",
+            "Tanques vino": "100 m³",
+            "Tanques vinagre": "no",
+            "Extractora hojas": "no",
+            "Bodega etanol": "no",
+            "Destilación": "no",
+            "Digestor": "no",
+            "Motor biogás": "no",
+            "Módulo W1": "no",
+            "Módulo V1": "no",
+            "Módulo V2/V3": "no",
+            "Enzima cáscara": "no",
+            "Red Pinch": "no",
+            "Bomba de calor": "no",
+            "Secador bagazo": "no",
+            "Gasificador CHP": "no",
+            "Ácido cítrico": "no",
+            "Xantana": "no",
+            "Módulo corazón": "no",
+            "turno3": 0
+          },
+          "time_limit_s": 600.0
+        },
+        {
+          "wine_bottles": 500000,
+          "vin_m3": 1500,
+          "status": "optimal",
+          "feasible": true,
+          "margin_MM": 831.34,
+          "ledger_margin_MM": 831.34,
+          "dual_MM": 833.8,
+          "gap_pct": 0.295,
+          "FCI_MM": 15693.8,
+          "NPV_MM": -3134.7,
+          "MIRR_pct": 7.48,
+          "fruit_t": 2474.5,
+          "leaves_t": 0.0,
+          "wine_m3": 368.7,
+          "vinegar_m3": 1500.0,
+          "flour_t": 77.1,
+          "bromelain_kg": 1961.5,
+          "fossil_GJ": 3708.3,
+          "gwp_proc_t": 712.9,
+          "gwp_base_t": 469.9,
+          "gwp_net_t": 243.0,
+          "sizes": {
+            "Frente": "1 t/h",
+            "Prensa": "1 t/h",
+            "Clarificación": "Flotación 0.5 m³/h",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "50 kg agua/h",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "500 bot/h",
+            "Bodega cáscara": "2×10 m³",
+            "Acetificador": "5 m³",
+            "Pretratamiento cáscara": "agua",
+            "Tanques vino": "100 m³",
+            "Tanques vinagre": "200 m³",
+            "Enzima cáscara": "Carr+SD 400 t/a"
+          },
+          "turno3": 0,
+          "design_changes": {
+            "Frente": [
+              "2 t/h",
+              "1 t/h"
+            ],
+            "Prensa": [
+              "2 t/h",
+              "1 t/h"
+            ],
+            "Clarificación": [
+              "Flotación 1 m³/h",
+              "Flotación 0.5 m³/h"
+            ],
+            "Secador": [
+              "100 kg agua/h",
+              "50 kg agua/h"
+            ],
+            "Acetificador": [
+              "10 m³",
+              "5 m³"
+            ],
+            "Caldera de corona": [
+              "100 kWt",
+              "no"
+            ],
+            "Tanques vinagre": [
+              "300 m³",
+              "200 m³"
+            ],
+            "Enzima cáscara": [
+              "Carr+SD 1200 t/a",
+              "Carr+SD 400 t/a"
+            ]
+          },
+          "elapsed_s": 108.8,
+          "design": {
+            "Frente": "1 t/h",
+            "Prensa": "1 t/h",
+            "Prensa cáscara": "no",
+            "Decantadora": "no",
+            "Clarificación": "Flotación 0.5 m³/h",
+            "MF lías": "no",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "50 kg agua/h",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "500 bot/h",
+            "Bodega cáscara": "2×10 m³",
+            "Acetificador": "5 m³",
+            "Pretratamiento cáscara": "agua",
+            "Caldera de corona": "no",
+            "Tanques vino": "100 m³",
+            "Tanques vinagre": "200 m³",
+            "Extractora hojas": "no",
+            "Bodega etanol": "no",
+            "Destilación": "no",
+            "Digestor": "no",
+            "Motor biogás": "no",
+            "Módulo W1": "no",
+            "Módulo V1": "no",
+            "Módulo V2/V3": "no",
+            "Enzima cáscara": "Carr+SD 400 t/a",
+            "Red Pinch": "no",
+            "Bomba de calor": "no",
+            "Secador bagazo": "no",
+            "Gasificador CHP": "no",
+            "Ácido cítrico": "no",
+            "Xantana": "no",
+            "Módulo corazón": "no",
+            "turno3": 0
+          },
+          "time_limit_s": 600.0
+        },
+        {
+          "wine_bottles": 500000,
+          "vin_m3": 3000,
+          "status": "optimal",
+          "feasible": true,
+          "margin_MM": 2733.22,
+          "ledger_margin_MM": 2733.22,
+          "dual_MM": 2746.87,
+          "gap_pct": 0.499,
+          "FCI_MM": 21036.2,
+          "NPV_MM": 3436.3,
+          "MIRR_pct": 11.82,
+          "fruit_t": 5629.4,
+          "leaves_t": 0.0,
+          "wine_m3": 368.7,
+          "vinegar_m3": 3000.0,
+          "flour_t": 161.9,
+          "bromelain_kg": 4786.8,
+          "fossil_GJ": 5852.2,
+          "gwp_proc_t": 924.5,
+          "gwp_base_t": 1069.0,
+          "gwp_net_t": -144.5,
+          "sizes": {
+            "Frente": "2 t/h",
+            "Prensa": "2 t/h",
+            "Clarificación": "Flotación 1 m³/h",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "100 kg agua/h",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "500 bot/h",
+            "Bodega cáscara": "2×10 m³",
+            "Acetificador": "10 m³",
+            "Pretratamiento cáscara": "agua",
+            "Caldera de corona": "100 kWt",
+            "Tanques vino": "100 m³",
+            "Tanques vinagre": "300 m³",
+            "Enzima cáscara": "Carr+SD 1200 t/a"
+          },
+          "turno3": 0,
+          "elapsed_s": null,
+          "base_case": true
+        },
+        {
+          "wine_bottles": 500000,
+          "vin_m3": 6000,
+          "status": "optimal",
+          "feasible": true,
+          "margin_MM": 4747.16,
+          "ledger_margin_MM": 4747.16,
+          "dual_MM": 4770.87,
+          "gap_pct": 0.5,
+          "FCI_MM": 30091.4,
+          "NPV_MM": 9886.5,
+          "MIRR_pct": 13.52,
+          "fruit_t": 6139.2,
+          "leaves_t": 0.0,
+          "wine_m3": 368.7,
+          "vinegar_m3": 4882.4,
+          "flour_t": 150.1,
+          "bromelain_kg": 5868.8,
+          "fossil_GJ": 8225.8,
+          "gwp_proc_t": 1107.6,
+          "gwp_base_t": 1165.8,
+          "gwp_net_t": -58.2,
+          "sizes": {
+            "Frente": "3 t/h",
+            "Prensa": "1 t/h",
+            "Prensa cáscara": "1 t/h",
+            "Clarificación": "Flotación 1 m³/h",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "100 kg agua/h",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "500 bot/h",
+            "Bodega cáscara": "2×10 m³",
+            "Acetificador": "15 m³",
+            "Pretratamiento cáscara": "cal 0,1 %",
+            "Caldera de corona": "100 kWt",
+            "Tanques vino": "100 m³",
+            "Tanques vinagre": "500 m³",
+            "Enzima cáscara": "Carr+SD 1200 t/a",
+            "Módulo corazón": "50 kg agua/h"
+          },
+          "turno3": 0,
+          "design_changes": {
+            "Frente": [
+              "2 t/h",
+              "3 t/h"
+            ],
+            "Prensa": [
+              "2 t/h",
+              "1 t/h"
+            ],
+            "Prensa cáscara": [
+              "no",
+              "1 t/h"
+            ],
+            "Acetificador": [
+              "10 m³",
+              "15 m³"
+            ],
+            "Pretratamiento cáscara": [
+              "agua",
+              "cal 0,1 %"
+            ],
+            "Tanques vinagre": [
+              "300 m³",
+              "500 m³"
+            ],
+            "Módulo corazón": [
+              "no",
+              "50 kg agua/h"
+            ]
+          },
+          "elapsed_s": 474.0,
+          "design": {
+            "Frente": "3 t/h",
+            "Prensa": "1 t/h",
+            "Prensa cáscara": "1 t/h",
+            "Decantadora": "no",
+            "Clarificación": "Flotación 1 m³/h",
+            "MF lías": "no",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "100 kg agua/h",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "500 bot/h",
+            "Bodega cáscara": "2×10 m³",
+            "Acetificador": "15 m³",
+            "Pretratamiento cáscara": "cal 0,1 %",
+            "Caldera de corona": "100 kWt",
+            "Tanques vino": "100 m³",
+            "Tanques vinagre": "500 m³",
+            "Extractora hojas": "no",
+            "Bodega etanol": "no",
+            "Destilación": "no",
+            "Digestor": "no",
+            "Motor biogás": "no",
+            "Módulo W1": "no",
+            "Módulo V1": "no",
+            "Módulo V2/V3": "no",
+            "Enzima cáscara": "Carr+SD 1200 t/a",
+            "Red Pinch": "no",
+            "Bomba de calor": "no",
+            "Secador bagazo": "no",
+            "Gasificador CHP": "no",
+            "Ácido cítrico": "no",
+            "Xantana": "no",
+            "Módulo corazón": "50 kg agua/h",
+            "turno3": 0
+          },
+          "time_limit_s": 600.0
+        },
+        {
+          "wine_bottles": 1000000,
+          "vin_m3": 0,
+          "status": "optimal",
+          "feasible": true,
+          "margin_MM": 1588.6,
+          "ledger_margin_MM": 1588.6,
+          "dual_MM": 1588.61,
+          "gap_pct": 0.001,
+          "FCI_MM": 9036.7,
+          "NPV_MM": 1163.6,
+          "MIRR_pct": 11.37,
+          "fruit_t": 2553.0,
+          "leaves_t": -0.0,
+          "wine_m3": 750.0,
+          "vinegar_m3": 0.0,
+          "flour_t": 78.0,
+          "bromelain_kg": 0.0,
+          "fossil_GJ": 2625.4,
+          "gwp_proc_t": 841.8,
+          "gwp_base_t": 484.8,
+          "gwp_net_t": 357.0,
+          "sizes": {
+            "Frente": "1 t/h",
+            "Prensa": "1 t/h",
+            "Clarificación": "Flotación 0.5 m³/h",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "50 kg agua/h",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "500 bot/h",
+            "Pretratamiento cáscara": "agua",
+            "Tanques vino": "250 m³"
+          },
+          "turno3": 0,
+          "design_changes": {
+            "Frente": [
+              "2 t/h",
+              "1 t/h"
+            ],
+            "Prensa": [
+              "2 t/h",
+              "1 t/h"
+            ],
+            "Clarificación": [
+              "Flotación 1 m³/h",
+              "Flotación 0.5 m³/h"
+            ],
+            "Secador": [
+              "100 kg agua/h",
+              "50 kg agua/h"
+            ],
+            "Bodega cáscara": [
+              "2×10 m³",
+              "no"
+            ],
+            "Acetificador": [
+              "10 m³",
+              "no"
+            ],
+            "Caldera de corona": [
+              "100 kWt",
+              "no"
+            ],
+            "Tanques vino": [
+              "100 m³",
+              "250 m³"
+            ],
+            "Tanques vinagre": [
+              "300 m³",
+              "no"
+            ],
+            "Enzima cáscara": [
+              "Carr+SD 1200 t/a",
+              "no"
+            ]
+          },
+          "elapsed_s": 15.4,
+          "design": {
+            "Frente": "1 t/h",
+            "Prensa": "1 t/h",
+            "Prensa cáscara": "no",
+            "Decantadora": "no",
+            "Clarificación": "Flotación 0.5 m³/h",
+            "MF lías": "no",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "50 kg agua/h",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "500 bot/h",
+            "Bodega cáscara": "no",
+            "Acetificador": "no",
+            "Pretratamiento cáscara": "agua",
+            "Caldera de corona": "no",
+            "Tanques vino": "250 m³",
+            "Tanques vinagre": "no",
+            "Extractora hojas": "no",
+            "Bodega etanol": "no",
+            "Destilación": "no",
+            "Digestor": "no",
+            "Motor biogás": "no",
+            "Módulo W1": "no",
+            "Módulo V1": "no",
+            "Módulo V2/V3": "no",
+            "Enzima cáscara": "no",
+            "Red Pinch": "no",
+            "Bomba de calor": "no",
+            "Secador bagazo": "no",
+            "Gasificador CHP": "no",
+            "Ácido cítrico": "no",
+            "Xantana": "no",
+            "Módulo corazón": "no",
+            "turno3": 0
+          },
+          "time_limit_s": 600.0
+        },
+        {
+          "wine_bottles": 1000000,
+          "vin_m3": 1500,
+          "status": "optimal",
+          "feasible": true,
+          "margin_MM": 2415.75,
+          "ledger_margin_MM": 2415.75,
+          "dual_MM": 2426.41,
+          "gap_pct": 0.441,
+          "FCI_MM": 17390.6,
+          "NPV_MM": 2628.5,
+          "MIRR_pct": 11.66,
+          "fruit_t": 3184.6,
+          "leaves_t": 0.0,
+          "wine_m3": 750.0,
+          "vinegar_m3": 1488.3,
+          "flour_t": 100.1,
+          "bromelain_kg": 1961.5,
+          "fossil_GJ": 4475.6,
+          "gwp_proc_t": 1072.9,
+          "gwp_base_t": 604.8,
+          "gwp_net_t": 468.1,
+          "sizes": {
+            "Frente": "1 t/h",
+            "Prensa": "1 t/h",
+            "Clarificación": "Flotación 0.5 m³/h",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "100 kg agua/h",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "500 bot/h",
+            "Bodega cáscara": "2×10 m³",
+            "Acetificador": "5 m³",
+            "Pretratamiento cáscara": "agua",
+            "Tanques vino": "250 m³",
+            "Tanques vinagre": "200 m³",
+            "Enzima cáscara": "Carr+SD 400 t/a"
+          },
+          "turno3": 0,
+          "design_changes": {
+            "Frente": [
+              "2 t/h",
+              "1 t/h"
+            ],
+            "Prensa": [
+              "2 t/h",
+              "1 t/h"
+            ],
+            "Clarificación": [
+              "Flotación 1 m³/h",
+              "Flotación 0.5 m³/h"
+            ],
+            "Acetificador": [
+              "10 m³",
+              "5 m³"
+            ],
+            "Caldera de corona": [
+              "100 kWt",
+              "no"
+            ],
+            "Tanques vino": [
+              "100 m³",
+              "250 m³"
+            ],
+            "Tanques vinagre": [
+              "300 m³",
+              "200 m³"
+            ],
+            "Enzima cáscara": [
+              "Carr+SD 1200 t/a",
+              "Carr+SD 400 t/a"
+            ]
+          },
+          "elapsed_s": 171.7,
+          "design": {
+            "Frente": "1 t/h",
+            "Prensa": "1 t/h",
+            "Prensa cáscara": "no",
+            "Decantadora": "no",
+            "Clarificación": "Flotación 0.5 m³/h",
+            "MF lías": "no",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "100 kg agua/h",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "500 bot/h",
+            "Bodega cáscara": "2×10 m³",
+            "Acetificador": "5 m³",
+            "Pretratamiento cáscara": "agua",
+            "Caldera de corona": "no",
+            "Tanques vino": "250 m³",
+            "Tanques vinagre": "200 m³",
+            "Extractora hojas": "no",
+            "Bodega etanol": "no",
+            "Destilación": "no",
+            "Digestor": "no",
+            "Motor biogás": "no",
+            "Módulo W1": "no",
+            "Módulo V1": "no",
+            "Módulo V2/V3": "no",
+            "Enzima cáscara": "Carr+SD 400 t/a",
+            "Red Pinch": "no",
+            "Bomba de calor": "no",
+            "Secador bagazo": "no",
+            "Gasificador CHP": "no",
+            "Ácido cítrico": "no",
+            "Xantana": "no",
+            "Módulo corazón": "no",
+            "turno3": 0
+          },
+          "time_limit_s": 600.0
+        },
+        {
+          "wine_bottles": 1000000,
+          "vin_m3": 3000,
+          "status": "optimal",
+          "feasible": true,
+          "margin_MM": 4497.72,
+          "ledger_margin_MM": 4497.72,
+          "dual_MM": 4519.49,
+          "gap_pct": 0.484,
+          "FCI_MM": 27112.4,
+          "NPV_MM": 9226.5,
+          "MIRR_pct": 13.6,
+          "fruit_t": 6139.2,
+          "leaves_t": 0.0,
+          "wine_m3": 750.0,
+          "vinegar_m3": 3000.0,
+          "flour_t": 167.8,
+          "bromelain_kg": 5220.3,
+          "fossil_GJ": 7082.9,
+          "gwp_proc_t": 1215.1,
+          "gwp_base_t": 1165.8,
+          "gwp_net_t": 49.3,
+          "sizes": {
+            "Frente": "3 t/h",
+            "Prensa": "1 t/h",
+            "Prensa cáscara": "1 t/h",
+            "Clarificación": "Flotación 1 m³/h",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "100 kg agua/h",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "500 bot/h",
+            "Bodega cáscara": "2×10 m³",
+            "Acetificador": "10 m³",
+            "Pretratamiento cáscara": "agua",
+            "Caldera de corona": "100 kWt",
+            "Tanques vino": "250 m³",
+            "Tanques vinagre": "300 m³",
+            "Enzima cáscara": "Carr+SD 1200 t/a",
+            "Módulo corazón": "50 kg agua/h"
+          },
+          "turno3": 0,
+          "design_changes": {
+            "Frente": [
+              "2 t/h",
+              "3 t/h"
+            ],
+            "Prensa": [
+              "2 t/h",
+              "1 t/h"
+            ],
+            "Prensa cáscara": [
+              "no",
+              "1 t/h"
+            ],
+            "Tanques vino": [
+              "100 m³",
+              "250 m³"
+            ],
+            "Módulo corazón": [
+              "no",
+              "50 kg agua/h"
+            ]
+          },
+          "elapsed_s": 264.4,
+          "design": {
+            "Frente": "3 t/h",
+            "Prensa": "1 t/h",
+            "Prensa cáscara": "1 t/h",
+            "Decantadora": "no",
+            "Clarificación": "Flotación 1 m³/h",
+            "MF lías": "no",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "100 kg agua/h",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "500 bot/h",
+            "Bodega cáscara": "2×10 m³",
+            "Acetificador": "10 m³",
+            "Pretratamiento cáscara": "agua",
+            "Caldera de corona": "100 kWt",
+            "Tanques vino": "250 m³",
+            "Tanques vinagre": "300 m³",
+            "Extractora hojas": "no",
+            "Bodega etanol": "no",
+            "Destilación": "no",
+            "Digestor": "no",
+            "Motor biogás": "no",
+            "Módulo W1": "no",
+            "Módulo V1": "no",
+            "Módulo V2/V3": "no",
+            "Enzima cáscara": "Carr+SD 1200 t/a",
+            "Red Pinch": "no",
+            "Bomba de calor": "no",
+            "Secador bagazo": "no",
+            "Gasificador CHP": "no",
+            "Ácido cítrico": "no",
+            "Xantana": "no",
+            "Módulo corazón": "50 kg agua/h",
+            "turno3": 0
+          },
+          "time_limit_s": 600.0
+        },
+        {
+          "wine_bottles": 1000000,
+          "vin_m3": 6000,
+          "status": "optimal",
+          "feasible": true,
+          "margin_MM": 5812.47,
+          "ledger_margin_MM": 5812.47,
+          "dual_MM": 5841.47,
+          "gap_pct": 0.499,
+          "FCI_MM": 32383.9,
+          "NPV_MM": 13565.0,
+          "MIRR_pct": 14.36,
+          "fruit_t": 6139.2,
+          "leaves_t": 0.0,
+          "wine_m3": 750.0,
+          "vinegar_m3": 4736.5,
+          "flour_t": 110.9,
+          "bromelain_kg": 5868.8,
+          "fossil_GJ": 7193.5,
+          "gwp_proc_t": 1281.6,
+          "gwp_base_t": 1165.8,
+          "gwp_net_t": 115.8,
+          "sizes": {
+            "Frente": "3 t/h",
+            "Prensa": "1 t/h",
+            "Prensa cáscara": "1 t/h",
+            "Clarificación": "Centrífuga 1 m³/h",
+            "MF lías": "5 m²",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "100 kg agua/h",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "500 bot/h",
+            "Bodega cáscara": "2×10 m³",
+            "Acetificador": "15 m³",
+            "Pretratamiento cáscara": "cal 0,1 %",
+            "Caldera de corona": "100 kWt",
+            "Tanques vino": "250 m³",
+            "Tanques vinagre": "500 m³",
+            "Enzima cáscara": "Carr+SD 1200 t/a",
+            "Módulo corazón": "50 kg agua/h"
+          },
+          "turno3": 0,
+          "design_changes": {
+            "Frente": [
+              "2 t/h",
+              "3 t/h"
+            ],
+            "Prensa": [
+              "2 t/h",
+              "1 t/h"
+            ],
+            "Prensa cáscara": [
+              "no",
+              "1 t/h"
+            ],
+            "Clarificación": [
+              "Flotación 1 m³/h",
+              "Centrífuga 1 m³/h"
+            ],
+            "MF lías": [
+              "no",
+              "5 m²"
+            ],
+            "Acetificador": [
+              "10 m³",
+              "15 m³"
+            ],
+            "Pretratamiento cáscara": [
+              "agua",
+              "cal 0,1 %"
+            ],
+            "Tanques vino": [
+              "100 m³",
+              "250 m³"
+            ],
+            "Tanques vinagre": [
+              "300 m³",
+              "500 m³"
+            ],
+            "Módulo corazón": [
+              "no",
+              "50 kg agua/h"
+            ]
+          },
+          "elapsed_s": 216.9,
+          "design": {
+            "Frente": "3 t/h",
+            "Prensa": "1 t/h",
+            "Prensa cáscara": "1 t/h",
+            "Decantadora": "no",
+            "Clarificación": "Centrífuga 1 m³/h",
+            "MF lías": "5 m²",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "100 kg agua/h",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "500 bot/h",
+            "Bodega cáscara": "2×10 m³",
+            "Acetificador": "15 m³",
+            "Pretratamiento cáscara": "cal 0,1 %",
+            "Caldera de corona": "100 kWt",
+            "Tanques vino": "250 m³",
+            "Tanques vinagre": "500 m³",
+            "Extractora hojas": "no",
+            "Bodega etanol": "no",
+            "Destilación": "no",
+            "Digestor": "no",
+            "Motor biogás": "no",
+            "Módulo W1": "no",
+            "Módulo V1": "no",
+            "Módulo V2/V3": "no",
+            "Enzima cáscara": "Carr+SD 1200 t/a",
+            "Red Pinch": "no",
+            "Bomba de calor": "no",
+            "Secador bagazo": "no",
+            "Gasificador CHP": "no",
+            "Ácido cítrico": "no",
+            "Xantana": "no",
+            "Módulo corazón": "50 kg agua/h",
+            "turno3": 0
+          },
+          "time_limit_s": 600.0
+        },
+        {
+          "wine_bottles": 2000000,
+          "vin_m3": 0,
+          "status": "optimal",
+          "feasible": true,
+          "margin_MM": 4578.79,
+          "ledger_margin_MM": 4578.79,
+          "dual_MM": 4601.15,
+          "gap_pct": 0.488,
+          "FCI_MM": 13384.6,
+          "NPV_MM": 11337.7,
+          "MIRR_pct": 17.53,
+          "fruit_t": 5020.0,
+          "leaves_t": 750.7,
+          "wine_m3": 1474.7,
+          "vinegar_m3": 0.0,
+          "flour_t": 154.7,
+          "bromelain_kg": 0.0,
+          "fossil_GJ": 2376.6,
+          "gwp_proc_t": 1408.6,
+          "gwp_base_t": 1095.9,
+          "gwp_net_t": 312.8,
+          "sizes": {
+            "Frente": "2 t/h",
+            "Prensa": "2 t/h",
+            "Clarificación": "Flotación 1 m³/h",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "100 kg agua/h",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "1000 bot/h",
+            "Pretratamiento cáscara": "agua",
+            "Caldera de corona": "100 kWt",
+            "Tanques vino": "400 m³",
+            "Extractora hojas": "2 t/h"
+          },
+          "turno3": 0,
+          "design_changes": {
+            "Embotelladora": [
+              "500 bot/h",
+              "1000 bot/h"
+            ],
+            "Bodega cáscara": [
+              "2×10 m³",
+              "no"
+            ],
+            "Acetificador": [
+              "10 m³",
+              "no"
+            ],
+            "Tanques vino": [
+              "100 m³",
+              "400 m³"
+            ],
+            "Tanques vinagre": [
+              "300 m³",
+              "no"
+            ],
+            "Extractora hojas": [
+              "no",
+              "2 t/h"
+            ],
+            "Enzima cáscara": [
+              "Carr+SD 1200 t/a",
+              "no"
+            ]
+          },
+          "elapsed_s": 133.9,
+          "design": {
+            "Frente": "2 t/h",
+            "Prensa": "2 t/h",
+            "Prensa cáscara": "no",
+            "Decantadora": "no",
+            "Clarificación": "Flotación 1 m³/h",
+            "MF lías": "no",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "100 kg agua/h",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "1000 bot/h",
+            "Bodega cáscara": "no",
+            "Acetificador": "no",
+            "Pretratamiento cáscara": "agua",
+            "Caldera de corona": "100 kWt",
+            "Tanques vino": "400 m³",
+            "Tanques vinagre": "no",
+            "Extractora hojas": "2 t/h",
+            "Bodega etanol": "no",
+            "Destilación": "no",
+            "Digestor": "no",
+            "Motor biogás": "no",
+            "Módulo W1": "no",
+            "Módulo V1": "no",
+            "Módulo V2/V3": "no",
+            "Enzima cáscara": "no",
+            "Red Pinch": "no",
+            "Bomba de calor": "no",
+            "Secador bagazo": "no",
+            "Gasificador CHP": "no",
+            "Ácido cítrico": "no",
+            "Xantana": "no",
+            "Módulo corazón": "no",
+            "turno3": 0
+          },
+          "time_limit_s": 600.0
+        },
+        {
+          "wine_bottles": 2000000,
+          "vin_m3": 1500,
+          "status": "optimal",
+          "feasible": true,
+          "margin_MM": 6116.8,
+          "ledger_margin_MM": 6116.8,
+          "dual_MM": 6146.92,
+          "gap_pct": 0.492,
+          "FCI_MM": 24702.1,
+          "NPV_MM": 14674.3,
+          "MIRR_pct": 15.73,
+          "fruit_t": 5989.3,
+          "leaves_t": 0.0,
+          "wine_m3": 1474.7,
+          "vinegar_m3": 1500.0,
+          "flour_t": 166.1,
+          "bromelain_kg": 5092.8,
+          "fossil_GJ": 6047.5,
+          "gwp_proc_t": 1582.4,
+          "gwp_base_t": 1137.4,
+          "gwp_net_t": 445.1,
+          "sizes": {
+            "Frente": "2 t/h",
+            "Prensa": "2 t/h",
+            "Clarificación": "Flotación 0.5 m³/h",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "100 kg agua/h",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "500 bot/h",
+            "Bodega cáscara": "2×10 m³",
+            "Acetificador": "5 m³",
+            "Pretratamiento cáscara": "agua",
+            "Caldera de corona": "100 kWt",
+            "Tanques vino": "400 m³",
+            "Tanques vinagre": "200 m³",
+            "Enzima cáscara": "Carr+SD 1200 t/a",
+            "Módulo corazón": "25 kg agua/h"
+          },
+          "turno3": 1,
+          "design_changes": {
+            "Clarificación": [
+              "Flotación 1 m³/h",
+              "Flotación 0.5 m³/h"
+            ],
+            "Acetificador": [
+              "10 m³",
+              "5 m³"
+            ],
+            "Tanques vino": [
+              "100 m³",
+              "400 m³"
+            ],
+            "Tanques vinagre": [
+              "300 m³",
+              "200 m³"
+            ],
+            "Módulo corazón": [
+              "no",
+              "25 kg agua/h"
+            ]
+          },
+          "elapsed_s": 263.7,
+          "design": {
+            "Frente": "2 t/h",
+            "Prensa": "2 t/h",
+            "Prensa cáscara": "no",
+            "Decantadora": "no",
+            "Clarificación": "Flotación 0.5 m³/h",
+            "MF lías": "no",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "100 kg agua/h",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "500 bot/h",
+            "Bodega cáscara": "2×10 m³",
+            "Acetificador": "5 m³",
+            "Pretratamiento cáscara": "agua",
+            "Caldera de corona": "100 kWt",
+            "Tanques vino": "400 m³",
+            "Tanques vinagre": "200 m³",
+            "Extractora hojas": "no",
+            "Bodega etanol": "no",
+            "Destilación": "no",
+            "Digestor": "no",
+            "Motor biogás": "no",
+            "Módulo W1": "no",
+            "Módulo V1": "no",
+            "Módulo V2/V3": "no",
+            "Enzima cáscara": "Carr+SD 1200 t/a",
+            "Red Pinch": "no",
+            "Bomba de calor": "no",
+            "Secador bagazo": "no",
+            "Gasificador CHP": "no",
+            "Ácido cítrico": "no",
+            "Xantana": "no",
+            "Módulo corazón": "25 kg agua/h",
+            "turno3": 1
+          },
+          "time_limit_s": 600.0
+        },
+        {
+          "wine_bottles": 2000000,
+          "vin_m3": 3000,
+          "status": "optimal",
+          "feasible": true,
+          "margin_MM": 7960.93,
+          "ledger_margin_MM": 7960.93,
+          "dual_MM": 8000.69,
+          "gap_pct": 0.499,
+          "FCI_MM": 26930.9,
+          "NPV_MM": 21462.6,
+          "MIRR_pct": 17.39,
+          "fruit_t": 6138.9,
+          "leaves_t": 0.0,
+          "wine_m3": 1474.7,
+          "vinegar_m3": 3000.0,
+          "flour_t": 150.1,
+          "bromelain_kg": 5868.5,
+          "fossil_GJ": 7102.2,
+          "gwp_proc_t": 1739.7,
+          "gwp_base_t": 1165.8,
+          "gwp_net_t": 573.9,
+          "sizes": {
+            "Frente": "2 t/h",
+            "Prensa": "2 t/h",
+            "Clarificación": "Flotación 1 m³/h",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "100 kg agua/h",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "500 bot/h",
+            "Bodega cáscara": "2×10 m³",
+            "Acetificador": "10 m³",
+            "Pretratamiento cáscara": "cal 0,1 %",
+            "Caldera de corona": "100 kWt",
+            "Tanques vino": "400 m³",
+            "Tanques vinagre": "300 m³",
+            "Enzima cáscara": "Carr+SD 1200 t/a",
+            "Módulo corazón": "25 kg agua/h"
+          },
+          "turno3": 1,
+          "design_changes": {
+            "Pretratamiento cáscara": [
+              "agua",
+              "cal 0,1 %"
+            ],
+            "Tanques vino": [
+              "100 m³",
+              "400 m³"
+            ],
+            "Módulo corazón": [
+              "no",
+              "25 kg agua/h"
+            ]
+          },
+          "elapsed_s": 284.7,
+          "design": {
+            "Frente": "2 t/h",
+            "Prensa": "2 t/h",
+            "Prensa cáscara": "no",
+            "Decantadora": "no",
+            "Clarificación": "Flotación 1 m³/h",
+            "MF lías": "no",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "100 kg agua/h",
+            "Almacén de mosto": "10 m³",
+            "Embotelladora": "500 bot/h",
+            "Bodega cáscara": "2×10 m³",
+            "Acetificador": "10 m³",
+            "Pretratamiento cáscara": "cal 0,1 %",
+            "Caldera de corona": "100 kWt",
+            "Tanques vino": "400 m³",
+            "Tanques vinagre": "300 m³",
+            "Extractora hojas": "no",
+            "Bodega etanol": "no",
+            "Destilación": "no",
+            "Digestor": "no",
+            "Motor biogás": "no",
+            "Módulo W1": "no",
+            "Módulo V1": "no",
+            "Módulo V2/V3": "no",
+            "Enzima cáscara": "Carr+SD 1200 t/a",
+            "Red Pinch": "no",
+            "Bomba de calor": "no",
+            "Secador bagazo": "no",
+            "Gasificador CHP": "no",
+            "Ácido cítrico": "no",
+            "Xantana": "no",
+            "Módulo corazón": "25 kg agua/h",
+            "turno3": 1
+          },
+          "time_limit_s": 600.0
+        },
+        {
+          "wine_bottles": 2000000,
+          "vin_m3": 6000,
+          "status": "optimal",
+          "feasible": true,
+          "margin_MM": 8291.82,
+          "ledger_margin_MM": 8291.82,
+          "dual_MM": 8333.14,
+          "gap_pct": 0.498,
+          "FCI_MM": 27509.2,
+          "NPV_MM": 22661.1,
+          "MIRR_pct": 17.61,
+          "fruit_t": 6145.4,
+          "leaves_t": 0.0,
+          "wine_m3": 1474.7,
+          "vinegar_m3": 3285.0,
+          "flour_t": 141.0,
+          "bromelain_kg": 5874.8,
+          "fossil_GJ": 7019.6,
+          "gwp_proc_t": 1732.5,
+          "gwp_base_t": 1167.0,
+          "gwp_net_t": 565.4,
+          "sizes": {
+            "Frente": "2 t/h",
+            "Prensa": "2 t/h",
+            "Clarificación": "Centrífuga 1 m³/h",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "100 kg agua/h",
+            "Almacén de mosto": "25 m³",
+            "Embotelladora": "500 bot/h",
+            "Bodega cáscara": "2×10 m³",
+            "Acetificador": "10 m³",
+            "Pretratamiento cáscara": "cal 0,1 %",
+            "Caldera de corona": "100 kWt",
+            "Tanques vino": "400 m³",
+            "Tanques vinagre": "300 m³",
+            "Enzima cáscara": "Carr+SD 1200 t/a",
+            "Módulo corazón": "25 kg agua/h"
+          },
+          "turno3": 1,
+          "design_changes": {
+            "Clarificación": [
+              "Flotación 1 m³/h",
+              "Centrífuga 1 m³/h"
+            ],
+            "Almacén de mosto": [
+              "10 m³",
+              "25 m³"
+            ],
+            "Pretratamiento cáscara": [
+              "agua",
+              "cal 0,1 %"
+            ],
+            "Tanques vino": [
+              "100 m³",
+              "400 m³"
+            ],
+            "Módulo corazón": [
+              "no",
+              "25 kg agua/h"
+            ]
+          },
+          "elapsed_s": 225.0,
+          "design": {
+            "Frente": "2 t/h",
+            "Prensa": "2 t/h",
+            "Prensa cáscara": "no",
+            "Decantadora": "no",
+            "Clarificación": "Centrífuga 1 m³/h",
+            "MF lías": "no",
+            "Estabilización": "SO2",
+            "Bodega": "2×10 m³",
+            "Secador": "100 kg agua/h",
+            "Almacén de mosto": "25 m³",
+            "Embotelladora": "500 bot/h",
+            "Bodega cáscara": "2×10 m³",
+            "Acetificador": "10 m³",
+            "Pretratamiento cáscara": "cal 0,1 %",
+            "Caldera de corona": "100 kWt",
+            "Tanques vino": "400 m³",
+            "Tanques vinagre": "300 m³",
+            "Extractora hojas": "no",
+            "Bodega etanol": "no",
+            "Destilación": "no",
+            "Digestor": "no",
+            "Motor biogás": "no",
+            "Módulo W1": "no",
+            "Módulo V1": "no",
+            "Módulo V2/V3": "no",
+            "Enzima cáscara": "Carr+SD 1200 t/a",
+            "Red Pinch": "no",
+            "Bomba de calor": "no",
+            "Secador bagazo": "no",
+            "Gasificador CHP": "no",
+            "Ácido cítrico": "no",
+            "Xantana": "no",
+            "Módulo corazón": "25 kg agua/h",
+            "turno3": 1
+          },
+          "time_limit_s": 600.0
+        }
+      ]
+    },
+    "ST": {
+      "scenarios": [
+        {
+          "name": "S1 Central",
+          "p": 0.4
+        },
+        {
+          "name": "S2 High fruit price (1,100 COP/kg)",
+          "p": 0.15,
+          "fruit": 1100.0
+        },
+        {
+          "name": "S3 Bulk vinegar freight 450 COP/L",
+          "p": 0.2,
+          "freight": 450.0
+        },
+        {
+          "name": "S4 Low bromelain price (70,000 COP/kg)",
+          "p": 0.15,
+          "bprice": 70000.0
+        },
+        {
+          "name": "S5 Adverse (fruit 1,100; freight 450; bromelain 70,000)",
+          "p": 0.1,
+          "fruit": 1100.0,
+          "freight": 450.0,
+          "bprice": 70000.0
+        }
+      ],
+      "ev_parameters": {
+        "fruit": 575.0,
+        "freight": 135.0,
+        "bprice": 242500.0
+      },
+      "ev_design_solve": {
+        "margin_MM": 1316.38,
+        "NPV_MM": -1641.5,
+        "gap_pct": 0.33,
+        "design_changes": {
+          "Clarificación": [
+            "Flotación 1 m³/h",
+            "Flotación 0.5 m³/h"
+          ],
+          "Enzima cáscara": [
+            "Carr+SD 1200 t/a",
+            "no"
+          ]
+        }
+      },
+      "ws_by_scenario": [
+        {
+          "scenario": "S1 Central",
+          "p": 0.4,
+          "margin_MM": 2733.22,
+          "NPV_MM": 3436.3,
+          "gap_pct": 0.499,
+          "dual_MM": 2746.87,
+          "design_changes": {}
+        },
+        {
+          "scenario": "S2 High fruit price (1,100 COP/kg)",
+          "p": 0.15,
+          "margin_MM": -441.77,
+          "NPV_MM": -9688.1,
+          "gap_pct": 0.435,
+          "dual_MM": -439.85,
+          "design_changes": {
+            "Clarificación": [
+              "Flotación 1 m³/h",
+              "Flotación 0.5 m³/h"
+            ]
+          }
+        },
+        {
+          "scenario": "S3 Bulk vinegar freight 450 COP/L",
+          "p": 0.2,
+          "margin_MM": 1465.76,
+          "NPV_MM": -1481.3,
+          "gap_pct": 0.476,
+          "dual_MM": 1472.73,
+          "design_changes": {}
+        },
+        {
+          "scenario": "S4 Low bromelain price (70,000 COP/kg)",
+          "p": 0.15,
+          "margin_MM": 2448.99,
+          "NPV_MM": 2760.3,
+          "gap_pct": 0.482,
+          "dual_MM": 2460.8,
+          "design_changes": {
+            "Enzima cáscara": [
+              "Carr+SD 1200 t/a",
+              "no"
+            ]
+          }
+        },
+        {
+          "scenario": "S5 Adverse (fruit 1,100; freight 450; bromelain 70,000)",
+          "p": 0.1,
+          "margin_MM": -614.65,
+          "NPV_MM": -5708.3,
+          "gap_pct": 0.046,
+          "dual_MM": -614.37,
+          "design_changes": {
+            "Frente": [
+              "2 t/h",
+              "1 t/h"
+            ],
+            "Prensa": [
+              "2 t/h",
+              "1 t/h"
+            ],
+            "Clarificación": [
+              "Flotación 1 m³/h",
+              "Flotación 0.5 m³/h"
+            ],
+            "Bodega": [
+              "2×10 m³",
+              "no"
+            ],
+            "Secador": [
+              "100 kg agua/h",
+              "no"
+            ],
+            "Embotelladora": [
+              "500 bot/h",
+              "no"
+            ],
+            "Bodega cáscara": [
+              "2×10 m³",
+              "no"
+            ],
+            "Acetificador": [
+              "10 m³",
+              "no"
+            ],
+            "Caldera de corona": [
+              "100 kWt",
+              "no"
+            ],
+            "Tanques vino": [
+              "100 m³",
+              "no"
+            ],
+            "Tanques vinagre": [
+              "300 m³",
+              "no"
+            ],
+            "Enzima cáscara": [
+              "Carr+SD 1200 t/a",
+              "no"
+            ]
+          }
+        }
+      ],
+      "candidate_designs": {
+        "Base case design = Optimum of S1 = Optimum of S3": {
+          "exp_margin_MM": 1325.26,
+          "exp_NPV_MM": -2615.0,
+          "worst_NPV_MM": -21599.4,
+          "design": {
+            "Acetificador": "10 m³",
+            "Almacén de mosto": "10 m³",
+            "Bodega": "2×10 m³",
+            "Bodega cáscara": "2×10 m³",
+            "Caldera de corona": "100 kWt",
+            "Clarificación": "Flotación 1 m³/h",
+            "Embotelladora": "500 bot/h",
+            "Enzima cáscara": "Carr+SD 1200 t/a",
+            "Estabilización": "SO2",
+            "Frente": "2 t/h",
+            "Prensa": "2 t/h",
+            "Pretratamiento cáscara": "agua",
+            "Secador": "100 kg agua/h",
+            "Tanques vinagre": "300 m³",
+            "Tanques vino": "100 m³",
+            "turno3": 0
+          },
+          "by_scen": [
+            {
+              "scenario": "S1 Central",
+              "p": 0.4,
+              "margin_MM": 2733.41,
+              "NPV_MM": 3437.1
+            },
+            {
+              "scenario": "S2 High fruit price (1,100 COP/kg)",
+              "p": 0.15,
+              "margin_MM": -471.94,
+              "NPV_MM": -9866.0
+            },
+            {
+              "scenario": "S3 Bulk vinegar freight 450 COP/L",
+              "p": 0.2,
+              "margin_MM": 1466.45,
+              "NPV_MM": -1478.7
+            },
+            {
+              "scenario": "S4 Low bromelain price (70,000 COP/kg)",
+              "p": 0.15,
+              "margin_MM": 1752.08,
+              "NPV_MM": -361.8
+            },
+            {
+              "scenario": "S5 Adverse (fruit 1,100; freight 450; bromelain 70,000)",
+              "p": 0.1,
+              "margin_MM": -2534.18,
+              "NPV_MM": -21599.4
+            }
+          ]
+        },
+        "Mean-value (EV) design": {
+          "exp_margin_MM": 1320.7,
+          "exp_NPV_MM": -2128.7,
+          "worst_NPV_MM": -17277.3,
+          "design": {
+            "Acetificador": "10 m³",
+            "Almacén de mosto": "10 m³",
+            "Bodega": "2×10 m³",
+            "Bodega cáscara": "2×10 m³",
+            "Caldera de corona": "100 kWt",
+            "Clarificación": "Flotación 0.5 m³/h",
+            "Embotelladora": "500 bot/h",
+            "Estabilización": "SO2",
+            "Frente": "2 t/h",
+            "Prensa": "2 t/h",
+            "Pretratamiento cáscara": "agua",
+            "Secador": "100 kg agua/h",
+            "Tanques vinagre": "300 m³",
+            "Tanques vino": "100 m³",
+            "turno3": 0
+          },
+          "by_scen": [
+            {
+              "scenario": "S1 Central",
+              "p": 0.4,
+              "margin_MM": 2449.77,
+              "NPV_MM": 2788.3
+            },
+            {
+              "scenario": "S2 High fruit price (1,100 COP/kg)",
+              "p": 0.15,
+              "margin_MM": -527.67,
+              "NPV_MM": -9979.8
+            },
+            {
+              "scenario": "S3 Bulk vinegar freight 450 COP/L",
+              "p": 0.2,
+              "margin_MM": 1167.48,
+              "NPV_MM": -2187.6
+            },
+            {
+              "scenario": "S4 Low bromelain price (70,000 COP/kg)",
+              "p": 0.15,
+              "margin_MM": 2449.77,
+              "NPV_MM": 2788.3
+            },
+            {
+              "scenario": "S5 Adverse (fruit 1,100; freight 450; bromelain 70,000)",
+              "p": 0.1,
+              "margin_MM": -1810.19,
+              "NPV_MM": -17277.3
+            }
+          ]
+        },
+        "Optimum of S2": {
+          "exp_margin_MM": 1220.27,
+          "exp_NPV_MM": -2982.0,
+          "worst_NPV_MM": -21412.0,
+          "design": {
+            "Acetificador": "10 m³",
+            "Almacén de mosto": "10 m³",
+            "Bodega": "2×10 m³",
+            "Bodega cáscara": "2×10 m³",
+            "Caldera de corona": "100 kWt",
+            "Clarificación": "Flotación 0.5 m³/h",
+            "Embotelladora": "500 bot/h",
+            "Enzima cáscara": "Carr+SD 1200 t/a",
+            "Estabilización": "SO2",
+            "Frente": "2 t/h",
+            "Prensa": "2 t/h",
+            "Pretratamiento cáscara": "agua",
+            "Secador": "100 kg agua/h",
+            "Tanques vinagre": "300 m³",
+            "Tanques vino": "100 m³",
+            "turno3": 0
+          },
+          "by_scen": [
+            {
+              "scenario": "S1 Central",
+              "p": 0.4,
+              "margin_MM": 2548.15,
+              "NPV_MM": 2753.3
+            },
+            {
+              "scenario": "S2 High fruit price (1,100 COP/kg)",
+              "p": 0.15,
+              "margin_MM": -442.03,
+              "NPV_MM": -9689.6
+            },
+            {
+              "scenario": "S3 Bulk vinegar freight 450 COP/L",
+              "p": 0.2,
+              "margin_MM": 1277.37,
+              "NPV_MM": -2177.4
+            },
+            {
+              "scenario": "S4 Low bromelain price (70,000 COP/kg)",
+              "p": 0.15,
+              "margin_MM": 1747.15,
+              "NPV_MM": -354.9
+            },
+            {
+              "scenario": "S5 Adverse (fruit 1,100; freight 450; bromelain 70,000)",
+              "p": 0.1,
+              "margin_MM": -2502.3,
+              "NPV_MM": -21412.0
+            }
+          ]
+        },
+        "Optimum of S4": {
+          "exp_margin_MM": 1312.32,
+          "exp_NPV_MM": -2195.4,
+          "worst_NPV_MM": -17464.9,
+          "design": {
+            "Acetificador": "10 m³",
+            "Almacén de mosto": "10 m³",
+            "Bodega": "2×10 m³",
+            "Bodega cáscara": "2×10 m³",
+            "Caldera de corona": "100 kWt",
+            "Clarificación": "Flotación 1 m³/h",
+            "Embotelladora": "500 bot/h",
+            "Estabilización": "SO2",
+            "Frente": "2 t/h",
+            "Prensa": "2 t/h",
+            "Pretratamiento cáscara": "agua",
+            "Secador": "100 kg agua/h",
+            "Tanques vinagre": "300 m³",
+            "Tanques vino": "100 m³",
+            "turno3": 0
+          },
+          "by_scen": [
+            {
+              "scenario": "S1 Central",
+              "p": 0.4,
+              "margin_MM": 2448.94,
+              "NPV_MM": 2760.1
+            },
+            {
+              "scenario": "S2 High fruit price (1,100 COP/kg)",
+              "p": 0.15,
+              "margin_MM": -557.86,
+              "NPV_MM": -10157.8
+            },
+            {
+              "scenario": "S3 Bulk vinegar freight 450 COP/L",
+              "p": 0.2,
+              "margin_MM": 1166.44,
+              "NPV_MM": -2216.6
+            },
+            {
+              "scenario": "S4 Low bromelain price (70,000 COP/kg)",
+              "p": 0.15,
+              "margin_MM": 2448.94,
+              "NPV_MM": 2760.1
+            },
+            {
+              "scenario": "S5 Adverse (fruit 1,100; freight 450; bromelain 70,000)",
+              "p": 0.1,
+              "margin_MM": -1842.11,
+              "NPV_MM": -17464.9
+            }
+          ]
+        },
+        "Optimum of S5": {
+          "exp_margin_MM": -614.65,
+          "exp_NPV_MM": -5708.3,
+          "worst_NPV_MM": -5708.3,
+          "design": {
+            "Almacén de mosto": "10 m³",
+            "Clarificación": "Flotación 0.5 m³/h",
+            "Estabilización": "SO2",
+            "Frente": "1 t/h",
+            "Prensa": "1 t/h",
+            "Pretratamiento cáscara": "agua",
+            "turno3": 0
+          },
+          "by_scen": [
+            {
+              "scenario": "S1 Central",
+              "p": 0.4,
+              "margin_MM": -614.65,
+              "NPV_MM": -5708.3
+            },
+            {
+              "scenario": "S2 High fruit price (1,100 COP/kg)",
+              "p": 0.15,
+              "margin_MM": -614.65,
+              "NPV_MM": -5708.3
+            },
+            {
+              "scenario": "S3 Bulk vinegar freight 450 COP/L",
+              "p": 0.2,
+              "margin_MM": -614.65,
+              "NPV_MM": -5708.3
+            },
+            {
+              "scenario": "S4 Low bromelain price (70,000 COP/kg)",
+              "p": 0.15,
+              "margin_MM": -614.65,
+              "NPV_MM": -5708.3
+            },
+            {
+              "scenario": "S5 Adverse (fruit 1,100; freight 450; bromelain 70,000)",
+              "p": 0.1,
+              "margin_MM": -614.65,
+              "NPV_MM": -5708.3
+            }
+          ]
+        }
+      },
+      "WS_margin_MM": 1626.06,
+      "WS_dual_margin_MM": 1635.0,
+      "WS_NPV_MM": -531.7,
+      "EEV_margin_MM": 1320.7,
+      "EEV_NPV_MM": -2128.7,
+      "EV_design": "Mean-value (EV) design",
+      "RP_margin_MM": 1325.26,
+      "RP_NPV_MM": -2615.0,
+      "RP_design": "Base case design = Optimum of S1 = Optimum of S3",
+      "VSS_lb_margin_MM": 4.56,
+      "EVPI_ub_margin_MM": 309.74,
+      "VSS_lb_NPV_MM": -486.3,
+      "EVPI_NPV_MM": 2083.3,
+      "note": "RP is taken over the candidate first-stage designs (scenario optima, mean-value design, base design); it is a lower bound on the true RP, so VSS is a lower bound and EVPI (with the WS dual bounds) an upper bound. Scenario probabilities are an assumption [S]."
+    }
   }
 }
