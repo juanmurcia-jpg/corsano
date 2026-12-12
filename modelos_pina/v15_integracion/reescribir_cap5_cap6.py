@@ -178,6 +178,10 @@ def rewrite_chapters_5_6(doc, ins, db):
     alt_reg = [r for r in fis_rows if r.get("regime") != "law_1816"]
     alt_npv = [r["no_spec_opt"]["NPV_MM"] for r in alt_reg if "no_spec_opt" in r]
     law_bib = next((r["no_spec_opt"] for r in fis_rows if r.get("regime") == "law_1816"), None)
+    alt_wine = [r["no_spec_opt"].get("vino_bot_m3", 0.0) for r in alt_reg if "no_spec_opt" in r]
+    exc_vs_net = ("more than the plant keeps" if fis["excise_bot"] > fis["net_bot"]
+                  else "almost as much as the plant keeps" if fis["excise_bot"] > 0.8 * fis["net_bot"]
+                  else "less than the plant keeps")
 
     pending = []
 
@@ -341,7 +345,8 @@ def rewrite_chapters_5_6(doc, ins, db):
                      ["Month", "Fruit (t)", "Wine (m³)", "Vinegar (m³)"], mrows, right_align_cols=[1, 2, 3])
     _mf = sum(m["fruit_t"] for m in c["monthly"])
     _mw = sum(m["wine_m3"] for m in c["monthly"])
-    ins.insert_p(
+    if abs(c['products']['fruta_t'] - _mf) >= 0.05 or abs(c['products']['vino_total_m3'] - _mw) >= 0.05:
+      ins.insert_p(
         a,
         f"The monthly rows come from the same run as the annual totals but sum to "
         f"{_f(c['products']['fruta_t'] - _mf)} t less fruit and {_f(c['products']['vino_total_m3'] - _mw)} m³ "
@@ -378,9 +383,9 @@ def rewrite_chapters_5_6(doc, ins, db):
     ins.insert_p(
         a,
         f"Under Law 1816 of 2016 a bottle sold at {_f(fis['pvp'], 0)} COP pays {_f(fis['excise_bot'], 0)} COP "
-        f"of departmental excise on the statutory DANE price basis and {_f(fis['pack_bot'], 0)} COP of "
-        f"packaging, which leaves {_f(fis['net_bot'], 0)} COP per bottle ({_f(fis['net_L'], 0)} COP/L): the "
-        f"excise takes more than the plant keeps. Even so, bottled wine brings {_f(rb['wine_bot'])} MM COP/year, "
+        f"of departmental excise (Eq. 3.34, on the retail price without VAT and without the excise itself) and "
+        f"{_f(fis['pack_bot'], 0)} COP of packaging, which leaves {_f(fis['net_bot'], 0)} COP per bottle "
+        f"({_f(fis['net_L'], 0)} COP/L): the excise takes {exc_vs_net}. Bottled wine brings {_f(rb['wine_bot'])} MM COP/year, "
         f"bulk vinegar {_f(rb['v_bulk'])}, flour {_f(rb['flour'])} and crude bromelain {_f(rb['bromelain'])}. "
         f"Prices carry the project: the NPV falls to zero if all product prices drop "
         f"{(1.0-mc['breakeven_price_mult'])*100:.1f} %, and at ±20 % it ranges from "
@@ -400,12 +405,13 @@ def rewrite_chapters_5_6(doc, ins, db):
         f"{_f(fruit_price, 0)} COP/kg, a reject-fruit price, although the plant buys {fruit_share:.0f} % of "
         f"the harvest. Under the stricter regimes of Table 5.12.3 (three times the specific rate, the annulled "
         f"Decree 1474 of 2025 and the 2026 bill) the "
-        f"re-optimized plant without specialties stops bottling wine and its NPV falls to between "
+        f"re-optimized plant without specialties "
+        f"{'stops bottling wine' if alt_wine and max(alt_wine) < 1.0 else 'bottles between ' + _f(min(alt_wine) if alt_wine else 0.0, 0) + ' and ' + _f(max(alt_wine) if alt_wine else 0.0, 0) + ' m³ of wine'} "
+        f"and its NPV falls to between "
         f"{_s(min(alt_npv), 0) if alt_npv else pend('NPV under the alternative regimes')} and "
-        f"{_s(max(alt_npv), 0) if alt_npv else ''} MM COP. The Law 1816 "
-        f"row of that table ({_s(law_bib['NPV_MM']) if law_bib else ''} MM COP) sells all "
-        f"{_f(law_bib['vino_bib_m3']) if law_bib else ''} m³ of wine in bag-in-box, a packaging option the "
-        f"base case does not include, and is therefore not the base case. "
+        f"{_s(max(alt_npv), 0) if alt_npv else ''} MM COP. The base-case column of that table keeps the "
+        f"primary base case without bag-in-box, so its Law 1816 row ({_s(law_bib['NPV_MM']) if law_bib else ''} "
+        f"MM COP) is the base case itself; bag-in-box is a packaging sensitivity. "
         + pend("wine-price × vinegar-price map and market-size sweep of the base case, equivalent to "
                "Figures 5.9–5.10, not yet computed"),
     )
@@ -433,6 +439,11 @@ def rewrite_chapters_5_6(doc, ins, db):
 
     # ---- 5.6 ----
     a = open_section(6, "Primary base case: economic, environmental and social performance under uncertainty")
+    _odds_sentence = (
+        "Viability is therefore close to even odds: the deterministic NPV is positive, but the expected NPV is "
+        "near zero and slightly negative." if mc['mean_MM'] <= 0 else
+        f"Both the deterministic and the expected NPV are positive, but {100 - mc['P_pos']*100:.1f} % of the "
+        f"draws lose money, so viability is likely but not secure.")
     ins.insert_p(
         a,
         f"Techno-economic result. The base case has FCI = {_f(tea['FCI_MM'])} MM COP, NPV = "
@@ -440,9 +451,7 @@ def rewrite_chapters_5_6(doc, ins, db):
         f"correlated Monte Carlo sampling of the [S] parameters (N = {mc['n_iter']:,}, Section 4.8), P(NPV > 0) "
         f"= {mc['P_pos']*100:.1f} %, the mean NPV is {_s(mc['mean_MM'])} MM COP, the median "
         f"{_s(mc['P50_MM'])} MM COP, the 5th and 95th percentiles {_s(mc['P5_MM'], 0)} and "
-        f"{_s(mc['P95_MM'], 0)} MM COP and the CVaR at 5 % {_s(mc['CVaR5_MM'], 0)} MM COP. Viability is "
-        f"therefore close to even odds: the deterministic NPV is positive, but the expected NPV is near zero "
-        f"and slightly negative. Table 5.6.0 ranks what moves it.",
+        f"{_s(mc['P95_MM'], 0)} MM COP and the CVaR at 5 % {_s(mc['CVaR5_MM'], 0)} MM COP. " + _odds_sentence + " Table 5.6.0 ranks what moves it.",
     )
     t_rows = []
     for lab, lab_en in (("Product prices (mult)", "Product prices (×0.8 / ×1.2)"),
@@ -519,7 +528,7 @@ def rewrite_chapters_5_6(doc, ins, db):
         f"H1, simultaneous against sequential design. On the base case the order of the fractions decides the "
         f"answer (Table 5.12.1b). The two orders that start with the pulp earn "
         f"{_f(min(r['margin_MM'] for r in pulp_first))}–{_f(max(r['margin_MM'] for r in pulp_first))} MM COP/year "
-        f"and end with negative NPV ({_s(min(r['NPV_MM'] for r in pulp_first))} and "
+        f"and end with {'negative NPV' if max(r['NPV_MM'] for r in pulp_first) < 0 else 'a lower NPV'} ({_s(min(r['NPV_MM'] for r in pulp_first))} and "
         f"{_s(max(r['NPV_MM'] for r in pulp_first))} MM COP), with FCI of up to "
         f"{_f(max(r['FCI_MM'] for r in pulp_first))} MM COP. The best "
         f"order ({seq_best['order'].replace(' -> ', ', ')}) and the two-pass iteration reach the simultaneous design within the "
@@ -625,8 +634,8 @@ def rewrite_chapters_5_6(doc, ins, db):
             first,
             "The value of a Bajo Atrato biorefinery lies in bottled wine, in vinegar fermented from wine and peel "
             "juice, in peel flour and in crude bromelain; not in a sugar hub, not in an energy island and not in "
-            "the leaves. The plant is sized by two markets that have no data yet, and its viability is close to "
-            f"even odds (P(NPV > 0) = {mc['P_pos']*100:.1f} %). This chapter discusses why, what it means for "
+            "the leaves. The plant is sized by two markets that have no data yet, and its viability is "
+            f"{'close to even odds' if mc['mean_MM'] <= 0 else 'likely but not secure'} (P(NPV > 0) = {mc['P_pos']*100:.1f} %). This chapter discusses why, what it means for "
             "design methodology and for policy in non-interconnected zones, and what remains to be done.",
         )
 
@@ -659,7 +668,7 @@ def rewrite_chapters_5_6(doc, ins, db):
                    "of the total annualized cost (Section 2.8.2).",
         f"At the level of the plant, the primary base case gives a more nuanced answer than the earlier design. "
         f"With the superstructure and parameters fixed, the two sequential orders that start with the pulp end "
-        f"with negative NPV ({_s(min(r['NPV_MM'] for r in pulp_first), 0)} and "
+        f"with {'negative NPV' if max(r['NPV_MM'] for r in pulp_first) < 0 else 'a lower NPV'} ({_s(min(r['NPV_MM'] for r in pulp_first), 0)} and "
         f"{_s(max(r['NPV_MM'] for r in pulp_first), 0)} MM COP against {_s(tea['NPV_MM'])}), and an expert "
         f"heuristic loses money ({_s(expert['NPV_MM'], 0)} MM COP); but the best of the six orders and a "
         f"two-pass iteration find the simultaneous plant within the optimality gap (Section 5.9.0). The value "
@@ -714,11 +723,12 @@ def rewrite_chapters_5_6(doc, ins, db):
         ("Markets. ",
          f"The plant is limited by its markets and carried by its prices. The NPV is zero if prices fall "
          f"{(1.0-mc['breakeven_price_mult'])*100:.1f} %, crude bromelain sales equal {brom_share:.0f} % of the "
-         f"margin on assumed yield and price, and vinegar freight of 250 COP/L turns the NPV negative "
-         f"({_s(fr[250]['NPV_MM']) if 250 in fr else pend('NPV at 250 COP/L')} MM COP). The excise takes "
-         f"{_f(fis['excise_bot'], 0)} COP of a {_f(fis['pvp'], 0)} COP bottle, more than the "
-         f"{_f(fis['net_bot'], 0)} COP the plant keeps, and under the stricter regimes tested the re-optimized "
-         f"plant stops bottling wine. All of these are assumptions today: the modelling consequence is to "
+         f"margin on assumed yield and price, and vinegar freight of 250 and 450 COP/L "
+         f"lowers the NPV to {_s(fr[250]['NPV_MM']) if 250 in fr else pend('NPV at 250 COP/L')} and "
+         f"{_s(fr[450]['NPV_MM']) if 450 in fr else pend('NPV at 450 COP/L')} MM COP. The excise takes "
+         f"{_f(fis['excise_bot'], 0)} COP of a {_f(fis['pvp'], 0)} COP bottle, {exc_vs_net} "
+         f"({_f(fis['net_bot'], 0)} COP), and under the stricter regimes tested the re-optimized plant without "
+         f"specialties loses money (NPV {_s(min(alt_npv), 0) if alt_npv else ''} to {_s(max(alt_npv), 0) if alt_npv else ''} MM COP). All of these are assumptions today: the modelling consequence is to "
          f"replace demand caps by demand curves, and the practical one is that market, freight and bromelain "
          f"data come before further process modelling."),
         ("Transferability. ",
@@ -747,7 +757,7 @@ def rewrite_chapters_5_6(doc, ins, db):
         _set_text_keep_first_run(
             p,
             p.text.replace("takes almost as much per bottle as the plant keeps",
-                           f"takes more per bottle ({_f(fis['excise_bot'], 0)} COP) than the plant keeps "
+                           f"takes {_f(fis['excise_bot'], 0)} COP per bottle, {exc_vs_net} "
                            f"({_f(fis['net_bot'], 0)} COP)")
             .replace("at its rates the best design makes no wine", "at its rates the re-optimized plant bottles no wine"),
         )
@@ -798,7 +808,7 @@ def rewrite_chapters_5_6(doc, ins, db):
     ins.insert_p(anchor,
                  f"The base case has an NPV of {_s(tea['NPV_MM'])} MM COP and an MIRR of {tea['MIRR_pct']:.2f} %, "
                  f"but under the [S] uncertainties P(NPV > 0) = {mc['P_pos']*100:.1f} % and the mean NPV is "
-                 f"{_s(mc['mean_MM'])} MM COP: viability is close to even odds. The NPV is zero if prices fall "
+                 f"{_s(mc['mean_MM'])} MM COP: viability is {'close to even odds' if mc['mean_MM'] <= 0 else 'likely but not secure'}. The NPV is zero if prices fall "
                  f"{(1.0-mc['breakeven_price_mult'])*100:.1f} %; product prices, capital and volume dominate (PRCC "
                  f"{_s(mc['prcc']['Product prices (mult)'], 2)}, {_s(mc['prcc']['CAPEX / FCI (mult)'], 2)} and "
                  f"{_s(mc['prcc']['Production / demand (mult)'], 2)}). Three assumptions carry the result: crude "
