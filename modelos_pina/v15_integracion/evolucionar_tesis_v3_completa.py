@@ -349,6 +349,9 @@ def _clean_citations_and_terms(txt: str) -> str:
     return txt
 
 
+from reescribir_cap5_cap6 import rewrite_chapters_5_6, PENDING_MARK
+
+
 def evolve_thesis():
     db = json.load(open(RES_JSON, encoding="utf-8"))
     refs = [ln.strip() for ln in open(REFS_TXT, encoding="utf-8").read().splitlines() if ln.strip()]
@@ -818,11 +821,11 @@ def evolve_thesis():
                 f"bromelain, the design achieves FCI = {fmt_num(ns_tea['FCI_MM'])} MM COP (wine and vinegar "
                 f"tanks priced endogenously inside the MILP at 0.0000% internal closure), annual MILP margin = "
                 f"{fmt_num(c_ns['obj'])} MM COP/yr ({c_ns['gap']*100:.2f}% optimality gap), NPV = "
-                f"{sgn(ns_tea['NPV_MM'])} MM COP, MIRR = {ns_tea['MIRR_pct']:.2f}%, and conditional "
-                f"P(NPV > 0) = {i_mc_n['P_pos']*100:.1f}%. Sections 5.1–5.11 document the earlier "
-                f"superstructure, which still converted leaf juice into vinegar; their structural insights on "
-                f"the pulp, peel, and wine lines remain valid, but their numerical results are superseded by "
-                f"Section 5.12. Section 5.12 then presents the reformulation audit, the reviewer-hardened "
+                f"{sgn(ns_tea['NPV_MM'])} MM COP, and MIRR = {ns_tea['MIRR_pct']:.2f}%; under the [S] uncertainties "
+                f"P(NPV > 0) = {i_mc_n['P_pos']*100:.1f}% with a mean NPV of {sgn(i_mc_n['mean_MM'])} MM COP. "
+                f"Each of Sections 5.1–5.11 opens with this primary base case (subsections 5.1.0–5.11.0) and then "
+                f"keeps the earlier superstructure, which still converted leaf juice into vinegar, as a labelled "
+                f"comparison scenario. Section 5.12 then presents the reformulation audit, the reviewer-hardened "
                 f"base-case audits (6-order H1, bulk vinegar freight, Swaney–Grossmann flexibility), clearly "
                 f"demarcated exploratory valorization scenarios, dynamic off-grid operability, regional "
                 f"Hub-and-Spoke thresholds, and DNP MGA Phase II (9% SDR) appraisal."
@@ -895,16 +898,17 @@ def evolve_thesis():
             )
         elif p.text.startswith("Results at the former leaf-juice yield."):
             p.text = (
-                "Leaf-juice yield across sections. Sections 5.1–5.11 used 21.8 kg/t in a superstructure that "
-                "still converted leaf juice into vinegar; the reformulated base of Section 5.12 removes that "
-                "route, so the leaf-juice ethanol yield no longer changes the primary optimum."
+                "Leaf-juice yield across sections. The comparison scenario of Sections 5.1–5.11 used 21.8 kg/t in a "
+                "superstructure that still converted leaf juice into vinegar; the primary base case removes that "
+                "route, so the leaf-juice ethanol yield no longer changes it."
             )
         elif p.text.startswith("Storage outside the MILP."):
             p.text = (
                 "Endogenous storage closure (internally reconciled in Section 3.14). Embedding 90-day wine "
                 "and 30-day vinegar storage tank banks plus fixed auxiliaries directly inside MILP v15 reduces "
-                "the internal FCI discrepancy between MILP and Burk TEA from ~23% to 0.0000%, shifting the "
-                "reconciled base-case NPV from +5,273 MM COP to +3,282.3 MM COP."
+                "the internal FCI discrepancy between MILP and Burk TEA from ~23% to 0.0000%; it shifts the NPV of "
+                "the earlier design from +5,273 MM COP to +3,282.5 MM COP (variant R1, Table 5.12.2), while the "
+                "primary base case on the reformulated superstructure has NPV = +1,889.4 MM COP."
             )
         elif p.text.startswith("MILP contribution and TEA."):
             p.text = (
@@ -1415,11 +1419,13 @@ def evolve_thesis():
         f"Chapter 5 presents one unambiguous primary result for Bajo Atrato—the Reconciled Commodity "
         f"Base Case on the reformulated superstructure, without leaf-juice vinegar and without specialties "
         f"(FCI = {fmt_num(ns_tea['FCI_MM'])} MM COP, NPV = {sgn(ns_tea['NPV_MM'])} MM COP, MIRR = "
-        f"{ns_tea['MIRR_pct']:.2f}%, gap = {c_ns['gap']*100:.2f}%, conditional P(NPV > 0) = "
-        f"{i_mc_n['P_pos']*100:.1f}%, DNP MGA VPNS = {sgn(mga_b['vpns_MM'])} MM COP at 9% SDR). Sections "
-        f"5.1–5.11 examine the topology, balances, sensitivities, and multiscale couplings of the earlier "
-        f"superstructure, which still converted leaf juice into vinegar; their structural insights remain "
-        f"valid but their numbers are superseded by Section 5.12. Section 5.12 first audits the "
+        f"{ns_tea['MIRR_pct']:.2f}%, gap = {c_ns['gap']*100:.2f}%, P(NPV > 0) = "
+        f"{i_mc_n['P_pos']*100:.1f}% with mean NPV {sgn(i_mc_n['mean_MM'])} MM COP, DNP MGA VPNS = "
+        f"{sgn(mga_b['vpns_MM'])} MM COP at 9% SDR). Sections 5.1–5.11 each open with a subsection on this base "
+        f"case (topology, balances, scale, prices, leaves and energy, uncertainty, hot spots, verification, "
+        f"hypotheses and couplings); the rest of each section keeps the earlier superstructure, which still "
+        f"converted leaf juice into vinegar, as a labelled comparison scenario, and analyses not yet run on the "
+        f"base case are marked as pending. Section 5.12 first audits the "
         f"reformulation (what the removed leaf-juice vinegar was worth, reject-only supply, gasification, "
         f"hub, and core-module thresholds), then executes base-case structural audits (all 6 sequential H1 "
         f"orders + iterative + expert heuristic, dimensionless R_mkt regime rule, bulk vinegar freight, and "
@@ -2211,6 +2217,10 @@ def evolve_thesis():
                         for extra in t_els[1:]:
                             extra.text = ""
 
+    print("12b. Aligning Sections 5.1–5.11 and Chapter 6 with the primary base case...", flush=True)
+    pending_items = rewrite_chapters_5_6(doc, ins, db)
+    print(f"    {len(pending_items)} base-case analyses marked as pending in the text.", flush=True)
+
     print(f"13. Saving unified hardened dissertation to {OUT_DOCX}...", flush=True)
     doc.save(OUT_DOCX)
     print(
@@ -2284,6 +2294,7 @@ def evolve_thesis():
         unique_references=len(refs),
         duplicate_DOIs=dup_dois,
         forbidden_hits={k: v for k, v in forbidden.items() if v > 0},
+        pending_base_case_markers=full_text.count(PENDING_MARK),
         gate4_checks=checks,
         GATE4_PASS=all(checks.values()),
     )
