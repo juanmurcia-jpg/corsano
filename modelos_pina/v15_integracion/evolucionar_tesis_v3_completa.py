@@ -351,6 +351,7 @@ def _clean_citations_and_terms(txt: str) -> str:
 
 from reescribir_cap5_cap6 import rewrite_chapters_5_6, PENDING_MARK
 from exportar_md import export_markdown
+import hipotesis_textos as HT
 
 
 def evolve_thesis():
@@ -385,6 +386,7 @@ def evolve_thesis():
     n3 = n_blk["N3_H2_flexibility"]
     n4 = n_blk["N4_clean_carr_and_multiscale"]
     n5 = n_blk["N5_mirr_and_des_conv"]
+    HY = HT.build(db)                       # H1–H4 and the two-stage program on the primary base case (block U)
 
     ns_pr = c_ns["products"]
     ns_tea = c_ns["tea"]
@@ -670,14 +672,19 @@ def evolve_thesis():
             )
         elif p.text.startswith("H1 and H3 are kept in substance."):
             p.text = (
-                "Four falsifiable hypotheses (H1–H4) are formulated ex ante with quantitative evaluation "
-                "criteria (Table 1.2): H1 tests simultaneous optimization against all six sequential fraction "
-                "orders, iterative sequential design, and expert heuristics across market- and capacity-limited "
-                "regimes; H2 tests off-grid fossil elimination via both the autonomy sweep and the Swaney–Grossmann "
-                "operational flexibility index; H3 tests whether non-dominated margin–GWP designs achieve net GHG "
-                "abatement at a marginal cost below Colombia's social carbon price (<= 250,000 COP/t CO2e); and "
-                "H4 tests whether market demand and alcohol excise dominate technology selection across parametric "
-                "price–volume frontiers."
+                "Four falsifiable hypotheses (H1–H4) are evaluated with quantitative criteria (Table 1.2). They "
+                "were first written before the committee review; H1 and H2 were refined after the first results "
+                "of the reformulated base case, and the refinement is declared here rather than presented as ex "
+                "ante. H1 now states that the result of a sequential, fraction-by-fraction design depends on the "
+                "order in which the fractions are sized and that the good order cannot be known before the whole "
+                "plant is solved simultaneously (tested against all six orders, a two-pass iteration and an "
+                "expert heuristic); H2 tests whether full off-grid fossil elimination has a measurable NPV price "
+                "and reduces the Swaney–Grossmann flexibility index; H3 tests whether the margin–net GWP front "
+                "contains designs that abate GHG at a marginal cost below 250,000 COP/t CO2e (a threshold adopted "
+                "as an assumption of this thesis, see Section 5.12.5); and H4 tests whether market demand and "
+                "alcohol excise govern bankability more than process technology. All four are tested on the "
+                "primary base case (Sections 5.9 and 5.12.5), and every comparison reports the optimality gap of "
+                "the solves it rests on."
             )
         elif p.text.startswith("Determine the optimal biorefinery for Bajo Atrato"):
             p.text = (
@@ -969,16 +976,17 @@ def evolve_thesis():
 
     t3 = doc.tables[3]
     t3.rows[1].cells[1].text = (
-        "Simultaneous synthesis, sizing, and operation outperforms naive sequential fraction ordering and "
-        "static heuristics across all 6 orders, with seasonality value governed by dimensionless ratio R_mkt"
+        "The result of a sequential fraction-by-fraction design depends on the order of the fractions, and the "
+        "good order cannot be known before the whole plant is solved simultaneously; expert-heuristic sizing does "
+        "not recover the simultaneous plant (refined after the first results; Section 5.9)"
     )
     t3.rows[2].cells[1].text = (
-        "Requiring off-grid energy autonomy (eliminating diesel and LPG) incurs a measurable NPV penalty "
-        "and reduces the Swaney–Grossmann operational flexibility index F under seasonal supply shifts"
+        "Requiring off-grid energy autonomy (eliminating diesel and LPG) incurs an NPV penalty larger than the "
+        "optimality gap and reduces the Swaney–Grossmann flexibility index F, defined without truncation"
     )
     t3.rows[3].cells[1].text = (
-        "The margin–net GWP front contains non-dominated designs achieving net GHG abatement at a marginal "
-        "cost below Colombia's social shadow carbon price (<= 250,000 COP/t CO2e)"
+        "The margin–net GWP front of the base case contains designs that abate GHG at a marginal cost below "
+        "250,000 COP/t CO2e (threshold adopted as an assumption [S])"
     )
     t3.rows[4].cells[0].text = "H4"
     t3.rows[4].cells[1].text = (
@@ -1451,8 +1459,10 @@ def evolve_thesis():
         f"reformulation audit (Table 5.12.2), the fiscal regimes (Table 5.12.3), the bromelain phase map "
         f"(Table 5.12.11), multi-scale numbering-up (Table 5.12.12), the DNP MGA base-case appraisal and the "
         f"base-case stress rows of Table 5.12.16 were re-run with the corrected excise of Eq. 3.34 (4,220 "
-        f"COP/bottle). The exploratory-specialty results (exploratory column of Table 5.12.1, the exploratory-scenario paragraph after Table 5.12.2, Sections "
-        f"5.12.4–5.12.6, Tables 5.12.14–5.12.15 and the exploratory rows of Table 5.12.16) were still "
+        f"COP/bottle), and H2–H4 and the two-stage program (Section 5.12.5, Table 5.12.9a) were re-run on the base "
+        f"case. The exploratory-specialty results (exploratory column of Table 5.12.1, the exploratory-scenario "
+        f"paragraph after Table 5.12.2, Section 5.12.4, the exploratory Monte Carlo, PRCC and EVEI of Section "
+        f"5.12.6, Tables 5.12.14–5.12.15 and the exploratory rows of Table 5.12.16) were still "
         f"computed with the earlier excise of 5,065 COP/bottle and must be re-run before they are cited⟧",
         style="Normal",
     )
@@ -1571,13 +1581,9 @@ def evolve_thesis():
             f"{sgn(n2['choco_leaf_density'][2]['NPV_MM'])} MM COP with "
             f"{fmt_int(n2['choco_leaf_density'][2]['leaves_used_t'])} t/yr of leaves used. "
         )
-        + f"(3) Formal Swaney–Grossmann (1985) operational flexibility "
-        f"evaluation under ±20% supply perturbations (H2) yields F = {n3['zni_diesel_backup_F']:.2f} "
-        f"with diesel backup and F = {n3['autonomy_100pct_F']:.2f} under strict 100% fossil elimination "
-        f"(autonomy NPV = {sgn(n3['autonomy_100pct_base_NPV_MM'])} MM COP), "
-        + ("so zero-diesel isolation costs NPV rather than operability."
-           if abs(n3["zni_diesel_backup_F"] - n3["autonomy_100pct_F"]) < 1e-3 else
-           "quantifying the operational penalty of zero-diesel isolation."),
+        + f"(3) H2 is tested in Section 5.12.5 on this base case: {HY['h2']['f_txt']}; full fossil autonomy "
+        f"gives NPV = {sgn(HY['h2']['auto']['NPV_MM'])} MM COP ({HY['h2']['auto']['gap_pct']:.2f}% gap), the single "
+        f"autonomy figure used in this thesis.",
         style="Normal",
     )
     sens_rows = [
@@ -1587,8 +1593,8 @@ def evolve_thesis():
         [f"Chocó Leaf Density: {r['leaf_density_t_ha']} t/ha (avail. {fmt_int(r['avail_leaves_t'])} t/yr)", f"{fmt_int(r['leaves_used_t'])} t leaves", fmt_num(r["FCI_MM"]), f"**{fmt_num(r['NPV_MM'])}**", pct2(r['MIRR_pct'])]
         for r in n2["choco_leaf_density"]
     ] + [
-        ["Swaney–Grossmann Flexibility (ZNI Diesel Backup, ±20% supply)", f"F = {n3['zni_diesel_backup_F']:.3f}", fmt_num(ns_tea["FCI_MM"]), fmt_num(ns_tea["NPV_MM"]), f"{ns_tea['MIRR_pct']:.2f}%"],
-        ["Swaney–Grossmann Flexibility (100% Fossil Autonomy, ±20% supply)", f"F = {n3['autonomy_100pct_F']:.3f}", fmt_num(n3["autonomy_100pct_base_FCI_MM"]), fmt_num(n3["autonomy_100pct_base_NPV_MM"]), "—"],
+        ["Swaney–Grossmann F, diesel backup (fixed base design)", f"F = {HY['h2']['Fd']:.2f}", fmt_num(ns_tea["FCI_MM"]), fmt_num(ns_tea["NPV_MM"]), f"{ns_tea['MIRR_pct']:.2f}%"],
+        ["Swaney–Grossmann F, 100% fossil autonomy (re-optimized design)", f"F = {HY['h2']['Fa']:.2f}", fmt_num(HY['h2']['auto']["FCI_MM"]), fmt_num(HY['h2']['auto']["NPV_MM"]), pct2(HY['h2']['auto']["MIRR_pct"])],
     ]
     ins.insert_table(
         p_ch6,
@@ -1749,93 +1755,155 @@ def evolve_thesis():
         right_align_cols={1, 2, 3, 4, 5, 6, 7},
     )
 
-    # --- 5.12.5 H2 Autonomy, H3 Pareto & Counterfactuals, H4 Demand Frontier ---
-    ins.insert_p(p_ch6, "5.12.5 Exploratory Demand Frontier (H4), Fossil Autonomy Sweep (H2), and Margin–GWP Pareto Front (H3)", style="Heading 4")
+    # --- 5.12.5 H4, H2 and H3 on the primary base case (block U) ---
+    ins.insert_p(p_ch6, "5.12.5 Demand Frontier (H4), Fossil Autonomy Sweep (H2), and Margin–GWP Front (H3) on the Primary Base Case", style="Heading 4")
+    _h2, _h3, _h4 = HY["h2"], HY["h3"], HY["h4"]
+    _a = _h2["auto"]
+    _sw_ok = [r for r in _h2["sweep"] if r.get("feasible")]
     ins.insert_p(
         p_ch6,
-        f"Figures 5.23–5.24 and Tables 5.12.5–5.12.8 document H4, H2, and H3 on the unified framework "
-        f"(reporting exact MIP optimality gaps alongside every case). In Table 5.12.6 (H2), forcing fossil "
-        f"cuts from 0% to 100% reduces NPV monotonically down to -2,621.8 MM COP (while discrete biogas "
-        f"engine and boiler step sizes produce non-monotone FCI jumps—e.g., 44,254 MM at 75% vs. 25,867 "
-        f"MM at 90% when throughput contracts). Note also why the steady-state biomass-only CHP ceiling "
-        f"({f_h2['ms_chp_biomass_only_ref']['E_cov_pct']:.1f}% power, {f_h2['ms_chp_biomass_only_ref']['Q_cov_pct']:.1f}% "
-        f"heat on annual average biomass) exceeds feasible seasonal autonomy: in the 24-period MILP, "
-        f"off-peak biomass scarcity and discrete engine turn-down make 100% zero-fossil operation "
-        f"economically negative (-2,621.8 MM COP) despite being mathematically feasible via production "
-        f"curtailment. In H3 (Table 5.12.7), the first 1,600 t CO2e/yr of net abatement is achieved well "
-        f"below Colombia's 250,000 COP/t CO2e social carbon threshold (confirming H3's ex-ante criterion), "
-        f"while Table 5.12.8 brackets net-zero attainment across field-decomposition and burning baselines.",
+        f"Until the previous version, H2, H3 and H4 were evaluated on the exploratory specialties portfolio, with "
+        f"optimality gaps that in several cells exceeded 100%. They are now evaluated on the primary base case "
+        f"(bottled wine, no specialties, Law 1816 excise of Eq. 3.34), each solve with HiGHS for up to "
+        f"{HY['U']['meta']['free_time_limit_s']:.0f} s from the base design, and every table reports the dual "
+        f"bound or the gap. A difference is interpreted only when it exceeds the gap of the solves compared; "
+        f"otherwise the comparison is reported as not resolved.",
+        style="Normal",
+    )
+    _cells_unres = ", ".join(f"{g['wine_bottles']/1e6:.2f} M bottles × {g['vin_m3']:,} m³" for g in _h4["unres"])
+    ins.insert_p(
+        p_ch6,
+        f"H4 (Table 5.12.5, Figure 5.23). Across the 4 × 4 map of wine and bulk-vinegar demand caps the base-case "
+        f"NPV spans {fmt_num(_h4['span_dem'], 0)} MM COP and is positive in {_h4['n_pos']} of {_h4['n']} cells; "
+        f"the five excise regimes of Table 5.12.3 move the re-optimized base-case NPV between "
+        f"{sgn(_h4['fis_min'], 0)} and {sgn(_h4['fis_max'], 0)} MM COP (a span of {fmt_num(_h4['span_fis'], 0)} "
+        f"MM COP), whereas at central prices the technology options of Table 5.12.2 (gasifier, hub, core module) "
+        f"are not selected and, by the dual bound of the base solve, could add at most "
+        f"{fmt_num(_h4['tech_bound'], 0)} MM COP of NPV. "
+        + (f"Under favourable technology assumptions (cheaper gasifier, core-module yield) the solves stop with "
+           f"gaps of {min(v['gap_pct'] for v in _h4['tech_unres']):.0f}–{max(v['gap_pct'] for v in _h4['tech_unres']):.0f}%, "
+           f"so the effect of technology there is not resolved. " if _h4["tech_unres"] else "")
+        + f""
+        + (f"In {len(_h4['unres'])} cell(s) ({_cells_unres}) the incumbent NPV is negative but the dual bound "
+           f"does not exclude a positive NPV, so their sign is not resolved. " if _h4["unres"] else
+           "The sign of the NPV is resolved in every cell. ")
+        + f"The largest gap in the map is {_h4['max_gap']:.1f}%. Demand and excise, not technology, decide "
+        f"bankability: H4 is {HT.lc(_h4['verdict'])}.",
+        style="Normal",
+    )
+    _seg_txt = "; ".join(
+        f"{int(sg['frm']*100)}→{int(sg['to']*100)}%: {fmt_num(sg['abated_cap_t'], 0)} t, incumbent estimate "
+        f"{fmt_num(sg['mac_margin_COP_t'], 0)} COP/t, bounds {fmt_num(sg['mac_lo_COP_t'], 0)} to "
+        f"{fmt_num(sg['mac_hi_COP_t'], 0)} COP/t"
+        for sg in _h3["segs"])
+    ins.insert_p(
+        p_ch6,
+        f"H2 (Table 5.12.6, Figure 5.24a). Capping fossil energy from the base use of "
+        f"{fmt_num(_h2['base_GJ'], 0)} GJ/yr down to zero, with the heat pump and the pinch network allowed, "
+        + (f"keeps the problem feasible to full autonomy, where NPV = {sgn(_a['NPV_MM'])} MM COP (FCI "
+           f"{fmt_num(_a['FCI_MM'])} MM COP, gap {_a['gap_pct']:.2f}%); this replaces the three figures of the "
+           f"previous version (−8,030.1, −2,621.8 and +19,767.6 MM COP), which came from different solves and "
+           f"portfolios. " if _a.get("feasible") else "becomes infeasible before full autonomy. ")
+        + (f"The margin lost to full autonomy is at least {fmt_num(_h2['pen_lb'], 1)} MM COP/yr (base incumbent "
+           f"minus the dual bound of the autonomy solve), so the price of autonomy is resolved by the bounds "
+           f"(NPV {sgn(-_h2['pen_npv'], 0)} MM COP against the base case). " if _h2["resolved"] else
+           "The margin difference between the base case and full autonomy is smaller than the gaps, so the price "
+           "of autonomy is not resolved. " if _a.get("feasible") else "")
+        + f"Flexibility is measured with an index that is no longer bounded at 1: {_h2['f_txt']}. "
+        + (f"{_h2['why_f']}. " if _h2.get("why_f") else "")
+        + f""
+        f"In the previous version F was searched only up to the nominal ±20% deviation and the test required "
+        f"feasibility without any production target, so it returned 1.000 in every case. H2: {HT.lc(_h2['verdict'])}.",
+        style="Normal",
+    )
+    ins.insert_p(
+        p_ch6,
+        f"H3 (Table 5.12.7, Figure 5.24b). The economic optimum of the base case is already net negative on the "
+        f"MILP basis ({sgn(_h3['g0'], 0)} t CO2e/yr against the decomposing baseline); the minimum-GWP design "
+        f"reaches {sgn(_h3['gmin'], 0)} t CO2e/yr. The marginal abatement cost of each segment of the front, "
+        f"from the MILP margin, with the bounds given by the incumbents and dual bounds of the solves, is "
+        f"{_seg_txt}. The three intermediate epsilon solves stopped at the time limit with gaps of "
+        f"{min(r['gap_pct'] for r in _h3['front'] if 0 < r['frac'] < 1):.0f}–"
+        f"{max(r['gap_pct'] for r in _h3['front'] if 0 < r['frac'] < 1):.0f}%, so no segment is resolved against "
+        f"the threshold: the incumbent estimate of the first segment is above 250,000 COP/t, but its upper "
+        f"bound on the margin does not exclude a lower cost. "
+        f"That threshold was stated in Chapter 1 as Colombia's social carbon price, but no official source for "
+        f"the figure was found; it is kept as an assumption [S], and the segment costs above let the reader apply "
+        f"any other price. H3: {HT.lc(_h3['verdict'])}. Table 5.12.8 shows that the sign of the net GWP of the "
+        f"base design depends on the field-decomposition counterfactual.",
         style="Normal",
     )
     ins.insert_figure(
         p_ch6,
-        "fig_v15_03_leaves_and_h4.png",
-        "Figure 5.23. Leaf-juice ethanol yield sweep (no effect once leaf-juice vinegar is removed) and exploratory H4 market-demand NPV frontier. " + f"{PENDING_MARK}: figure drawn with the earlier excise of 5,065 COP/bottle; redraw with Eq. 3.34⟧",
+        "fig_v15_10_h4_demand_base_case.png",
+        "Figure 5.23. H4 on the primary base case: NPV by wine and bulk-vinegar demand caps, with the optimality gap of each cell and the cells whose sign the dual bound does not resolve.",
     )
     ins.insert_figure(
         p_ch6,
-        "fig_v15_04_h2_h3_lca.png",
-        "Figure 5.24. H2 fossil-energy autonomy sweep, H3 Margin–GWP Pareto frontier, and LCA carbon anatomy. " + f"{PENDING_MARK}: figure drawn with the earlier excise of 5,065 COP/bottle; redraw with Eq. 3.34⟧",
+        "fig_v15_11_h2_h3_base_case.png",
+        "Figure 5.24. H2 fossil-energy cut sweep (a) and H3 margin–net GWP front (b) on the primary base case.",
     )
-    _fmt_pct = lambda v: f"{v:.2f}%" if v is not None else "N/A"
+    _fmt_pct = lambda v: f"{v:.2f}%" if v is not None else "—"
     ins.insert_table(
         p_ch6,
-        "Table 5.12.5. H4 Market Demand Frontier in Full Burk TEA NPV (Exploratory Specialties Cap = 30%, Explicit MIP Gaps) " + f"{PENDING_MARK}: computed with the earlier excise of 5,065 COP/bottle; re-run with Eq. 3.34⟧",
-        ["Wine Cap (bot/yr)", "Vinegar Cap (m³/yr)", "Spec. Share", "FCI (MM)", "NPV (MM)", "MIRR (%)", "MIP Gap"],
+        "Table 5.12.5. H4 Market Demand Map on the Primary Base Case (No Specialties; Dual Bound and MIP Gap per Cell)",
+        ["Wine Cap (bot/yr)", "Vinegar Cap (m³/yr)", "Margin (MM/yr)", "Dual Bound (MM/yr)", "MIP Gap", "FCI (MM)", "NPV (MM)", "MIRR (%)"],
         [
             [
-                f"{r['wine_bottles']/1e6:.2f} M",
-                f"{r['vin_m3']:,}",
-                f"{r['spec_share']*100:.0f}%",
-                fmt_num(r["FCI_MM"]),
-                f"**{fmt_num(r['NPV_MM'])}**" if r["NPV_MM"] > 0 else fmt_num(r["NPV_MM"]),
-                _fmt_pct(r["MIRR_pct"]),
-                f"{r['gap_pct']:.2f}%",
+                f"{g['wine_bottles']/1e6:.2f} M",
+                f"{g['vin_m3']:,}",
+                fmt_num(g["margin_MM"]) if g.get("feasible") else "—",
+                fmt_num(g["dual_MM"]) if g.get("feasible") else "—",
+                f"{g['gap_pct']:.2f}%" if g.get("feasible") else "—",
+                fmt_num(g["FCI_MM"]) if g.get("feasible") else "—",
+                (f"**{fmt_num(g['NPV_MM'])}**" if g["NPV_MM"] > 0 else fmt_num(g["NPV_MM"])) if g.get("feasible") else "—",
+                _fmt_pct(g.get("MIRR_pct")),
             ]
-            for r in e_h4
-        ],
-        right_align_cols={0, 1, 2, 3, 4, 5, 6},
-    )
-    ins.insert_table(
-        p_ch6,
-        f"Table 5.12.6. H2 Fossil-Energy Autonomy Sweep (Exploratory Portfolio Baseline = {fmt_num(f_h2['baseline_fossil_GJ'],0)} GJ/yr) {PENDING_MARK}: computed with the earlier excise of 5,065 COP/bottle; re-run with Eq. 3.34⟧",
-        ["Fossil Cut", "Cap (GJ/yr)", "Feasible", "FCI (MM)", "NPV (MM)", "Net GWP (t/yr)", "Boiler / Biogas / Heat Pump"],
-        [
-            [
-                f"{r['fossil_cut_pct']}%",
-                fmt_num(r["cap_GJ"], 0),
-                "Yes" if r["feasible"] else "Infeasible",
-                fmt_num(r["FCI_MM"]) if r["feasible"] else "—",
-                f"**{fmt_num(r['NPV_MM'])}**" if r["feasible"] else "—",
-                fmt_num(r["gwp_net_t"], 0) if r["feasible"] else "—",
-                f"{r['boiler'] or '—'} / {r['biogas_eng'] or '—'} / {r['heat_pump'] or '—'}",
-            ]
-            for r in f_h2["sweep"]
-        ],
-        right_align_cols={0, 1, 3, 4, 5},
-    )
-    ins.insert_table(
-        p_ch6,
-        "Table 5.12.7. H3 Margin vs. Net GWP Pareto Front (Epsilon-Constraint Sweep, IPCC AR6 CH4 = 27.0) " + f"{PENDING_MARK}: computed with the earlier excise of 5,065 COP/bottle; re-run with Eq. 3.34⟧",
-        ["Climate Wt.", "Margin (MM/yr)", "FCI (MM)", "NPV (MM)", "Proc. GWP (t/yr)", "Avoided Base (t/yr)", "Net GWP (t/yr)", "Leaves (t/yr)"],
-        [
-            [
-                f"{r['frac']*100:.0f}%",
-                fmt_num(r["margin_MM"]),
-                fmt_num(r["FCI_MM"]),
-                fmt_num(r["NPV_MM"]),
-                fmt_num(r["gwp_proc_t"], 0),
-                fmt_num(r["gwp_base_t"], 0),
-                f"**{fmt_num(r['gwp_net_t'], 0)}**",
-                fmt_num(r["leaves_t"], 0),
-            ]
-            for r in g_h3["pareto"]
+            for g in _h4["grid"]
         ],
         right_align_cols={0, 1, 2, 3, 4, 5, 6, 7},
     )
     ins.insert_table(
         p_ch6,
-        "Table 5.12.8. Net GWP Sensitivity to Field Decomposition & Open-Burning Counterfactuals (Exploratory Specialties) " + f"{PENDING_MARK}: computed with the earlier excise of 5,065 COP/bottle; re-run with Eq. 3.34⟧",
+        f"Table 5.12.6. H2 Fossil-Energy Cut Sweep on the Primary Base Case (Base Use = {fmt_num(_h2['base_GJ'], 0)} GJ/yr; Heat Pump and Pinch Allowed)",
+        ["Fossil Cut", "Cap (GJ/yr)", "Margin (MM/yr)", "Dual Bound (MM/yr)", "MIP Gap", "FCI (MM)", "NPV (MM)", "Net GWP (t/yr)"],
+        [
+            [
+                f"{r['fossil_cut_pct']}%",
+                fmt_num(r["cap_GJ"], 0),
+                fmt_num(r["margin_MM"]) if r.get("feasible") else "Infeasible",
+                fmt_num(r["dual_MM"]) if r.get("feasible") else "—",
+                f"{r['gap_pct']:.2f}%" if r.get("feasible") else "—",
+                fmt_num(r["FCI_MM"]) if r.get("feasible") else "—",
+                f"**{fmt_num(r['NPV_MM'])}**" if r.get("feasible") else "—",
+                fmt_num(r["gwp_net_t"], 0) if r.get("feasible") else "—",
+            ]
+            for r in _h2["sweep"]
+        ],
+        right_align_cols={0, 1, 2, 3, 4, 5, 6, 7},
+    )
+    ins.insert_table(
+        p_ch6,
+        "Table 5.12.7. H3 Margin vs. Net GWP Front on the Primary Base Case (Epsilon Constraint, IPCC AR6 CH4 = 27.0)",
+        ["GWP Range Imposed", "Margin (MM/yr)", "MIP Gap", "FCI (MM)", "NPV (MM)", "Proc. GWP (t/yr)", "Avoided Base (t/yr)", "Net GWP (t/yr)"],
+        [
+            [
+                f"{r['frac']*100:.0f}%" + (" (max. margin)" if r["frac"] == 0 else " (min. GWP)" if r["frac"] == 1 else ""),
+                fmt_num(r["ledger_margin_MM"]),
+                f"{r['gap_pct']:.2f}%",
+                fmt_num(r["FCI_MM"]),
+                fmt_num(r["NPV_MM"]),
+                fmt_num(r["gwp_proc_t"], 0),
+                fmt_num(r["gwp_base_t"], 0),
+                f"**{fmt_num(r['gwp_net_t'], 0)}**",
+            ]
+            for r in _h3["front"]
+        ],
+        right_align_cols={1, 2, 3, 4, 5, 6, 7},
+    )
+    ins.insert_table(
+        p_ch6,
+        "Table 5.12.8. Net GWP of the Base Design Under Field-Decomposition and Open-Burning Counterfactuals",
         ["Counterfactual Baseline Scenario", "EF (kg CO2e/t)", "Proc. GWP (t/yr)", "Avoided Credit (t/yr)", "Net GWP (t/yr)"],
         [
             [
@@ -1845,20 +1913,38 @@ def evolve_thesis():
                 fmt_num(r["gwp_base_t"], 0),
                 f"**{fmt_num(r['gwp_net_t'], 0)}**",
             ]
-            for r in g_h3["decomp_sensitivity"]
+            for r in _h3["decomp"]
         ],
         right_align_cols={1, 2, 3, 4},
     )
 
     # --- 5.12.6 Stochastic Programming, Conditional LHS, PRCC, EVEI ---
     ins.insert_p(p_ch6, "5.12.6 Two-Stage Stochastic Value (EEV <= RP <= WS), Correlated LHS, PRCC, and SKU EVEI", style="Heading 4")
+    _st = HY["st"]
+    _cand = _st["candidate_designs"]
+    _st_txt = (
+        f"the first stage fixes the equipment and the second re-optimizes the operation in five scenarios built "
+        f"from the tornado ranges (fruit at 1,100 COP/kg, bulk-vinegar freight of 450 COP/L, bromelain at 70,000 "
+        f"COP/kg, and all three together, with probabilities assumed [S]). {_st['n_moved']} of the five scenario "
+        f"optima change the design, so the scenarios now move the first-stage decision, unlike the previous "
+        f"exploratory run where EEV = RP = WS. WS = {fmt_num(_st['WS_margin_MM'])} MM/yr, RP over "
+        f"{len(_cand)} candidate designs = {fmt_num(_st['RP_margin_MM'])} MM/yr ({_st['RP_design']}) and EEV = "
+        f"{fmt_num(_st['EEV_margin_MM'])} MM/yr, so VSS >= {fmt_num(_st['VSS_lb_margin_MM'])} MM/yr and EVPI <= "
+        f"{fmt_num(_st['EVPI_ub_margin_MM'])} MM/yr (expected NPV: RP {sgn(_st['RP_NPV_MM'])}, EEV "
+        f"{sgn(_st['EEV_NPV_MM'])}, WS {sgn(_st['WS_NPV_MM'])} MM COP). Because RP is taken over a candidate "
+        f"set, VSS is a lower bound and EVPI an upper bound. The MILP margin already charges annualized capital, "
+        f"and by that criterion the base design is the stochastic choice and the value of the stochastic solution "
+        f"is small; by expected TEA NPV, which adds taxes and depreciation, the {HT.lc(_st['best_npv_lab'])} is "
+        f"better by {fmt_num(_st['npv_gain'])} MM COP"
+        + (" (it drops the peel-enzyme line and halves the clarifier)" if _st["npv_gain"] > 0 else "")
+        + ". "
+        + (f"Every candidate has a negative expected NPV because four of the five scenarios are adverse and none "
+           f"is favourable; the program is therefore a downside stress test of the first-stage design, not an "
+           f"estimate of the expected outcome." if _st["all_neg"] else "")
+    )
     ins.insert_p(
         p_ch6,
-        f"For the exploratory specialties design, across five joint supply × market × fiscal scenarios, EEV ({fmt_num(i_st['EEV_margin_MM'])} MM/yr; "
-        f"NPV {fmt_num(i_st['EEV_NPV_MM'])} MM) <= RP ({fmt_num(i_st['RP_margin_MM'])} MM/yr; "
-        f"NPV {fmt_num(i_st['RP_NPV_MM'])} MM) <= WS ({fmt_num(i_st['WS_margin_MM'])} MM/yr; "
-        f"NPV {fmt_num(i_st['WS_NPV_MM'])} MM), yielding EVPI = {fmt_num(i_st['EVPI_margin_MM'])} MM/yr; "
-        f"this two-stage analysis has not yet been run on the primary base case. "
+        f"Two-stage stochastic program of the primary base case (Table 5.12.9a): {_st_txt} "
         f"Under correlated Beta-PERT LHS Monte Carlo (N = 1,000, rho = 0.45, Figure 5.25), the Primary "
         f"Commodity Base Case has P(NPV > 0) = {i_mc_n['P_pos']*100:.1f}%, with a mean NPV of "
         f"{sgn(i_mc_n['mean_MM'])} MM COP, P50 = {sgn(i_mc_n['P50_MM'])} MM COP and CVaR5 = "
@@ -1869,6 +1955,14 @@ def evolve_thesis():
         f"[S] specialty selling-price distributions (PRCC = +0.97, Table 5.12.9) rather than empirical "
         f"commercial certainty. Table 5.12.10 reports product-level eco-efficiency (EVEI).",
         style="Normal",
+    )
+    ins.insert_table(
+        p_ch6,
+        "Table 5.12.9a. Two-Stage Stochastic Program on the Primary Base Case: Expected Margin and NPV of Each Candidate First-Stage Design",
+        ["First-Stage Design", "Expected Margin (MM/yr)", "Expected NPV (MM)", "Worst-Scenario NPV (MM)"],
+        [[lab, fmt_num(v["exp_margin_MM"]), fmt_num(v["exp_NPV_MM"]), fmt_num(v["worst_NPV_MM"])] for lab, v in _cand.items()]
+        + [["Wait-and-see (scenario optima)", fmt_num(_st["WS_margin_MM"]), fmt_num(_st["WS_NPV_MM"]), "—"]],
+        right_align_cols={1, 2, 3},
     )
     ins.insert_figure(
         p_ch6,
