@@ -138,6 +138,145 @@ def _relabel_prefix(p, ident, label):
     _set_text_keep_first_run(p, p.text.replace(old, new, 1))
 
 
+_TORNADO_LABELS = {
+    "Product prices (mult)": ("Product prices", "×", "[S] registry"),
+    "fruit": ("Fruit purchase price", "COP/kg", "UPRA (2023); DANE (2025)"),
+    "CAPEX / FCI (mult)": ("Fixed capital", "×", "[S] registry"),
+    "Production / demand (mult)": ("Production and demand", "×", "[S] registry"),
+    "freight": ("Bulk vinegar freight", "COP/L", "Assumption [S]; no public tariff"),
+    "bprice": ("Crude bromelain price", "COP/kg", "IndiaMART (2026); [S] registry"),
+    "Discount rate r (real)": ("Real discount rate", "", "[S] registry"),
+    "Feedstock & inputs (mult)": ("Feedstock and inputs", "×", "[S] registry"),
+    "Tax / logistics cost (mult)": ("Tax and logistics", "×", "[S] registry"),
+    "byield": ("Bromelain yield", "kg/t peel and core", "Banerjee et al. (2021); Campos et al. (2019)"),
+    "ZNI electricity (COP/kWh)": ("Electricity", "COP/kWh", "[S] registry"),
+    "LPG heat (COP/MJ)": ("LPG heat", "COP/MJ", "[S] registry"),
+}
+
+
+def _tv(key, v):
+    """Formato de un valor de entrada del tornado."""
+    if key == "Discount rate r (real)":
+        return f"{v*100:.1f} %".replace(".0 %", " %")
+    if key == "byield":
+        return f"{v:.2f}".rstrip("0").rstrip(".") if v < 10 else _f(v, 0)
+    if abs(v) < 10:
+        return f"{v:.2f}".rstrip("0").rstrip(".")
+    return _f(v, 0)
+
+
+def _ins_tornado_base_case(ins, a, tt, mc, pend):
+    """Sección 5.6.0: tornado del caso base con las cuatro hipótesis específicas (fruta, flete, bromelina)."""
+    tr = {r["key"]: r for r in tt["tornado"]}
+    fr_, fl_, by_, bp_ = tr["fruit"], tr["freight"], tr["byield"], tr["bprice"]
+    mcx = tt["mc_extended_12"]
+    comb = tt["combined_fixed"]
+    ins.insert_p(
+        a,
+        "Table 5.6.0 moves aggregate multipliers. The four assumptions that carry the base case are varied one at "
+        "a time in Table 5.6.0b and Figure 5.6.0, with the design fixed and the operation re-optimized by the "
+        f"MILP. The fruit purchase price runs from {_f(fr_['low'], 0)} to {_f(fr_['high'], 0)} COP/kg: the upper "
+        "value is the highest 2023 farm-gate production cost of four Colombian pineapple regions, 548 to 1,084 "
+        "COP/kg (UPRA, 2023), below which first-grade fruit is not sold; wholesale prices were 1,722 to 3,933 "
+        "COP/kg in September 2025 (DANE, 2025). Bulk vinegar freight from the Bajo Atrato runs from 0 to "
+        f"{_f(fl_['high'], 0)} COP/L, the registry range for river freight; no public tariff for Atrato river "
+        f"cargo was found, so this range is an assumption. The bromelain yield runs from {_tv('byield', by_['low'])} "
+        f"kg/t, reported for fresh pineapple processing waste (Banerjee et al., 2021), to "
+        f"{_tv('byield', by_['high'])} kg/t, the best value for carrageenan precipitation (Campos et al., 2019), "
+        "which is also the base value, so its bar is one-sided. The price of crude bromelain runs from "
+        f"{_f(bp_['low'], 0)} COP/kg, the median of public wholesale quotes for food-grade bromelain of 1,200 to "
+        f"2,400 GDU/g (IndiaMART, 2026), to {_f(bp_['high'], 0)} COP/kg. The aggregate rows are evaluated in the "
+        "TEA with flows fixed, as in Table 5.6.0.",
+    )
+    rows = []
+    for r in tt["tornado"]:
+        lab, unit, src = _TORNADO_LABELS.get(r["key"], (r["label"], r.get("unit", ""), "[S] registry"))
+        u = f" {unit}" if unit and unit != "×" else ""
+        pre = "×" if unit == "×" else ""
+        rng = f"{pre}{_tv(r['key'], r['low'])} / {pre}{_tv(r['key'], r['base'])} / {pre}{_tv(r['key'], r['high'])}{u}"
+        thr = r.get("zero_NPV_threshold")
+        thr_s = (f"{pre}{_tv(r['key'], thr)}{u}" if thr is not None else "none in range")
+        rows.append([f"{lab} ({rng})", _s(r["NPV_low_MM"], 0), _s(r["NPV_high_MM"], 0), thr_s, src])
+    ins.insert_table(
+        a,
+        "Table 5.6.0b. Tornado of the base-case NPV: low, base and high value of each input, NPV at each "
+        "extreme and value at which the NPV is zero (MM COP; specific inputs: MILP with the design fixed).",
+        ["Input (low / base / high)", "NPV at low", "NPV at high", "NPV = 0 at", "Source of the range"],
+        rows, right_align_cols=[1, 2])
+    ins.insert_figure(
+        a, "fig_v15_09_tornado_base_case.png",
+        "Figure 5.6.0. Tornado of the primary base-case NPV (MM COP). Orange: low value of the input; blue: high "
+        "value. Specific inputs evaluated in the MILP with the design fixed; aggregate inputs in the TEA with "
+        "flows fixed.")
+    ins.insert_p(
+        a,
+        f"The NPV is zero at a fruit price of {_f(fr_['zero_NPV_threshold'], 0)} COP/kg, a freight of "
+        f"{_f(fl_['zero_NPV_threshold'], 0)} COP/L, a bromelain yield of {_tv('byield', by_['zero_NPV_threshold'])} "
+        f"kg/t or a bromelain price of {_f(bp_['zero_NPV_threshold'], 0)} COP/kg. The fruit threshold is close to "
+        "the lowest regional production cost (548 COP/kg in Alto Sinú) and below the other three, so the base case "
+        "needs reject fruit bought near or below its production cost. The freight threshold is inside the registry "
+        "range, and the low quotes for bromelain already put its price below its threshold in this design. In "
+        "the fixed design "
+        f"the fruit price swings the NPV by {_f(fr_['swing_MM'], 0)} MM COP, second only to product prices "
+        f"({_f(tr['Product prices (mult)']['swing_MM'], 0)} MM COP).",
+        bold_prefix="Thresholds. ",
+    )
+    reo = tt.get("reopt") or {}
+    cv = comb["values"]
+    ins.insert_p(
+        a,
+        f"With fruit at {_f(cv['fruit'], 0)} COP/kg, freight at {_f(cv['freight'], 0)} COP/L and bromelain at "
+        f"{_f(cv['bprice'], 0)} COP/kg together, the fixed design loses money (NPV {_s(comb['NPV_MM'], 0)} MM COP, "
+        f"margin {_s(comb['margin_MM'], 0)} MM COP/year) even after the MILP cuts the fruit bought to "
+        f"{_f(comb['fruit_t'], 0)} t/year.",
+        bold_prefix="Combined case. ",
+    )
+    need = ("fruit_high", "fruit_threshold", "freight_high", "freight_threshold", "bprice_low", "byield_low",
+            "bprice_high", "combined")
+    if all(k in reo for k in need):
+        rf_h, rf_t, rl_h, rl_t = reo["fruit_high"], reo["fruit_threshold"], reo["freight_high"], reo["freight_threshold"]
+        rb_l, ry_l, rb_h, rc = reo["bprice_low"], reo["byield_low"], reo["bprice_high"], reo["combined"]
+        lim = tt.get("reopt_time_limit_s", 400)
+        ins.insert_p(
+            a,
+            f"Each specific extreme, threshold and the combined case was re-solved with the design free (HiGHS, "
+            f"{lim:.0f} s, gap below 0.5 %). For fruit price and freight the design barely changes: at "
+            f"{_f(fr_['high'], 0)} COP/kg of fruit the NPV is {_s(rf_h['NPV_MM'], 0)} MM COP, at "
+            f"{_f(fl_['high'], 0)} COP/L of freight {_s(rl_h['NPV_MM'], 0)} MM COP, and at both thresholds it stays "
+            f"at zero ({_s(rf_t['NPV_MM'], 0)} and {_s(rl_t['NPV_MM'], 0)} MM COP), so these two thresholds do not "
+            "depend on the design. Bromelain is different: at "
+            f"{_f(bp_['low'], 0)} COP/kg or {_tv('byield', by_['low'])} kg/t the optimizer drops the bromelain "
+            f"line, the FCI falls to {_f(rb_l['FCI_MM'])} MM COP and the NPV is {_s(rb_l['NPV_MM'], 0)} and "
+            f"{_s(ry_l['NPV_MM'], 0)} MM COP. Without bromelain the plant still has a positive NPV, so the "
+            "bromelain thresholds of Table 5.6.0b hold only for a plant that has already built the bromelain line. "
+            f"At {_f(bp_['high'], 0)} COP/kg the optimizer adds lime pretreatment and freeze-drying and reaches "
+            f"{_s(rb_h['NPV_MM'], 0)} MM COP. In the combined case the optimizer shuts every product line and the "
+            f"best design found still has an NPV of {_s(rc['NPV_MM'], 0)} MM COP: no profitable plant exists "
+            "with costly fruit, freight and cheap bromelain together.",
+            bold_prefix="Re-optimized design. ",
+        )
+    else:
+        ins.insert_p(a, pend("re-optimization of the base-case design at the tornado extremes not yet computed"))
+    sp = mcx.get("spearman", {})
+    ins.insert_p(
+        a,
+        "When these four inputs are added to the Monte Carlo sampling as PERT distributions over the ranges of "
+        "Table 5.6.0b (modes of 400 COP/kg, 450 COP/L, which is the registry's central freight, 3 kg/t and "
+        "300,000 COP/kg; "
+        f"flows fixed at the base case, N = {mcx['n_iter']:,}), P(NPV > 0) falls from {mc['P_pos']*100:.1f} % to "
+        f"{mcx['P_pos']*100:.1f} %, the mean NPV from {_s(mc['mean_MM'])} to {_s(mcx['mean_MM'])} MM COP, the "
+        f"median to {_s(mcx['median_MM'])} MM COP and the CVaR at 5 % to {_s(mcx['CVaR5_MM'], 0)} MM COP. The "
+        f"fruit price (Spearman {_s(sp.get('fruit', 0.0), 2)}) ranks with product prices "
+        f"({_s(sp.get('Product prices (mult)', 0.0), 2)}); freight and the bromelain price follow "
+        f"({_s(sp.get('freight', 0.0), 2)} and {_s(sp.get('bprice', 0.0), 2)}). These draws keep the design "
+        "and the bromelain line fixed, so they overstate the bromelain downside that a re-designed plant would "
+        "avoid. On present evidence the base case is viable only if fruit is bought near its production cost and "
+        "vinegar leaves the Bajo Atrato at low cost; a peel bromelain trial and a price quote before the "
+        "investment decide whether the bromelain line is built.",
+        bold_prefix="Uncertainty of the four assumptions. ",
+    )
+
+
 def rewrite_chapters_5_6(doc, ins, db):
     c = db["A_core"]["central_no_spec"]
     pr, led, tea, fis, sz = c["products"], c["ledger"], c["tea"], c["fiscal"], c["sizes"]
@@ -169,6 +308,9 @@ def rewrite_chapters_5_6(doc, ins, db):
     it2 = n1["iterative_2pass"]
     s_mkt, s_cap = n1["seasonality_regimes"]["market_limited"], n1["seasonality_regimes"]["capacity_limited"]
     fr = {round(x["freight_COP_L"]): x for x in n2.get("bulk_vinegar_freight", [])}
+    tt = db.get("T_tornado_caso_base")
+    ttr = {r["key"]: r for r in tt["tornado"]} if tt else {}
+    mcx = tt["mc_extended_12"] if tt else None
     carr = {(x["yield_kg_tcc"], x["price_COP_kg"]): x for x in db["J_carr_multiscale_social"]["carrageenan_phase_map"]}
     stress = {x["scenario"].split(" (")[0]: x for x in n5["stress_base_no_spec"]}
     e2 = h2["certified_e2_tea"]
@@ -397,13 +539,17 @@ def rewrite_chapters_5_6(doc, ins, db):
         f"Three assumptions sit under these revenues. First, the vinegar leaves the plant with no freight cost; "
         f"at 250 and 450 COP/L of river and road freight the NPV becomes "
         f"{_s(fr[250]['NPV_MM']) if 250 in fr else pend('NPV at 250 COP/L')} and "
-        f"{_s(fr[450]['NPV_MM']) if 450 in fr else pend('NPV at 450 COP/L')} MM COP (Table 5.12.1c). Second, "
+        f"{_s(fr[450]['NPV_MM']) if 450 in fr else pend('NPV at 450 COP/L')} MM COP (Table 5.12.1c)"
+        + (f", and it is zero at {_f(ttr['freight']['zero_NPV_threshold'], 0)} COP/L (Table 5.6.0b)" if ttr else "")
+        + f". Second, "
         f"the crude bromelain is valued at {cfg['carr_yield_kg_tcc']:.1f} kg/t and "
         f"{_f(cfg['carr_price_kg'], 0)} COP/kg; at 2.0 kg/t and 150,000 COP/kg the NPV is "
         f"{_s(carr[(2.0, 150000)]['NPV_MM'])} MM COP and at 3.0 kg/t and 500,000 COP/kg "
         f"{_s(carr[(3.0, 500000)]['NPV_MM'])} MM COP (Table 5.12.11). Third, all fruit is bought at "
         f"{_f(fruit_price, 0)} COP/kg, a reject-fruit price, although the plant buys {fruit_share:.0f} % of "
-        f"the harvest. Under the stricter regimes of Table 5.12.3 (three times the specific rate, the annulled "
+        f"the harvest"
+        + (f"; the NPV is zero at {_f(ttr['fruit']['zero_NPV_threshold'], 0)} COP/kg (Table 5.6.0b)" if ttr else "")
+        + f". Under the stricter regimes of Table 5.12.3 (three times the specific rate, the annulled "
         f"Decree 1474 of 2025 and the 2026 bill) the "
         f"re-optimized plant without specialties "
         f"{'stops bottling wine' if alt_wine and max(alt_wine) < 1.0 else 'bottles between ' + _f(min(alt_wine) if alt_wine else 0.0, 0) + ' and ' + _f(max(alt_wine) if alt_wine else 0.0, 0) + ' m³ of wine'} "
@@ -467,6 +613,8 @@ def rewrite_chapters_5_6(doc, ins, db):
     ins.insert_table(a, "Table 5.6.0. Sensitivity of the base-case NPV: one-at-a-time ranges and PRCC (MM COP).",
                      ["Parameter (low / high)", "NPV at low", "NPV at high", "PRCC"], t_rows,
                      right_align_cols=[1, 2, 3])
+    if tt is not None:
+        _ins_tornado_base_case(ins, a, tt, mc, pend)
     st_b, st12, st15 = stress.get("Base"), stress.get("PDET Risk"), stress.get("High ZNI WACC")
     ins.insert_p(
         a,
@@ -620,7 +768,7 @@ def rewrite_chapters_5_6(doc, ins, db):
             p.add_run(f" ({EARLIER})")
             continue
         m = cap_re.match(txt)
-        if m and not txt.startswith("Table 5.1.0") and not re.match(r"^Table 5\.\d+\.0[ .]", txt):
+        if m and not txt.startswith("Table 5.1.0") and not re.match(r"^(?:Table|Figure) 5\.\d+\.0[a-z]?[ .]", txt):
             _relabel_prefix(p, m.group(1), EARLIER)
 
     # ------------------------------------------------------------------
@@ -635,7 +783,10 @@ def rewrite_chapters_5_6(doc, ins, db):
             "The value of a Bajo Atrato biorefinery lies in bottled wine, in vinegar fermented from wine and peel "
             "juice, in peel flour and in crude bromelain; not in a sugar hub, not in an energy island and not in "
             "the leaves. The plant is sized by two markets that have no data yet, and its viability is "
-            f"{'close to even odds' if mc['mean_MM'] <= 0 else 'likely but not secure'} (P(NPV > 0) = {mc['P_pos']*100:.1f} %). This chapter discusses why, what it means for "
+            f"{'close to even odds' if mc['mean_MM'] <= 0 else 'likely but not secure'} (P(NPV > 0) = {mc['P_pos']*100:.1f} %)"
+            + (f", and unlikely once the fruit price, vinegar freight and bromelain are uncertain too "
+               f"(P(NPV > 0) = {mcx['P_pos']*100:.1f} %)" if mcx else "")
+            + ". This chapter discusses why, what it means for "
             "design methodology and for policy in non-interconnected zones, and what remains to be done.",
         )
 
@@ -723,9 +874,14 @@ def rewrite_chapters_5_6(doc, ins, db):
         ("Markets. ",
          f"The plant is limited by its markets and carried by its prices. The NPV is zero if prices fall "
          f"{(1.0-mc['breakeven_price_mult'])*100:.1f} %, crude bromelain sales equal {brom_share:.0f} % of the "
-         f"margin on assumed yield and price, and vinegar freight of 250 and 450 COP/L "
-         f"lowers the NPV to {_s(fr[250]['NPV_MM']) if 250 in fr else pend('NPV at 250 COP/L')} and "
-         f"{_s(fr[450]['NPV_MM']) if 450 in fr else pend('NPV at 450 COP/L')} MM COP. The excise takes "
+         f"margin on assumed yield and price, "
+         + (f"and the NPV is also zero at a vinegar freight of {_f(ttr['freight']['zero_NPV_threshold'], 0)} COP/L, "
+            f"a fruit price of {_f(ttr['fruit']['zero_NPV_threshold'], 0)} COP/kg or, once the bromelain line "
+            f"is built, a bromelain price of {_f(ttr['bprice']['zero_NPV_threshold'], 0)} COP/kg (Table 5.6.0b). " if ttr else
+            f"and vinegar freight of 250 and 450 COP/L "
+            f"lowers the NPV to {_s(fr[250]['NPV_MM']) if 250 in fr else pend('NPV at 250 COP/L')} and "
+            f"{_s(fr[450]['NPV_MM']) if 450 in fr else pend('NPV at 450 COP/L')} MM COP. ")
+         + f"The excise takes "
          f"{_f(fis['excise_bot'], 0)} COP of a {_f(fis['pvp'], 0)} COP bottle, {exc_vs_net} "
          f"({_f(fis['net_bot'], 0)} COP), and under the stricter regimes tested the re-optimized plant without "
          f"specialties loses money (NPV {_s(min(alt_npv), 0) if alt_npv else ''} to {_s(max(alt_npv), 0) if alt_npv else ''} MM COP). All of these are assumptions today: the modelling consequence is to "
@@ -813,7 +969,11 @@ def rewrite_chapters_5_6(doc, ins, db):
                  f"{_s(mc['prcc']['Product prices (mult)'], 2)}, {_s(mc['prcc']['CAPEX / FCI (mult)'], 2)} and "
                  f"{_s(mc['prcc']['Production / demand (mult)'], 2)}). Three assumptions carry the result: crude "
                  f"bromelain ({brom_share:.0f} % of the margin), zero vinegar freight and fruit at "
-                 f"{_f(fruit_price, 0)} COP/kg. The plant is net negative in GWP on the MILP basis "
+                 f"{_f(fruit_price, 0)} COP/kg"
+                 + (f"; the NPV is zero at {_f(ttr['fruit']['zero_NPV_threshold'], 0)} COP/kg of fruit or "
+                    f"{_f(ttr['freight']['zero_NPV_threshold'], 0)} COP/L of freight, and with these assumptions "
+                    f"uncertain too P(NPV > 0) = {mcx['P_pos']*100:.1f} % (Table 5.6.0b)" if ttr else "")
+                 + f". The plant is net negative in GWP on the MILP basis "
                  f"({_s(pr['gwp_net_t'])} t CO₂e/year), employs {tea['workers']} people and has a social NPV of "
                  f"{_s(mga['vpns_MM'])} MM COP at 9 %.",
                  bold_prefix="Objective 4: assessment under uncertainty. ")
@@ -876,15 +1036,29 @@ def rewrite_chapters_5_6(doc, ins, db):
     for bold, txt in (
         ("Viability. ", f"P(NPV > 0) = {mc['P_pos']*100:.1f} % and the mean NPV is {_s(mc['mean_MM'])} MM COP; "
                         "the deterministic NPV is positive but the base case is not robustly viable under the "
-                        "present [S] distributions."),
+                        "present [S] distributions"
+                        + (f", and with the fruit price, freight and bromelain also uncertain P(NPV > 0) = "
+                           f"{mcx['P_pos']*100:.1f} % and the mean NPV is {_s(mcx['mean_MM'])} MM COP." if mcx else ".")),
         ("Bromelain. ", f"Crude bromelain sales ({_f(rb['bromelain'])} MM COP/year) equal {brom_share:.0f} % of "
                         f"the margin and rest on an assumed yield of {cfg['carr_yield_kg_tcc']:.1f} kg/t and a "
-                        f"price of {_f(cfg['carr_price_kg'], 0)} COP/kg [S] (Table 5.12.11)."),
-        ("Vinegar freight. ", "The base case carries no freight for 3,000 m³ of bulk vinegar; at 250 COP/L its "
-                              f"NPV is {_s(fr[250]['NPV_MM']) if 250 in fr else pend('NPV at 250 COP/L')} MM COP."),
+                        f"price of {_f(cfg['carr_price_kg'], 0)} COP/kg [S] (Table 5.12.11)"
+                        + (f"; the NPV is zero at {_tv('byield', ttr['byield']['zero_NPV_threshold'])} kg/t or "
+                           f"{_f(ttr['bprice']['zero_NPV_threshold'], 0)} COP/kg, and public wholesale quotes for "
+                           f"food-grade bromelain are near {_f(ttr['bprice']['low'], 0)} COP/kg (Table 5.6.0b)"
+                           + (f"; at that price the re-optimized design drops the bromelain line and keeps an NPV "
+                              f"of {_s(tt['reopt']['bprice_low']['NPV_MM'], 0)} MM COP." if tt.get("reopt", {}).get("bprice_low") else ".")
+                           if ttr else ".")),
+        ("Vinegar freight. ", "The base case carries no freight for 3,000 m³ of bulk vinegar; "
+                              + (f"its NPV is zero at {_f(ttr['freight']['zero_NPV_threshold'], 0)} COP/L and no "
+                                 "public tariff for Atrato river cargo was found (Table 5.6.0b)." if ttr else
+                                 f"at 250 COP/L its NPV is "
+                                 f"{_s(fr[250]['NPV_MM']) if 250 in fr else pend('NPV at 250 COP/L')} MM COP.")),
         ("Fruit price and supply. ", f"All fruit is priced at {_f(fruit_price, 0)} COP/kg, a reject-fruit price, "
                                      f"although the plant buys {fruit_share:.0f} % of the harvest; buying that "
-                                     "share needs purchase agreements whose price is not yet known."),
+                                     "share needs purchase agreements whose price is not yet known"
+                                     + (f"; the NPV is zero at {_f(ttr['fruit']['zero_NPV_threshold'], 0)} COP/kg, "
+                                        "against regional production costs of 548 to 1,084 COP/kg (UPRA, 2023)."
+                                        if ttr else ".")),
         ("Base-case analyses not yet run. ", "Several analyses exist only for the comparison or exploratory "
                                              "designs and are marked in Sections 5.1–5.11: balance and layout "
                                              "figures, the scale sweep, the demand map, the margin–GWP front, the "

@@ -39,6 +39,7 @@ Corsano, G., Montagna, J. M., Aguirre, P. A., & Iribarren, O. A. (2007). A heuri
 Corsano, G., Montagna, J. M., Iribarren, O. A., & Aguirre, P. A. (2009). Mathematical Modeling Approaches for Optimization of Chemical Processes (ISBN 978-1-60456-942-1). Nova Science Publishers.
 Cortazar, M., Santamaria, L., Lopez, G., Alvarez, J., Zhang, L., Wang, R., Bi, X., & Olazar, M. (2023). A comprehensive review of primary strategies for tar removal in biomass gasification. Energy Conversion and Management, 276, 116496. https://doi.org/10.1016/j.enconman.2022.116496
 Dak, M., Verma, R. C., & Jain, M. K. (2008). Mathematical models for prediction of rheological parameters of pineapple juice. International Journal of Food Engineering, 4(3), Article 3. https://doi.org/10.2202/1556-3758.1325
+DANE (2025). Boletín diario de precios mayoristas, Sistema de Información de Precios y Abastecimiento del Sector Agropecuario (SIPSA), 16 de septiembre de 2025. Departamento Administrativo Nacional de Estadística. https://www.dane.gov.co/files/operaciones/SIPSA/bol-SIPSADiario-16sep2025.pdf
 Dansereau, L. P., El-Halwagi, M., Mansoornejad, B., & Stuart, P. (2014). Methodology for biorefinery portfolio assessment using supply-chain fundamentals of bioproducts. Biofuels, Bioproducts and Biorefining, 8(5), 716–727. https://doi.org/10.1002/bbb.1490
 Davies, L., & Saygin, D. (2023). Distributed Renewable Energy in Colombia: Unlocking Private Investment for Non-Interconnected Zones (OECD Environment Working Papers No. 213). OECD Publishing. https://doi.org/10.1787/1a72a765-en
 De Meyer, A., Cornelissen, S., Van Passel, S., & Ceulemans, R. (2024). Spatio-temporal feedstock availability and techno-economic constraints in the design and optimization of supply chains: The case of domestic woody biomass for biorefining. Journal of Cleaner Production, 434, 140873. https://doi.org/10.1016/j.jclepro.2024.140873
@@ -86,6 +87,7 @@ ICONTEC. (2004). Norma Técnica Colombiana NTC 2188: Industrias Alimentarias. Vi
 IEA (2022). The Future of Heat Pumps. International Energy Agency, Paris.
 Iman, R. L., & Conover, W. J. (1982). A distribution-free approach to inducing rank correlation among input variables. Communications in Statistics – Simulation and Computation, 11(3), 311–334.
 INDERENA (1974). Resolución 0316 de 1974: Por la cual se establecen vedas para algunas especies forestales en el territorio nacional (incluyendo Quercus humboldtii). Instituto Nacional de los Recursos Naturales Renovables y del Ambiente, Bogotá, Colombia.
+IndiaMART (2026). Bromelain enzyme, 1,200–2,400 GDU/g: wholesale price listings. Accessed December 2026. https://m.indiamart.com/impcat/bromelain.html
 Indrawan, N., Simkins, B., Kumar, A., & Huhnke, R. L. (2020). Economics of distributed power generation via gasification of biomass and municipal solid waste. Energies, 13(14), 3703. https://doi.org/10.3390/en13143703
 IPCC (2006). 2006 IPCC Guidelines for National Greenhouse Gas Inventories, vols. 2 and 5. IGES.
 IPCC (2014). 2013 Supplement to the 2006 IPCC Guidelines for National Greenhouse Gas Inventories: Wetlands. IPCC.
@@ -179,6 +181,7 @@ Tax Code (Estatuto Tributario, Colombia), arts. 137, 240 and 468-1.
 Towler, G., & Sinnott, R. (2022). Chemical Engineering Design: Principles, Practice and Economics of Plant and Process Design (3rd ed., ISBN 978-0-12-821179-3). Butterworth-Heinemann.
 Tsagkari, M., Couturier, J. L., Kokossis, A., & Dubois, J. L. (2016). Early-stage capital cost estimation of biorefinery processes: A comparative study of heuristic techniques. ChemSusChem, 9(17), 2284–2297. https://doi.org/10.1002/cssc.201600309
 UPRA (2022). Evaluaciones Agropecuarias Municipales (EVA): Chocó. Unidad de Planificación Rural Agropecuaria.
+UPRA (2023). Boletín de la cadena productiva de la piña. Unidad de Planificación Rural Agropecuaria. https://upra.gov.co/en/Evas_Documentos/20231220_BOLETIN_PINA.pdf
 Uslu, N., Özcan, M. M., & Al Juhaimi, F. (2024). Determination of bioactive properties and phenolic components of different layers of pineapple fruit (Ananas comosus). Journal of Food Safety and Food Quality, 75(3), 86–93. https://doi.org/10.31083/0003-925x-75-86
 Vaillant, F., Millan, P., O'Brien, G., Dornier, M., Decloux, M., & Reynes, M. (1999). Crossflow microfiltration of passion fruit juice after partial enzymatic liquefaction. Journal of Food Engineering, 42(4), 215–224. https://doi.org/10.1016/S0260-8774(99)00124-7
 Vernhet, A. (2022). Settling. Clarification of musts. In A. Morata (Ed.), White wine technology (pp. 87–98), Academic Press. https://doi.org/10.1016/B978-0-12-823497-6.00025-9

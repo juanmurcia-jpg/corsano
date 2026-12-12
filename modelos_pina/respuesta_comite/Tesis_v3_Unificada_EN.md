@@ -81,7 +81,7 @@ The author gratefully acknowledges the pineapple farming cooperatives of Riosuci
 | ε                           | Bound of the ε-constraint (GWP or fossil utilities)                    | t CO₂e/year; MWh/year |
 | λ, β                        | CVaR weight; CVaR confidence level                                     | —                     |
 
-All 56 figures across Chapters 1–5 are embedded inline at publication resolution (300 DPI) alongside 88 sequentially numbered editable OMML equations, formatted data tables, and 192 verified unique bibliographic and statutory references.
+All 56 figures across Chapters 1–5 are embedded inline at publication resolution (300 DPI) alongside 88 sequentially numbered editable OMML equations, formatted data tables, and 195 verified unique bibliographic and statutory references.
 
 ## Chapter 1. Introduction
 
@@ -2131,7 +2131,7 @@ The design basis of 78,300 hL/year of wine, which needs 3.6 times the department
 
 Under Law 1816 of 2016 a bottle sold at 16,000 COP pays 4,220 COP of departmental excise (Eq. 3.34, on the retail price without VAT and without the excise itself) and 2,400 COP of packaging, which leaves 4,667 COP per bottle (6,223 COP/L): the excise takes almost as much as the plant keeps. Bottled wine brings 5,271.3 MM COP/year, bulk vinegar 6,270.0, flour 1,846.0 and crude bromelain 1,364.2. Prices carry the project: the NPV falls to zero if all product prices drop 6.0 %, and at ±20 % it ranges from −8,305 to +14,868 MM COP (Section 5.6.0).
 
-Three assumptions sit under these revenues. First, the vinegar leaves the plant with no freight cost; at 250 and 450 COP/L of river and road freight the NPV becomes +705.0 and −1,480.2 MM COP (Table 5.12.1c). Second, the crude bromelain is valued at 3.0 kg/t and 300,000 COP/kg; at 2.0 kg/t and 150,000 COP/kg the NPV is +97.3 MM COP and at 3.0 kg/t and 500,000 COP/kg +6,968.4 MM COP (Table 5.12.11). Third, all fruit is bought at 400 COP/kg, a reject-fruit price, although the plant buys 92 % of the harvest. Under the stricter regimes of Table 5.12.3 (three times the specific rate, the annulled Decree 1474 of 2025 and the 2026 bill) the re-optimized plant without specialties bottles between 0 and 369 m³ of wine and its NPV falls to between −2,725 and −2,428 MM COP. The base-case column of that table keeps the primary base case without bag-in-box, so its Law 1816 row (+3,436.3 MM COP) is the base case itself; bag-in-box is a packaging sensitivity. ⟦PENDING: wine-price × vinegar-price map and market-size sweep of the base case, equivalent to Figures 5.9–5.10, not yet computed⟧
+Three assumptions sit under these revenues. First, the vinegar leaves the plant with no freight cost; at 250 and 450 COP/L of river and road freight the NPV becomes +705.0 and −1,480.2 MM COP (Table 5.12.1c), and it is zero at 315 COP/L (Table 5.6.0b). Second, the crude bromelain is valued at 3.0 kg/t and 300,000 COP/kg; at 2.0 kg/t and 150,000 COP/kg the NPV is +97.3 MM COP and at 3.0 kg/t and 500,000 COP/kg +6,968.4 MM COP (Table 5.12.11). Third, all fruit is bought at 400 COP/kg, a reject-fruit price, although the plant buys 92 % of the harvest; the NPV is zero at 565 COP/kg (Table 5.6.0b). Under the stricter regimes of Table 5.12.3 (three times the specific rate, the annulled Decree 1474 of 2025 and the 2026 bill) the re-optimized plant without specialties bottles between 0 and 369 m³ of wine and its NPV falls to between −2,725 and −2,428 MM COP. The base-case column of that table keeps the primary base case without bag-in-box, so its Law 1816 row (+3,436.3 MM COP) is the base case itself; bag-in-box is a packaging sensitivity. ⟦PENDING: wine-price × vinegar-price map and market-size sweep of the base case, equivalent to Figures 5.9–5.10, not yet computed⟧
 
 *Comparison scenario: earlier design. The rest of this section documents the earlier superstructure, which still converted leaf juice into vinegar with panela and bought about a fifth of the fruit (in its original evaluation 1,276 t/year of fruit, 3,746 t/year of leaves, an NPV of 5,273 MM COP and an MIRR of 13.4 %). Re-evaluated with the current model (endogenous storage and the exact statutory excise), that design is variant R1 of Table 5.12.2, with 1,255 t/year of fruit, 4,026 t/year of leaves and an NPV of +5,545.0 MM COP; it is no longer a candidate because pineapple-leaf vinegar has no market (Section 5.12.2). Its figures are kept for comparison and for the structural lessons on the pulp, peel and wine lines; they do not describe the primary base case.*
 
@@ -2247,6 +2247,37 @@ Techno-economic result. The base case has FCI = 21,036.2 MM COP, NPV = +3,436.3 
 | Feedstock and inputs (×0.85 / ×1.25) | +5,079         | +699            | −0.53    |
 | Electricity (1,100 / 1,800 COP/kWh)  | +3,937         | +2,769          | −0.16    |
 | LPG heat (120 / 210 COP/MJ)          | +3,594         | +3,230          | −0.08    |
+
+Table 5.6.0 moves aggregate multipliers. The four assumptions that carry the base case are varied one at a time in Table 5.6.0b and Figure 5.6.0, with the design fixed and the operation re-optimized by the MILP. The fruit purchase price runs from 200 to 1,100 COP/kg: the upper value is the highest 2023 farm-gate production cost of four Colombian pineapple regions, 548 to 1,084 COP/kg (UPRA, 2023), below which first-grade fruit is not sold; wholesale prices were 1,722 to 3,933 COP/kg in September 2025 (DANE, 2025). Bulk vinegar freight from the Bajo Atrato runs from 0 to 900 COP/L, the registry range for river freight; no public tariff for Atrato river cargo was found, so this range is an assumption. The bromelain yield runs from 1 kg/t, reported for fresh pineapple processing waste (Banerjee et al., 2021), to 3 kg/t, the best value for carrageenan precipitation (Campos et al., 2019), which is also the base value, so its bar is one-sided. The price of crude bromelain runs from 70,000 COP/kg, the median of public wholesale quotes for food-grade bromelain of 1,200 to 2,400 GDU/g (IndiaMART, 2026), to 600,000 COP/kg. The aggregate rows are evaluated in the TEA with flows fixed, as in Table 5.6.0.
+
+**Table 5.6.0b. Tornado of the base-case NPV: low, base and high value of each input, NPV at each extreme and value at which the NPV is zero (MM COP; specific inputs: MILP with the design fixed).**
+
+| **Input (low / base / high)**                             | **NPV at low** | **NPV at high** | **NPV = 0 at**          | **Source of the range**                      |
+|-----------------------------------------------------------|----------------|-----------------|-------------------------|----------------------------------------------|
+| Product prices (×0.8 / ×1 / ×1.2)                         | −8,305         | +14,868         | ×0.94                   | \[S\] registry                               |
+| Fruit purchase price (200 / 400 / 1,100 COP/kg)           | +7,854         | −9,866          | 565 COP/kg              | UPRA (2023); DANE (2025)                     |
+| Fixed capital (×0.8 / ×1 / ×1.3)                          | +7,989         | −3,392          | ×1.15                   | \[S\] registry                               |
+| Production and demand (×0.75 / ×1 / ×1.1)                 | −4,223         | +6,494          | ×0.89                   | \[S\] registry                               |
+| Bulk vinegar freight (0 / 0 / 900 COP/L)                  | +3,436         | −6,454          | 315 COP/L               | Assumption \[S\]; no public tariff           |
+| Crude bromelain price (70,000 / 300,000 / 600,000 COP/kg) | −361           | +8,734          | 93,626 COP/kg           | IndiaMART (2026); \[S\] registry             |
+| Real discount rate (8 % / 10 % / 14 %)                    | +5,493         | +126            | 14.2 %                  | \[S\] registry                               |
+| Feedstock and inputs (×0.85 / ×1 / ×1.25)                 | +5,079         | +699            | ×1.31                   | \[S\] registry                               |
+| Tax and logistics (×0.9 / ×1 / ×1.25)                     | +4,650         | +403            | ×1.28                   | \[S\] registry                               |
+| Bromelain yield (1 / 3 / 3 kg/t peel and core)            | +98            | +3,436          | 0.94 kg/t peel and core | Banerjee et al. (2021); Campos et al. (2019) |
+| Electricity (1,100 / 1,400 / 1,800 COP/kWh)               | +3,937         | +2,769          | 3,458 COP/kWh           | \[S\] registry                               |
+| LPG heat (120 / 159 / 210 COP/MJ)                         | +3,594         | +3,230          | 1,010 COP/MJ            | \[S\] registry                               |
+
+<img src="../figs/en/fig_v15_09_tornado_base_case.png" style="width:6.25in;height:4.45in" />
+
+*Figure 5.6.0. Tornado of the primary base-case NPV (MM COP). Orange: low value of the input; blue: high value. Specific inputs evaluated in the MILP with the design fixed; aggregate inputs in the TEA with flows fixed.*
+
+**Thresholds.** The NPV is zero at a fruit price of 565 COP/kg, a freight of 315 COP/L, a bromelain yield of 0.94 kg/t or a bromelain price of 93,626 COP/kg. The fruit threshold is close to the lowest regional production cost (548 COP/kg in Alto Sinú) and below the other three, so the base case needs reject fruit bought near or below its production cost. The freight threshold is inside the registry range, and the low quotes for bromelain already put its price below its threshold in this design. In the fixed design the fruit price swings the NPV by 17,721 MM COP, second only to product prices (23,173 MM COP).
+
+**Combined case.** With fruit at 1,100 COP/kg, freight at 450 COP/L and bromelain at 70,000 COP/kg together, the fixed design loses money (NPV −21,590 MM COP, margin −2,532 MM COP/year) even after the MILP cuts the fruit bought to 4,249 t/year.
+
+**Re-optimized design.** Each specific extreme, threshold and the combined case was re-solved with the design free (HiGHS, 400 s, gap below 0.5 %). For fruit price and freight the design barely changes: at 1,100 COP/kg of fruit the NPV is −9,688 MM COP, at 900 COP/L of freight −6,458 MM COP, and at both thresholds it stays at zero (0 and +2 MM COP), so these two thresholds do not depend on the design. Bromelain is different: at 70,000 COP/kg or 1 kg/t the optimizer drops the bromelain line, the FCI falls to 18,425.0 MM COP and the NPV is +2,760 and +2,759 MM COP. Without bromelain the plant still has a positive NPV, so the bromelain thresholds of Table 5.6.0b hold only for a plant that has already built the bromelain line. At 600,000 COP/kg the optimizer adds lime pretreatment and freeze-drying and reaches +8,913 MM COP. In the combined case the optimizer shuts every product line and the best design found still has an NPV of −5,708 MM COP: no profitable plant exists with costly fruit, freight and cheap bromelain together.
+
+**Uncertainty of the four assumptions.** When these four inputs are added to the Monte Carlo sampling as PERT distributions over the ranges of Table 5.6.0b (modes of 400 COP/kg, 450 COP/L, which is the registry's central freight, 3 kg/t and 300,000 COP/kg; flows fixed at the base case, N = 1,000), P(NPV \> 0) falls from 61.5 % to 19.9 %, the mean NPV from +1,505.3 to −5,902.6 MM COP, the median to −5,254.1 MM COP and the CVaR at 5 % to −21,365 MM COP. The fruit price (Spearman −0.51) ranks with product prices (+0.56); freight and the bromelain price follow (−0.23 and +0.24). These draws keep the design and the bromelain line fixed, so they overstate the bromelain downside that a re-designed plant would avoid. On present evidence the base case is viable only if fruit is bought near its production cost and vinegar leaves the Bajo Atrato at low cost; a peel bromelain trial and a price quote before the investment decide whether the bromelain line is built.
 
 Financing. With the Stage-2 operability upgrades (genset, chiller and holiday dispatch; Section 5.12.4) the FCI rises to 21,151.2 MM COP and the NPV falls to +3,075.7 MM COP. At a 12 % real rate, typical of PDET financing, it is +1,321.9 MM COP, and at 15 % −878.0 MM COP (Table 5.12.16).
 
@@ -3233,7 +3264,7 @@ Five targeted stress audits complete the structural evaluation: (1) Sub-1% Optim
 
 ## Chapter 6. Discussion and Conclusions
 
-The value of a Bajo Atrato biorefinery lies in bottled wine, in vinegar fermented from wine and peel juice, in peel flour and in crude bromelain; not in a sugar hub, not in an energy island and not in the leaves. The plant is sized by two markets that have no data yet, and its viability is likely but not secure (P(NPV \> 0) = 61.5 %). This chapter discusses why, what it means for design methodology and for policy in non-interconnected zones, and what remains to be done.
+The value of a Bajo Atrato biorefinery lies in bottled wine, in vinegar fermented from wine and peel juice, in peel flour and in crude bromelain; not in a sugar hub, not in an energy island and not in the leaves. The plant is sized by two markets that have no data yet, and its viability is likely but not secure (P(NPV \> 0) = 61.5 %), and unlikely once the fruit price, vinegar freight and bromelain are uncertain too (P(NPV \> 0) = 19.9 %). This chapter discusses why, what it means for design methodology and for policy in non-interconnected zones, and what remains to be done.
 
 ### 6.1 Simultaneous versus Hierarchical Design
 
@@ -3259,7 +3290,7 @@ The price of simultaneity is an MILP gap. For the base case it is small (0.50 %,
 
 **Value density, revisited.** The optimization corrects the a priori ranking of fractions by value density twice. First, the binding constraint is the market of the product, not the fraction: once 500,000 bottles and 3,000 m³ of vinegar are sold, more fruit has no value. Second, removing a product changes which residue is worth collecting: without leaf-juice vinegar the leaves drop out and the plant buys 92 % of the fruit instead of a fifth, making its vinegar from diverted wine and peel juice. Value density is a property of a product in a market, not of a fraction.
 
-**Markets.** The plant is limited by its markets and carried by its prices. The NPV is zero if prices fall 6.0 %, crude bromelain sales equal 50 % of the margin on assumed yield and price, and vinegar freight of 250 and 450 COP/L lowers the NPV to +705.0 and −1,480.2 MM COP. The excise takes 4,220 COP of a 16,000 COP bottle, almost as much as the plant keeps (4,667 COP), and under the stricter regimes tested the re-optimized plant without specialties loses money (NPV −2,725 to −2,428 MM COP). All of these are assumptions today: the modelling consequence is to replace demand caps by demand curves, and the practical one is that market, freight and bromelain data come before further process modelling.
+**Markets.** The plant is limited by its markets and carried by its prices. The NPV is zero if prices fall 6.0 %, crude bromelain sales equal 50 % of the margin on assumed yield and price, and the NPV is also zero at a vinegar freight of 315 COP/L, a fruit price of 565 COP/kg or, once the bromelain line is built, a bromelain price of 93,626 COP/kg (Table 5.6.0b). The excise takes 4,220 COP of a 16,000 COP bottle, almost as much as the plant keeps (4,667 COP), and under the stricter regimes tested the re-optimized plant without specialties loses money (NPV −2,725 to −2,428 MM COP). All of these are assumptions today: the modelling consequence is to replace demand caps by demand curves, and the practical one is that market, freight and bromelain data come before further process modelling.
 
 **Transferability.** The method transfers to other seasonal tropical fruits in off-grid regions, mango, guava or passion fruit for example, with three requirements: a catalogue of TRL-9 alternatives for each fraction, with costs; a monthly supply profile; and demand caps or curves for each product. The result that markets bind before feedstock should be expected wherever the main product is a niche consumer good. The specific design does not transfer: it depends on the Chocó registry, the Colombian wine excise and the bromelain market.
 
@@ -3312,7 +3343,7 @@ A single unified three-phase engineering and validation roadmap bridges the curr
 
 **Objective 3: the simultaneous MILP.** The design problem was reformulated exactly as an MILP, except for the kinetics, with catalogue disjunctions, exact size × hours products, a 24-period seasonal grid, Moresi's winery in linear form with a filling-time rule, perishable buffers, blending, added sugar, market demand and, in the reformulated superstructure, endogenous wine and vinegar storage that closes exactly with the TEA. The primary base case is solved to a 0.50 % gap; exploratory sweeps keep weaker bounds and are reported as best designs found.
 
-**Objective 4: assessment under uncertainty.** The base case has an NPV of +3,436.3 MM COP and an MIRR of 11.82 %, but under the \[S\] uncertainties P(NPV \> 0) = 61.5 % and the mean NPV is +1,505.3 MM COP: viability is likely but not secure. The NPV is zero if prices fall 6.0 %; product prices, capital and volume dominate (PRCC +0.96, −0.88 and +0.86). Three assumptions carry the result: crude bromelain (50 % of the margin), zero vinegar freight and fruit at 400 COP/kg. The plant is net negative in GWP on the MILP basis (−144.5 t CO₂e/year), employs 17 people and has a social NPV of +30,998.3 MM COP at 9 %.
+**Objective 4: assessment under uncertainty.** The base case has an NPV of +3,436.3 MM COP and an MIRR of 11.82 %, but under the \[S\] uncertainties P(NPV \> 0) = 61.5 % and the mean NPV is +1,505.3 MM COP: viability is likely but not secure. The NPV is zero if prices fall 6.0 %; product prices, capital and volume dominate (PRCC +0.96, −0.88 and +0.86). Three assumptions carry the result: crude bromelain (50 % of the margin), zero vinegar freight and fruit at 400 COP/kg; the NPV is zero at 565 COP/kg of fruit or 315 COP/L of freight, and with these assumptions uncertain too P(NPV \> 0) = 19.9 % (Table 5.6.0b). The plant is net negative in GWP on the MILP basis (−144.5 t CO₂e/year), employs 17 people and has a social NPV of +30,998.3 MM COP at 9 %.
 
 **Objective 5: the Bajo Atrato biorefinery.** The optimal plant buys 5,629 t/year of fruit (92 % of the 2022 harvest) and no leaves, and sells 491,582 bottles of wine, 3,000 m³ of vinegar made from wine and peel juice, 161.9 t of peel flour and 4,787 kg of crude bromelain, with FCI = 21,036.2 MM COP. Its equipment is a 2 t/h front end and one shared press, flotation and SO₂, two 10 m³ wineries for pulp and peel juice, a 500 bottles/h line, a 10 m³ acetifier, carrageenan bromelain extraction, a flour dryer and a 100 kWt crown boiler. The hypotheses come out as follows: H1 partly supported (simultaneous design is never worse and protects against a wrong order, but the best sequence matches it); H2 supported (F = 1.0, autonomy priced at 4,329 MM COP of NPV); H3 not tested on the base case beyond its net GWP; H4 supported with a narrow margin.
 
@@ -3352,13 +3383,13 @@ A single unified three-phase engineering and validation roadmap bridges the curr
 
 - **Scope.** Staged investment over time, distribution of benefits among communities, and a full ReCiPe impact profile are outside the present scope.
 
-- **Viability.** P(NPV \> 0) = 61.5 % and the mean NPV is +1,505.3 MM COP; the deterministic NPV is positive but the base case is not robustly viable under the present \[S\] distributions.
+- **Viability.** P(NPV \> 0) = 61.5 % and the mean NPV is +1,505.3 MM COP; the deterministic NPV is positive but the base case is not robustly viable under the present \[S\] distributions, and with the fruit price, freight and bromelain also uncertain P(NPV \> 0) = 19.9 % and the mean NPV is −5,902.6 MM COP.
 
-- **Bromelain.** Crude bromelain sales (1,364.2 MM COP/year) equal 50 % of the margin and rest on an assumed yield of 3.0 kg/t and a price of 300,000 COP/kg \[S\] (Table 5.12.11).
+- **Bromelain.** Crude bromelain sales (1,364.2 MM COP/year) equal 50 % of the margin and rest on an assumed yield of 3.0 kg/t and a price of 300,000 COP/kg \[S\] (Table 5.12.11); the NPV is zero at 0.94 kg/t or 93,626 COP/kg, and public wholesale quotes for food-grade bromelain are near 70,000 COP/kg (Table 5.6.0b); at that price the re-optimized design drops the bromelain line and keeps an NPV of +2,760 MM COP.
 
-- **Vinegar freight.** The base case carries no freight for 3,000 m³ of bulk vinegar; at 250 COP/L its NPV is +705.0 MM COP.
+- **Vinegar freight.** The base case carries no freight for 3,000 m³ of bulk vinegar; its NPV is zero at 315 COP/L and no public tariff for Atrato river cargo was found (Table 5.6.0b).
 
-- **Fruit price and supply.** All fruit is priced at 400 COP/kg, a reject-fruit price, although the plant buys 92 % of the harvest; buying that share needs purchase agreements whose price is not yet known.
+- **Fruit price and supply.** All fruit is priced at 400 COP/kg, a reject-fruit price, although the plant buys 92 % of the harvest; buying that share needs purchase agreements whose price is not yet known; the NPV is zero at 565 COP/kg, against regional production costs of 548 to 1,084 COP/kg (UPRA, 2023).
 
 - **Base-case analyses not yet run.** Several analyses exist only for the comparison or exploratory designs and are marked in Sections 5.1–5.11: balance and layout figures, the scale sweep, the demand map, the margin–GWP front, the life-cycle inventory, the hot spots by section, the value retained in the territory and the SuperPro verification.
 
@@ -3384,7 +3415,7 @@ A single unified three-phase engineering and validation roadmap bridges the curr
 
 ## References
 
-All 192 unique bibliographic and statutory references cited across Chapters 1–6 and Appendices A–F have been deduplicated and verified against original publications, DOIs, and Colombian legal texts (zero duplicate DOIs and zero unresolved placeholders). Where secondary review chapters (e.g., Ebrahimi, 2026; Iakovchenko, 2026) summarize process parameters, their secondary provenance is explicitly noted alongside primary literature.
+All 195 unique bibliographic and statutory references cited across Chapters 1–6 and Appendices A–F have been deduplicated and verified against original publications, DOIs, and Colombian legal texts (zero duplicate DOIs and zero unresolved placeholders). Where secondary review chapters (e.g., Ebrahimi, 2026; Iakovchenko, 2026) summarize process parameters, their secondary provenance is explicitly noted alongside primary literature.
 
 Abdoulmoumine, N., Adhikari, S., Kulkarni, A., & Chattanathan, S. (2015). A review on biomass gasification syngas cleanup. Applied Energy, 155, 294–307. https://doi.org/10.1016/j.apenergy.2015.05.095
 
@@ -3467,6 +3498,8 @@ Corsano, G., Montagna, J. M., Iribarren, O. A., & Aguirre, P. A. (2009). Mathema
 Cortazar, M., Santamaria, L., Lopez, G., Alvarez, J., Zhang, L., Wang, R., Bi, X., & Olazar, M. (2023). A comprehensive review of primary strategies for tar removal in biomass gasification. Energy Conversion and Management, 276, 116496. https://doi.org/10.1016/j.enconman.2022.116496
 
 Dak, M., Verma, R. C., & Jain, M. K. (2008). Mathematical models for prediction of rheological parameters of pineapple juice. International Journal of Food Engineering, 4(3), Article 3. https://doi.org/10.2202/1556-3758.1325
+
+DANE (2025). Boletín diario de precios mayoristas, Sistema de Información de Precios y Abastecimiento del Sector Agropecuario (SIPSA), 16 de septiembre de 2025. Departamento Administrativo Nacional de Estadística. https://www.dane.gov.co/files/operaciones/SIPSA/bol-SIPSADiario-16sep2025.pdf
 
 Dansereau, L. P., El-Halwagi, M., Mansoornejad, B., & Stuart, P. (2014). Methodology for biorefinery portfolio assessment using supply-chain fundamentals of bioproducts. Biofuels, Bioproducts and Biorefining, 8(5), 716–727. https://doi.org/10.1002/bbb.1490
 
@@ -3561,6 +3594,8 @@ IEA (2022). The Future of Heat Pumps. International Energy Agency, Paris.
 Iman, R. L., & Conover, W. J. (1982). A distribution-free approach to inducing rank correlation among input variables. Communications in Statistics – Simulation and Computation, 11(3), 311–334.
 
 INDERENA (1974). Resolución 0316 de 1974: Por la cual se establecen vedas para algunas especies forestales en el territorio nacional (incluyendo Quercus humboldtii). Instituto Nacional de los Recursos Naturales Renovables y del Ambiente, Bogotá, Colombia.
+
+IndiaMART (2026). Bromelain enzyme, 1,200–2,400 GDU/g: wholesale price listings. Accessed December 2026. https://m.indiamart.com/impcat/bromelain.html
 
 Indrawan, N., Simkins, B., Kumar, A., & Huhnke, R. L. (2020). Economics of distributed power generation via gasification of biomass and municipal solid waste. Energies, 13(14), 3703. https://doi.org/10.3390/en13143703
 
@@ -3747,6 +3782,8 @@ Towler, G., & Sinnott, R. (2022). Chemical Engineering Design: Principles, Pract
 Tsagkari, M., Couturier, J. L., Kokossis, A., & Dubois, J. L. (2016). Early-stage capital cost estimation of biorefinery processes: A comparative study of heuristic techniques. ChemSusChem, 9(17), 2284–2297. https://doi.org/10.1002/cssc.201600309
 
 UPRA (2022). Evaluaciones Agropecuarias Municipales (EVA): Chocó. Unidad de Planificación Rural Agropecuaria.
+
+UPRA (2023). Boletín de la cadena productiva de la piña. Unidad de Planificación Rural Agropecuaria. https://upra.gov.co/en/Evas_Documentos/20231220_BOLETIN_PINA.pdf
 
 Uslu, N., Özcan, M. M., & Al Juhaimi, F. (2024). Determination of bioactive properties and phenolic components of different layers of pineapple fruit (Ananas comosus). Journal of Food Safety and Food Quality, 75(3), 86–93. https://doi.org/10.31083/0003-925x-75-86
 
