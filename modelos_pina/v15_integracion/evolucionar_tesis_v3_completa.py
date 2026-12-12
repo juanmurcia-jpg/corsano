@@ -7,7 +7,7 @@ Dissertation (Tesis_v3_Unificada_EN.docx), resolving all 80 Reviewer #2 observat
   1. SINGLE PRIMARY RESULT across Title, Abstract (<=350 words, zero jargon), Resumen (consistent
      Spanish decimals), Chapter 5, and Conclusions: the Reconciled Commodity Base Case without
      Specialties (endogenous 90-d wine & 30-d vinegar storage tanks inside MILP, TRM = 4,150,
-     Lang = 3.14 exact, statutory 5,065 COP/bottle excise).
+     Lang = 3.14 exact, Law 1816 excise of 4,220 COP/bottle, Eq. 2.6 = Eq. 3.34).
   2. Exploratory Valorization (W1, V1 formulated to NTC 2188 4.00%, V2/V3 with FSC/FDA toasted oak
      Q. petraea/Q. alba replacing banned Q. humboldtii, Option B I3cCarr), Dynamic ZNI Operability
      (4/7/6-ODE + Python DES with CI95 convergence), Regional Hub-and-Spoke (MS-RO/MS-Xan/MS-Cit),
@@ -298,7 +298,7 @@ def build_omml_definitions() -> dict:
         "3.31": r"\text{PEC} = \text{PEC}_{\text{aux}} + \sum_{u \in \mathcal{U}} \sum_{k \in \mathcal{K}_u} c_{u,k}\, y_{u,k}, \qquad \text{FCI} = L_{\text{Lang}}\,\text{PEC}, \qquad L_{\text{Lang}} = 3.1395 \approx 3.14",
         "3.32": r"\frac{90}{365}(1.1)\sum_{q}(w_{\text{bot},q} + w_{\text{bib},q} + w_{1,q}) \le \sum_{k} V^{\text{wine}}_{k}\, y_{\text{twine},k}, \qquad \frac{30}{365}(1.1)\sum_{q}\frac{F_{\text{acid},q}}{50.0} \le \sum_{k} V^{\text{vin}}_{k}\, y_{\text{tvin},k}",
         "3.33": r"y_{V2/V3} \le y_{\text{dryer}}, \qquad F_{\text{flour,sold}} = F_{\text{flour,prod}} - 0.005\sum_{q} v_{23,q}, \qquad q_{\text{pinch},q} \le 0.20\, Q_{\text{dry},q}\, y_{\text{pinch}}",
-        "3.34": r"P_{\text{fac}} = \frac{\text{PVP}}{(1 + \text{iva})(1 + m_d)}, \qquad T_{\text{exc}} = e\, g + a_v\,\frac{\text{PVP}}{1 + \text{iva}}, \qquad T_{\text{exc,BiB}}/\text{L} = T_{\text{exc,bot}}/0.75",
+        "3.34": r"P_{\text{fac}} = \frac{\text{PVP}}{(1 + \text{iva})(1 + m_d)}, \qquad T_{\text{exc}} = \frac{e\, g + a_v\,\text{PVP}/(1 + \text{iva})}{1 + a_v}, \qquad T_{\text{exc,BiB}}/\text{L} = T_{\text{exc,bot}}/0.75",
         "3.35": r"\max\; Z_{\text{margin}} = \frac{1}{10^6}\left[ \text{Rev}_{\text{tot}} - \text{Var}_{\text{tot}} - \left(A_F\,\text{PEC} + C_{\text{fix,opt}} + C_{\text{shift3}}\, y_3\right) \right]",
         "3.36": r"\text{NPV}_{\text{S2}} = \text{DCF}\!\left(\text{FCI}_{\text{S1}} + \Delta\text{FCI}_{\text{S2}},\; \text{OPEX}_{\text{S1}} + \Delta\text{OPEX}_{\text{hol}},\; f_{\text{prod}} = 1 - \delta_{\text{spoil}}\right)",
         "3.37": r"\text{EEV} \le \text{RP} = \max_{y} \sum_{\omega \in \Omega} p_\omega\, Q(y, \omega) \le \text{WS}, \qquad \text{VSS} = \text{RP} - \text{EEV}, \qquad \text{EVPI} = \text{WS} - \text{RP}",
@@ -407,6 +407,8 @@ def evolve_thesis():
 
     # --- Reformulación 2026-12 (bloque R) y cifras derivadas para la prosa ---
     r_ref = db.get("R_reformulation", {"variants": []})
+    _r1 = [v for v in r_ref.get("variants", []) if v.get("key") == "R1_leaf_vinegar_restored"]
+    _r1_npv = f"{_r1[0]['NPV_MM']:+,.1f}" if _r1 else PENDING_MARK + ": variant R1 not yet re-run⟧"
     r_var = {r["key"]: r for r in r_ref["variants"]}
     r_none = dict(NPV_MM=float("nan"), margin_MM=float("nan"), fruit_t=float("nan"), elec_gas_kWh=0.0,
                   rev_hub_MM=0.0, rev_core_MM=0.0, leaves_t=0.0, gap_pct=float("nan"), FCI_MM=float("nan"))
@@ -611,7 +613,7 @@ def evolve_thesis():
             f"capital y margen con el TEA al 0,0000 %. La superestructura excluye el vinagre de jugo de hoja, "
             f"un producto sin mercado, y deja que el optimizador valore el ácido cítrico, la goma xantana, la "
             f"bromelaína de corazón con polvo nutracéutico y la gasificación con cogeneración. Bajo la Ley "
-            f"1816 de 2016 (5 065 COP/botella) y topes de 500 000 botellas y 3 000 m³/año de vinagre, la "
+            f"1816 de 2016 (4 220 COP/botella) y topes de 500 000 botellas y 3 000 m³/año de vinagre, la "
             f"planta óptima compra {fmt_es(ns_pr['fruta_t'], 0)} t/año de fruta ({fmt_es(fruit_share, 0)} % "
             f"de la producción del Chocó), con FCI = {fmt_es(ns_tea['FCI_MM'])} MM COP, VPN = "
             f"{sgn_es(ns_tea['NPV_MM'])} MM COP (gap {fmt_es(c_ns['gap']*100, 2)} %), MIRR = "
@@ -751,16 +753,19 @@ def evolve_thesis():
             )
         elif "the tax 4,220 COP and the net 4,667 COP per bottle" in p.text:
             p.text = (
-                "Under Colombia's Law 1816 of 2016 (Art. 20), the departmental excise combines a specific "
-                "component (e = 243 COP × 8.33° = 2,024 COP/bottle) and a 20% ad valorem component assessed "
-                "on the statutory DANE pre-VAT retail price (0.20 × 16,000 / 1.05 = 3,048 COP/bottle), totaling "
-                "5,065 COP/bottle (factory price 11,287 COP, packaging 2,400 COP, net factory margin 3,823 "
-                "COP/bottle or 5,097 COP/L). Earlier exploratory tables in Sections 5.1–5.11 evaluated the "
-                "ad valorem term on the factory price (4,220 COP/bottle excise, 4,667 COP/bottle net); the "
-                "reconciled unified model (Section 5.12) enforces the exact statutory DANE PVP base (5,065 "
-                "COP/bottle) consistently across all fiscal regimes. A bottling line of 500 to 4,000 bottles/h "
-                "with one operator per shift enters the superstructure, and wine sales are capped at 500,000 "
-                "bottles/year (375 m³) [S]."
+                "Under Colombia's Law 1816 of 2016 (Arts. 19–20), the departmental excise on wine combines a "
+                "specific component (e·g = 243 COP × 8.3° = 2,017 COP/bottle) and a 20% ad valorem component. "
+                "Art. 19 sets the ad valorem base as the retail price per 750 cm³ \"sin incluir el impuesto al "
+                "consumo\", and Art. 20 says, for wines, \"sin incluir los impuestos\": the base excludes VAT and "
+                "the excise itself, which is why T appears on both sides of Eq. 2.6. With PVP = 16,000 COP, "
+                "T = (2,017 + 0.20 × 16,000/1.05)/1.20 = 4,220 COP/bottle; the factory price is 11,287 COP, "
+                "packaging 2,400 COP, and the net to the plant 4,667 COP/bottle (6,223 COP/L, Table 2.6.1). The "
+                "law asks for the retail price certified by DANE; DANE certifies no price for pineapple wine, so "
+                "the model uses its own retail price [S] as the substitute, and the excise moves with it. The "
+                "same algebra (Eq. 3.34) is used in every section and every fiscal regime of this thesis. A "
+                "bottling line of 500 to 4,000 bottles/h with one "
+                "operator per shift enters the superstructure, and wine sales are capped at 500,000 bottles/year "
+                "(375 m³) [S]."
             )
         elif "The reference solution of Chapter 5 is reported with its nominal gap" in p.text:
             p.text = p.text.replace(
@@ -821,7 +826,7 @@ def evolve_thesis():
                 f"plant that buys {fmt_int(ns_pr['fruta_t'])} t/yr of fruit ({fruit_share:.0f}% of 2022 "
                 f"departmental production) and {fmt_int(ns_pr['hojas_t'])} t/yr of post-harvest leaves. "
                 f"Selling {fmt_int(ns_pr['botellas_clasico'])} bottles of wine (under exact statutory Law "
-                f"1816/2016 excise of 5,065 COP/bottle), {fmt_int(ns_pr['vinagre_granel_m3'])} m³/yr of bulk 5% "
+                f"1816/2016 excise of 4,220 COP/bottle, Eq. 3.34), {fmt_int(ns_pr['vinagre_granel_m3'])} m³/yr of bulk 5% "
                 f"vinegar acetified from diverted fruit wine and peel juice, {fmt_num(ns_pr['harina_vendida_t'], 0)} "
                 f"t/yr of dietary peel flour, and {fmt_int(ns_pr.get('enzima_kg', 0.0))} kg/yr of crude "
                 f"bromelain, the design achieves FCI = {fmt_num(ns_tea['FCI_MM'])} MM COP (wine and vinegar "
@@ -844,11 +849,6 @@ def evolve_thesis():
                 f"vinegar under INVIMA labeling rules; the former leaf-juice route, which needed panela for "
                 f"43–84% of its acetic acid, was removed (Section 5.12.2)."
             )
-        elif "the excise (4,220 COP per bottle) weighs less than the value bottling adds" in p.text:
-            p.text = p.text.replace(
-                "the excise (4,220 COP per bottle)",
-                "the excise (4,220 COP/bottle on factory-price basis; 5,065 COP/bottle on exact statutory DANE PVP basis in Section 5.12)",
-            )
         elif p.text.startswith("The sign is robust: under every combination tested"):
             p.text += (
                 f" Importantly, as quantified in Section 5.12, expanding into packaged exploratory gourmet "
@@ -863,11 +863,6 @@ def evolve_thesis():
                 f"R_mkt = F_fruit^mkt / F_fruit^avail, and {seas_en} (Section 5.12.1). The statements above "
                 f"describe the earlier superstructure, which bought 21% of the fruit; the reformulated base buys "
                 f"{fruit_share:.0f}%."
-            )
-        elif "The excise tax on wine takes 4,220 COP of a 16,000 COP bottle" in p.text:
-            p.text = p.text.replace(
-                "4,220 COP of a 16,000 COP bottle, almost as much as the 4,667 COP the plant keeps",
-                "5,065 COP of a 16,000 COP bottle under exact statutory Law 1816 Art. 20 (exceeding the 3,823 COP net factory margin; 4,220 vs. 4,667 COP in the earlier factory-price approximation)",
             )
         elif p.text.startswith("The roadmap follows from the results, in three phases"):
             p.text = (
@@ -912,9 +907,11 @@ def evolve_thesis():
             p.text = (
                 "Endogenous storage closure (internally reconciled in Section 3.14). Embedding 90-day wine "
                 "and 30-day vinegar storage tank banks plus fixed auxiliaries directly inside MILP v15 reduces "
-                "the internal FCI discrepancy between MILP and Burk TEA from ~23% to 0.0000%; it shifts the NPV of "
-                "the earlier design from +5,273 MM COP to +3,282.5 MM COP (variant R1, Table 5.12.2), while the "
-                "primary base case on the reformulated superstructure has NPV = +1,889.4 MM COP."
+                "the internal FCI discrepancy between MILP and Burk TEA from ~23% to 0.0000%; with the excise "
+                "then computed at 5,065 COP/bottle it shifted the NPV of the earlier design from +5,273 MM COP "
+                "to +3,282.5 MM COP. With the excise of Eq. 3.34, that earlier design on the reformulated "
+                f"superstructure (variant R1, Table 5.12.2) has NPV = {_r1_npv} MM COP, while the primary "
+                f"base case has NPV = +{ns_tea['NPV_MM']:,.1f} MM COP."
             )
         elif p.text.startswith("MILP contribution and TEA."):
             p.text = (
@@ -1127,7 +1124,7 @@ def evolve_thesis():
         [
             ["P-206", "Bioreactor", "Alcoholic wine fermenter (10 m³ nominal, 8.0 m³ working volume, chilled jacket)"],
             ["P-404", "Bioreactor", "Submerged Frings acetifier (sized by MILP, 80% working volume, self-aspirating turbine)"],
-            ["I2b", "Packaging option", "Bag-in-Box (5 L) alcoholic pineapple wine (8.33% v/v, fully taxed under Law 1816/2016)"],
+            ["I2b", "Packaging option", "Bag-in-Box (5 L) alcoholic pineapple wine (8.3% v/v, fully taxed under Law 1816/2016)"],
             ["I2f", "Yeast candidate", "Cool-fermentation Lachancea thermotolerans at 17 °C (refuted thermally in 30 °C climate)"],
             ["I3a", "Enzyme candidate", "Ceramic ultrafiltration (UF) bromelain recovery (rejected due to CAPEX and 23.4% sugar loss)"],
             ["I3cCarr", "Enzyme candidate", "Option B green kappa-carrageenan bromelain precipitation (+ Spray Dryer or Lyophilizer)"],
@@ -1269,7 +1266,7 @@ def evolve_thesis():
             ["Whole-Plant Feedstock Catchment", "Fruit 6,146 t/yr (25% reject = 1,536 t) + Leaves 32,469 t/yr", "UPRA (2022); Chocó leaf density swept 125 -> 40 t/ha (Sec. 5.12.1)"],
             ["Leaf-Juice Ethanol Yield (exploratory only)", "20.7 kg/t (90% stoich.); 11.1 (free sugars); 6.5 (yeast floor)", "Chen et al. (2020) & Liao et al. (2022); no leaf-juice vinegar in the reformulated base"],
             ["Crown Lower Heating Value (PCI_ar)", "2,033.5 MJ/t pressed crowns (50% moisture)", "Audited wet-basis energy balance"],
-            ["Colombian Liquor Excise Rule", "**5,065 COP/bot (Law 1816 Art. 20 DANE PVP; NO BiB loophole)**", "Law 788/2002 Art. 49–50; Law 1816/2016 Art. 19–20"],
+            ["Colombian Liquor Excise Rule", "**4,220 COP/bot (Eq. 2.6 = Eq. 3.34; base excludes VAT and the excise itself; no BiB exemption)**", "Law 788/2002 Art. 49–50; Law 1816/2016 Art. 19–20"],
             ["Vinegar Acidity Standard", "Bulk 5.00% w/v; V1 Glaze 4.00% w/v floor", "ICONTEC NTC 2188 (>= 4.0 g AcOH / 100 mL)"],
             ["Social Discount Rate (DNP MGA)", "**9.0% real (official Colombian SDR)**", "Resolución DNP 1092 de 2022 (replaces legacy 12% rate)"],
         ],
@@ -1314,10 +1311,11 @@ def evolve_thesis():
     ins.insert_eq(p_ch4, "3.33", "3.33")
     ins.insert_p(
         p_ch4,
-        "For all alcoholic wines above 2.5° (8.33% v/v, both glass-bottled and Bag-in-Box I2b), "
-        "factory price net of VAT and distributor margin (35%) and Law 1816/2016 Art. 20 departmental "
-        "excise on DANE pre-VAT PVP (5,065 COP/bottle = 6,753 COP/L) are enforced identically—excluding "
-        "any non-compliant Bag-in-Box tax exemption:",
+        "For all alcoholic wines above 2.5° (8.3% v/v, both glass-bottled and Bag-in-Box I2b), the "
+        "factory price is the retail price net of VAT and distributor margin (35%), and the Law 1816/2016 "
+        "departmental excise is the specific component plus 20% ad valorem on the retail price without VAT "
+        "and without the excise itself (Arts. 19–20), which gives the closed form of Eq. 2.6: 4,220 "
+        "COP/bottle, or 5,627 COP/L, enforced identically on both packages with no Bag-in-Box exemption:",
         style="Normal",
         bold_prefix="3. Statutory Law 1816/2016 Excise Algebra (Zero Bag-in-Box Exemption). ",
     )
@@ -1360,7 +1358,7 @@ def evolve_thesis():
         p_ch4,
         "fig_v15_01_architecture_pfd.png",
         "Figure 3.8. Two-stage biorefinery modeling architecture coupling Stage-1 seasonal MILP and "
-        "Burk TEA reconciliation with Stage-2 dynamic ZNI operability (4/7/6-ODE + Python DES).",
+        "Burk TEA reconciliation with Stage-2 dynamic ZNI operability (4/7/6-ODE + Python DES). " + f"{PENDING_MARK}: figure drawn with the earlier excise of 5,065 COP/bottle; redraw with Eq. 3.34⟧",
     )
 
     # ------------------------------------------------------------------
@@ -1447,6 +1445,17 @@ def evolve_thesis():
         "5.12 Reconciled Base-Case Audits, Exploratory Valorization Scenarios, Dynamic ZNI Operability, and Regional Scaling",
         style="Heading 3",
     )
+    ins.insert_p(
+        p_ch6,
+        f"{PENDING_MARK}: the primary base case, its Monte Carlo, H1, freight and flexibility audits, the "
+        f"reformulation audit (Table 5.12.2), the fiscal regimes (Table 5.12.3), the bromelain phase map "
+        f"(Table 5.12.11), multi-scale numbering-up (Table 5.12.12), the DNP MGA base-case appraisal and the "
+        f"base-case stress rows of Table 5.12.16 were re-run with the corrected excise of Eq. 3.34 (4,220 "
+        f"COP/bottle). The exploratory-specialty results (exploratory column of Table 5.12.1, the exploratory-scenario paragraph after Table 5.12.2, Sections "
+        f"5.12.4–5.12.6, Tables 5.12.14–5.12.15 and the exploratory rows of Table 5.12.16) were still "
+        f"computed with the earlier excise of 5,065 COP/bottle and must be re-run before they are cited⟧",
+        style="Normal",
+    )
 
     # --- 5.12.1 Primary Base-Case Audits (Non-Strawman H1, Freight, Leaves, H2 Flexibility) ---
     ins.insert_p(
@@ -1459,7 +1468,7 @@ def evolve_thesis():
     ins.insert_p(
         p_ch6,
         f"Embedding 90-day wine tanks (100 m³), 30-day vinegar tanks (300 m³), fixed auxiliaries, and "
-        f"exact statutory Law 1816/2016 excise (5,065 COP/bottle) inside the unified MILP establishes "
+        f"the Law 1816/2016 excise of Eq. 3.34 (4,220 COP/bottle) inside the unified MILP establishes "
         f"the dissertation's primary Reconciled Commodity Base Case at 0.0000% internal MILP–TEA closure "
         f"and {c_ns['gap']*100:.2f}% optimality gap (Table 5.12.1): FCI = {fmt_num(ns_tea['FCI_MM'])} MM COP, "
         f"NPV = {sgn(ns_tea['NPV_MM'])} MM COP, MIRR = {ns_tea['MIRR_pct']:.2f}%, processing "
@@ -1473,7 +1482,7 @@ def evolve_thesis():
     )
     ins.insert_table(
         p_ch6,
-        "Table 5.12.1. Primary Reconciled Commodity Base Case vs. Exploratory Specialties Scenario (Tight-Gap Solutions, 0.0000% Internal Closure)",
+        "Table 5.12.1. Primary Reconciled Commodity Base Case vs. Exploratory Specialties Scenario (Tight-Gap Solutions, 0.0000% Internal Closure) " + f"{PENDING_MARK}: exploratory column computed with the earlier excise of 5,065 COP/bottle; re-run with Eq. 3.34⟧",
         ["Metric", "Primary Base Case (Stage 1)", "Primary Base Case (Stage 2 ZNI)", "Exploratory Specialties (Stage 1)", "Exploratory Specialties (Stage 2 ZNI)"],
         [
             ["MILP Annual Margin (MM COP/yr)", f"**{fmt_num(c_ns['obj'], 2)}**", "—", fmt_num(c_v15["obj"], 2), "—"],
@@ -1643,28 +1652,34 @@ def evolve_thesis():
     ins.insert_p(p_ch6, "5.12.3 Fiscal-Shock Resilience Across Five Verified Colombian Regimes (Zero Bag-in-Box Loophole)", style="Heading 4")
     ins.insert_p(
         p_ch6,
-        f"Enforcing identical statutory Law 1816/2016 Art. 20 departmental excise on bottled wine and "
-        f"Bag-in-Box (5,065 COP/bottle = 6,753 COP/L on DANE pre-VAT PVP, explaining the difference from "
-        f"the earlier 4,220 COP/bottle factory-price approximation) yields Table 5.12.3 and Figure 5.21. "
-        f"Under current Law 1816 rates, fully taxed Bag-in-Box captures pure glass-packaging savings "
-        f"(375 m³/yr, explicitly shown in the Classic / BiB / W1 column). Under all four shock regimes "
-        f"culminating in the 2026 Fiscal-Rescue Bill (net bottled margin {fmt_int(fis_2026['net_bot'])} "
-        f"COP/bottle), BOTH bottled wine and Bag-in-Box exit (0 m³/yr): the primary commodity base case "
-        f"pivots to vinegar-only operation (NPV = {fmt_num(fis_2026['no_spec_opt']['NPV_MM'])} MM COP), "
-        f"whereas the exploratory specialty scenario retains {fmt_num(fis_2026['v15_opt']['NPV_MM'])} MM COP "
-        f"(conditional on unvalidated [S] gourmet demand and binding written DIAN tariff classification in WP7).",
+        f"Enforcing the same Law 1816/2016 excise (Eq. 3.34: 4,220 COP/bottle = 5,627 COP/L under current "
+        f"rates) on bottled wine and Bag-in-Box yields Table 5.12.3 and Figure 5.21; the base-case column "
+        f"keeps the primary base case without Bag-in-Box, which enters only the exploratory columns. "
+        f"Under current Law 1816 rates the base case bottles {fmt_num(fis_1816['no_spec_opt']['vino_bot_m3'], 0)} m³/yr "
+        f"of wine (NPV = {fmt_num(fis_1816['no_spec_opt']['NPV_MM'])} MM COP). Under the four shock regimes the net "
+        f"bottled margin falls to between {fmt_int(min(r['net_bot'] for r in c_fis))} and "
+        f"{fmt_int(max(r['net_bot'] for r in c_fis if r['regime'] != 'law_1816'))} COP/bottle, the base case "
+        f"bottles between {fmt_num(min(r['no_spec_opt']['vino_bot_m3'] for r in c_fis if r['regime'] != 'law_1816'), 0)} and "
+        f"{fmt_num(max(r['no_spec_opt']['vino_bot_m3'] for r in c_fis if r['regime'] != 'law_1816'), 0)} "
+        f"m³/yr and its NPV falls to between {fmt_num(min(r['no_spec_opt']['NPV_MM'] for r in c_fis))} and "
+        f"{fmt_num(max(r['no_spec_opt']['NPV_MM'] for r in c_fis if r['regime'] != 'law_1816'))} MM COP. In the "
+        f"exploratory columns, which allow fully taxed Bag-in-Box with its unsourced 15% price discount and "
+        f"600 COP/L packaging, the re-optimized plant moves wine into Bag-in-Box "
+        f"({fmt_num(fis_2026['v15_opt']['vino_bib_m3'], 0)} m³/yr under the 2026 bill) and retains "
+        f"{fmt_num(fis_2026['v15_opt']['NPV_MM'])} MM COP under the 2026 bill "
+        f"(conditional on unvalidated [S] gourmet and Bag-in-Box demand and binding written DIAN tariff classification in WP7).",
         style="Normal",
     )
     ins.insert_figure(
         p_ch6,
         "fig_v15_02_fiscal_shield.png",
         "Figure 5.21. Biorefinery NPV across five verified Colombian alcohol-excise regimes "
-        "(Law 1816/2016 through 2026 Fiscal-Rescue Bill, zero Bag-in-Box exemption).",
+        "(Law 1816/2016 through 2026 Fiscal-Rescue Bill, zero Bag-in-Box exemption). " + f"{PENDING_MARK}: figure drawn with the earlier excise of 5,065 COP/bottle; redraw with Eq. 3.34⟧",
     )
     ins.insert_table(
         p_ch6,
-        "Table 5.12.3. Performance Across Five Verified Colombian Liquor Excise Regimes (Statutory DANE PVP Base, Zero BiB Exemption)",
-        ["Fiscal Regime", "Excise (COP/bot)", "Net Margin (COP/bot)", "Base No-Spec NPV (MM)", "Expl. Fixed NPV (MM)", "Expl. Re-Opt NPV (MM)", "Classic / BiB / W1 (m³/yr)"],
+        "Table 5.12.3. Performance Across Five Verified Colombian Liquor Excise Regimes (Eq. 3.34, Zero BiB Exemption)",
+        ["Fiscal Regime", "Excise (COP/bot)", "Net Margin (COP/bot)", "Base Case NPV, no BiB (MM)", "Expl. Fixed NPV (MM)", "Expl. Re-Opt NPV (MM)", "Classic / BiB / W1 (m³/yr)"],
         [
             [
                 r["label"],
@@ -1712,11 +1727,11 @@ def evolve_thesis():
         p_ch6,
         "fig_v15_05_stage2_zni_dynamics.png",
         "Figure 5.22. Stage-2 dynamic ZNI operability analysis: P-404 7-ODE thermal stability, "
-        "6-ODE anoxic aeration-cut sensitivity, Python DES peak-May dispatch (95 kW genset cap), and Stage-2 TEA bridge.",
+        "6-ODE anoxic aeration-cut sensitivity, Python DES peak-May dispatch (95 kW genset cap), and Stage-2 TEA bridge. " + f"{PENDING_MARK}: figure drawn with the earlier excise of 5,065 COP/bottle; redraw with Eq. 3.34⟧",
     )
     ins.insert_table(
         p_ch6,
-        "Table 5.12.4. Python DES Peak-May Scheduling & 16 h Fluvial Transit Stress (N = 30 CRN, 7-Day Warm-Up, 95 kW Genset Cap)",
+        "Table 5.12.4. Python DES Peak-May Scheduling & 16 h Fluvial Transit Stress (N = 30 CRN, 7-Day Warm-Up, 95 kW Genset Cap) " + f"{PENDING_MARK}: computed with the earlier excise of 5,065 COP/bottle; re-run with Eq. 3.34⟧",
         ["Dispatch Scenario", "Fruit Proc. (t)", "Spoilage (t ± CI95)", "Peak Power Mean (kW)", "Peak Power P95 (kW)", "Hours >95 kW", "Cooling P95 (kW)", "Oak Peak (m³)"],
         [
             [
@@ -1755,17 +1770,17 @@ def evolve_thesis():
     ins.insert_figure(
         p_ch6,
         "fig_v15_03_leaves_and_h4.png",
-        "Figure 5.23. Leaf-juice ethanol yield sweep (no effect once leaf-juice vinegar is removed) and exploratory H4 market-demand NPV frontier.",
+        "Figure 5.23. Leaf-juice ethanol yield sweep (no effect once leaf-juice vinegar is removed) and exploratory H4 market-demand NPV frontier. " + f"{PENDING_MARK}: figure drawn with the earlier excise of 5,065 COP/bottle; redraw with Eq. 3.34⟧",
     )
     ins.insert_figure(
         p_ch6,
         "fig_v15_04_h2_h3_lca.png",
-        "Figure 5.24. H2 fossil-energy autonomy sweep, H3 Margin–GWP Pareto frontier, and LCA carbon anatomy.",
+        "Figure 5.24. H2 fossil-energy autonomy sweep, H3 Margin–GWP Pareto frontier, and LCA carbon anatomy. " + f"{PENDING_MARK}: figure drawn with the earlier excise of 5,065 COP/bottle; redraw with Eq. 3.34⟧",
     )
     _fmt_pct = lambda v: f"{v:.2f}%" if v is not None else "N/A"
     ins.insert_table(
         p_ch6,
-        "Table 5.12.5. H4 Market Demand Frontier in Full Burk TEA NPV (Exploratory Specialties Cap = 30%, Explicit MIP Gaps)",
+        "Table 5.12.5. H4 Market Demand Frontier in Full Burk TEA NPV (Exploratory Specialties Cap = 30%, Explicit MIP Gaps) " + f"{PENDING_MARK}: computed with the earlier excise of 5,065 COP/bottle; re-run with Eq. 3.34⟧",
         ["Wine Cap (bot/yr)", "Vinegar Cap (m³/yr)", "Spec. Share", "FCI (MM)", "NPV (MM)", "MIRR (%)", "MIP Gap"],
         [
             [
@@ -1783,7 +1798,7 @@ def evolve_thesis():
     )
     ins.insert_table(
         p_ch6,
-        f"Table 5.12.6. H2 Fossil-Energy Autonomy Sweep (Exploratory Portfolio Baseline = {fmt_num(f_h2['baseline_fossil_GJ'],0)} GJ/yr)",
+        f"Table 5.12.6. H2 Fossil-Energy Autonomy Sweep (Exploratory Portfolio Baseline = {fmt_num(f_h2['baseline_fossil_GJ'],0)} GJ/yr) {PENDING_MARK}: computed with the earlier excise of 5,065 COP/bottle; re-run with Eq. 3.34⟧",
         ["Fossil Cut", "Cap (GJ/yr)", "Feasible", "FCI (MM)", "NPV (MM)", "Net GWP (t/yr)", "Boiler / Biogas / Heat Pump"],
         [
             [
@@ -1801,7 +1816,7 @@ def evolve_thesis():
     )
     ins.insert_table(
         p_ch6,
-        "Table 5.12.7. H3 Margin vs. Net GWP Pareto Front (Epsilon-Constraint Sweep, IPCC AR6 CH4 = 27.0)",
+        "Table 5.12.7. H3 Margin vs. Net GWP Pareto Front (Epsilon-Constraint Sweep, IPCC AR6 CH4 = 27.0) " + f"{PENDING_MARK}: computed with the earlier excise of 5,065 COP/bottle; re-run with Eq. 3.34⟧",
         ["Climate Wt.", "Margin (MM/yr)", "FCI (MM)", "NPV (MM)", "Proc. GWP (t/yr)", "Avoided Base (t/yr)", "Net GWP (t/yr)", "Leaves (t/yr)"],
         [
             [
@@ -1820,7 +1835,7 @@ def evolve_thesis():
     )
     ins.insert_table(
         p_ch6,
-        "Table 5.12.8. Net GWP Sensitivity to Field Decomposition & Open-Burning Counterfactuals (Exploratory Specialties)",
+        "Table 5.12.8. Net GWP Sensitivity to Field Decomposition & Open-Burning Counterfactuals (Exploratory Specialties) " + f"{PENDING_MARK}: computed with the earlier excise of 5,065 COP/bottle; re-run with Eq. 3.34⟧",
         ["Counterfactual Baseline Scenario", "EF (kg CO2e/t)", "Proc. GWP (t/yr)", "Avoided Credit (t/yr)", "Net GWP (t/yr)"],
         [
             [
@@ -1859,18 +1874,18 @@ def evolve_thesis():
         p_ch6,
         "fig_v15_06_stochastic_mc_prcc_evei.png",
         "Figure 5.25. Correlated Monte Carlo LHS NPV distributions (Exploratory vs. Base Case), "
-        "PRCC sensitivity ranking, and EVEI eco-efficiency by product SKU.",
+        "PRCC sensitivity ranking, and EVEI eco-efficiency by product SKU. " + f"{PENDING_MARK}: figure drawn with the earlier excise of 5,065 COP/bottle; redraw with Eq. 3.34⟧",
     )
     ins.insert_table(
         p_ch6,
-        "Table 5.12.9. Global Sensitivity Ranking (PRCC, Correlated LHS N = 1,000 on Exploratory Specialties)",
+        "Table 5.12.9. Global Sensitivity Ranking (PRCC, Correlated LHS N = 1,000 on Exploratory Specialties) " + f"{PENDING_MARK}: computed with the earlier excise of 5,065 COP/bottle; re-run with Eq. 3.34⟧",
         ["Uncertain Parameter", "PRCC (vs. Stage-2 NPV)"],
         [[k, f"{v:+.4f}"] for k, v in sorted(i_mc_v["prcc"].items(), key=lambda kv: -abs(kv[1]))],
         right_align_cols={1},
     )
     ins.insert_table(
         p_ch6,
-        "Table 5.12.10. Economic Value and Environmental Impact (EVEI) by Product SKU (Exploratory Portfolio)",
+        "Table 5.12.10. Economic Value and Environmental Impact (EVEI) by Product SKU (Exploratory Portfolio) " + f"{PENDING_MARK}: computed with the earlier excise of 5,065 COP/bottle; re-run with Eq. 3.34⟧",
         ["Product SKU", "Annual Output", "Gross Rev. (MM)", "Direct VC (MM)", "Net Margin (MM)", "SKU GWP (t CO2e)", "EVEI (MM COP / t CO2e)"],
         [
             [
@@ -1912,7 +1927,7 @@ def evolve_thesis():
         p_ch6,
         "fig_v15_07_carr_multiscale_hub.png",
         "Figure 5.26. Option B green carrageenan bromelain activation map (bounded Base Case), monotonic "
-        "multi-scale numbering-up (0.62–20 t/h), and MS-RO/MS-Xan/MS-Cit Hub-and-Spoke F_min thresholds.",
+        "multi-scale numbering-up (0.62–20 t/h), and MS-RO/MS-Xan/MS-Cit Hub-and-Spoke F_min thresholds. " + f"{PENDING_MARK}: figure drawn with the earlier excise of 5,065 COP/bottle; redraw with Eq. 3.34⟧",
     )
     ins.insert_table(
         p_ch6,
@@ -1991,11 +2006,11 @@ def evolve_thesis():
     ins.insert_figure(
         p_ch6,
         "fig_v15_08_hotspots_social.png",
-        "Figure 5.27. Stage-3 plant section hot-spot diagnosis and Bajo Atrato territorial value retention.",
+        "Figure 5.27. Stage-3 plant section hot-spot diagnosis and Bajo Atrato territorial value retention. " + f"{PENDING_MARK}: figure drawn with the earlier excise of 5,065 COP/bottle; redraw with Eq. 3.34⟧",
     )
     ins.insert_table(
         p_ch6,
-        "Table 5.12.14. Stage-3 Plant Section Hot-Spot Diagnosis and DNP MGA Phase II Social Appraisal Summary (9% Official SDR)",
+        "Table 5.12.14. Stage-3 Plant Section Hot-Spot Diagnosis and DNP MGA Phase II Social Appraisal Summary (9% Official SDR) " + f"{PENDING_MARK}: exploratory part computed with the earlier excise of 5,065 COP/bottle; re-run with Eq. 3.34⟧",
         ["Plant Section / MGA Case", "CAPEX / Econ. FCI", "Power / Carbon Cost", "Revenue / VPNS (9%)", "Hot-Spot / TIRS & RBC"],
         [
             [
@@ -2046,7 +2061,7 @@ def evolve_thesis():
     )
     ins.insert_table(
         p_ch6,
-        "Table 5.12.15. Stage-2 Viability Under Conservative Exploratory Gourmet Market Caps (0–1,500 m³/SKU)",
+        "Table 5.12.15. Stage-2 Viability Under Conservative Exploratory Gourmet Market Caps (0–1,500 m³/SKU) " + f"{PENDING_MARK}: computed with the earlier excise of 5,065 COP/bottle; re-run with Eq. 3.34⟧",
         ["Specialty Cap (m³/SKU)", "Total Gourmet Output (m³/yr)", "Stage-2 FCI (MM COP)", "Stage-2 NPV (MM COP)", "Stage-2 MIRR (%)"],
         [
             [
@@ -2074,7 +2089,7 @@ def evolve_thesis():
         ])
     ins.insert_table(
         p_ch6,
-        "Table 5.12.16. PDET / ZNI Financial Stress Matrix (Fixed-Reinvestment 10% MIRR & Standard IRR: Base Case vs. Exploratory Specialties)",
+        "Table 5.12.16. PDET / ZNI Financial Stress Matrix (Fixed-Reinvestment 10% MIRR & Standard IRR: Base Case vs. Exploratory Specialties) " + f"{PENDING_MARK}: exploratory rows computed with the earlier excise of 5,065 COP/bottle; re-run with Eq. 3.34⟧",
         ["Stress Scenario", "WACC / WC", "Base NPV (MM)", "Base IRR", "Base MIRR (10% r)", "Expl. NPV (MM)", "Expl. IRR", "Expl. MIRR (10% r)"],
         stress_rows,
         right_align_cols={1, 2, 3, 4, 5, 6, 7},
@@ -2197,7 +2212,7 @@ def evolve_thesis():
         "sweeps, and multiscale coupling (external storage tanks, NPV = +5,273 MM COP); and (iv) the "
         "final unified architecture (branch tesis-v3-unificada, modelos_pina/v15_integracion/) closed "
         "storage tanks endogenously inside the MILP (0.0000% internal FCI/contribution closure, Base Case "
-        "NPV = +3,282.3 MM COP at statutory 5,065 COP/bottle excise), added the Reviewer-hardened Block N "
+        "NPV = +3,282.3 MM COP with the excise then computed at 5,065 COP/bottle; in December 2026 the excise was corrected to Eq. 2.6, 4,220 COP/bottle, because Law 1816 Art. 19 excludes the excise from its own ad valorem base), added the Reviewer-hardened Block N "
         "audits (6-order H1, freight, leaf density, Swaney–Grossmann flexibility, fixed-reinvestment MIRR, "
         "Python DES CI95 convergence), updated DNP MGA to 9% real SDR, and replaced banned Q. humboldtii "
         "with FSC/FDA toasted oak; (v) the December 2026 reformulation removed the leaf-juice vinegar route "

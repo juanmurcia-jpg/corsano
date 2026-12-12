@@ -401,9 +401,10 @@ def run_all(blocks=None):
             s_opt = mv.build_and_solve_v15(mv.V15Config(
                 fiscal_regime=reg, allow_specialties=True, allow_bib=True, time_limit=25, gap=0.015
             ), hint=hint_v15)
-            # 2. Re-optimized WITHOUT specialties (corsano v12-v14 benchmark)
+            # 2. Re-optimized primary base case (no specialties, no Bag-in-Box: Juan's decision of 2026-12-12)
             s_ns_f = mv.build_and_solve_v15(mv.V15Config(
-                fiscal_regime=reg, allow_specialties=False, allow_bib=True, time_limit=20, gap=0.015
+                fiscal_regime=reg, allow_specialties=False, allow_bib=False, allow_carr=mv.REFORM,
+                time_limit=600 if mv.REFORM else 20, gap=0.005 if mv.REFORM else 0.015
             ), hint=hint_ns)
             # 3. Fixed central v15 design (no re-sizing, only operational dispatch re-optimized!)
             s_fix = mv.build_and_solve_v15(mv.V15Config(

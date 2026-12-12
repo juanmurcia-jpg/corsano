@@ -216,11 +216,18 @@ def ferm_cost_cop(n: int) -> float:
 
 
 def wine_fiscal(regime: str = "law_1816", pvp: float = 16000.0, dist_margin: float = 0.35, pack_bot: float = 2400.0) -> dict:
-    """Exact departmental excise + VAT for 750 mL wine (8.3% v/v) AND equivalent per-liter rate for BiB (NO exemption!)."""
+    """Departmental excise + VAT for 750 mL wine (8.3% v/v) AND equivalent per-liter rate for BiB (NO exemption!).
+
+    Law 1816/2016 art. 19 sets the ad valorem base as the retail price per 750 cc "sin incluir el impuesto al consumo"
+    (and art. 20, for wines, "sin incluir los impuestos"), so the base excludes VAT AND the excise itself:
+        T = e*g + a*(PVP/(1+iva) - T)   =>   T = (e*g + a*PVP/(1+iva)) / (1 + a)        (thesis Eq. 2.6 = Eq. 3.34)
+    Until DANE certifies a price for pineapple wine, the plant's own retail price PVP [S] stands in for it.
+    (Corrected 2026-12: the earlier code taxed a*PVP/(1+iva), i.e. it left the excise inside its own base.)
+    """
     reg = FISCAL_REGIMES[regime]
     deg = DT.val("grado_vino")        # 8.3% v/v
     pvp_no_iva = pvp / (1.0 + reg["iva"])
-    excise_bot = reg["e"] * deg + reg["av"] * pvp_no_iva
+    excise_bot = (reg["e"] * deg + reg["av"] * pvp_no_iva) / (1.0 + reg["av"])
     factory_bot = pvp_no_iva / (1.0 + dist_margin)
     net_bot = factory_bot - excise_bot - pack_bot
     return dict(
