@@ -350,6 +350,7 @@ def _clean_citations_and_terms(txt: str) -> str:
 
 
 from reescribir_cap5_cap6 import rewrite_chapters_5_6, PENDING_MARK
+from exportar_md import export_markdown
 
 
 def evolve_thesis():
@@ -2231,6 +2232,9 @@ def evolve_thesis():
 
     print(f"13. Saving unified hardened dissertation to {OUT_DOCX}...", flush=True)
     doc.save(OUT_DOCX)
+    OUT_MD = os.path.join(PARENT, "respuesta_comite", "Tesis_v3_Unificada_EN.md")
+    md_stats = export_markdown(OUT_DOCX, OUT_MD, os.path.dirname(PARENT))
+    print(f"13b. Markdown exported from the Word file -> {OUT_MD}: {md_stats}", flush=True)
     print(
         f"    Inserted: {ins.inserted_eqs} OMML equation tables, {ins.inserted_tables} styled tables, "
         f"{ins.inserted_figs} 300-DPI English figures.",
