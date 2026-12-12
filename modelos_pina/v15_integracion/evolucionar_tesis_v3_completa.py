@@ -485,12 +485,15 @@ def evolve_thesis():
     seq_tie = seq_best_m["margin_MM"] >= c_ns["obj"] * (1.0 - c_ns["gap"]) - 1e-6
     pulp_first = [r for r in seq_rows if r["order"].startswith("pulp")]
     pf_npv = max(r["NPV_MM"] for r in pulp_first) if pulp_first else seq_worst["NPV_MM"]
+    pf_vals = sorted(r["NPV_MM"] for r in pulp_first) if pulp_first else [seq_worst["NPV_MM"]]
+    pf_en = " and ".join(sgn(v, 0) for v in pf_vals)
+    pf_es = " y ".join(sgn_es(v, 0) for v in pf_vals)
     if seq_tie:
         h1_en = (f"the best orders match the simultaneous optimum within the optimality gap, but "
-                 f"pulp-first orders fall to NPV = {sgn(pf_npv, 0)} MM COP and an expert heuristic to "
+                 f"pulp-first orders fall to NPV = {pf_en} MM COP and an expert heuristic to "
                  f"{sgn(exph['NPV_MM'], 0)} MM COP")
         h1_es = (f"los mejores órdenes igualan al óptimo simultáneo dentro del gap, pero los que "
-                 f"empiezan por la pulpa caen a VPN = {sgn_es(pf_npv, 0)} MM COP y una heurística experta a "
+                 f"empiezan por la pulpa caen a VPN = {pf_es} MM COP y una heurística experta a "
                  f"{sgn_es(exph['NPV_MM'], 0)} MM COP")
     elif seq_all_neg:
         h1_en = (f"all six sequential fraction orders end with negative NPV (best {sgn(seq_best_n['NPV_MM'], 0)} "
@@ -555,7 +558,8 @@ def evolve_thesis():
             f"wine excise and caps of 500,000 bottles and 3,000 m³/yr of vinegar, the optimal plant buys "
             f"{fmt_int(ns_pr['fruta_t'])} t/yr of fruit ({fruit_share:.0f}% of Chocó's output), with FCI = "
             f"{fmt_num(ns_tea['FCI_MM'])} MM COP, NPV = {sgn(ns_tea['NPV_MM'])} MM COP ({c_ns['gap']*100:.2f}% "
-            f"gap), MIRR = {ns_tea['MIRR_pct']:.2f}%, conditional P(NPV > 0) = {i_mc_n['P_pos']*100:.1f}%, and "
+            f"gap), MIRR = {ns_tea['MIRR_pct']:.2f}%, P(NPV > 0) = {i_mc_n['P_pos']*100:.1f}% (mean NPV "
+            f"{sgn(i_mc_n['mean_MM'])} MM COP), and "
             f"social NPV of {sgn(mga_b['vpns_MM'])} MM COP at the official 9% rate. Limited to reject fruit "
             f"(1,536 t/yr), NPV falls to {sgn(r_rej['NPV_MM'], 0)} MM COP. Among sequential designs, {h1_en}. Flat-season "
             f"sizing loses up to {s_base['loss_pct']:.1f}% of margin at the base market-to-supply ratio "
@@ -610,7 +614,8 @@ def evolve_thesis():
             f"planta óptima compra {fmt_es(ns_pr['fruta_t'], 0)} t/año de fruta ({fmt_es(fruit_share, 0)} % "
             f"de la producción del Chocó), con FCI = {fmt_es(ns_tea['FCI_MM'])} MM COP, VPN = "
             f"{sgn_es(ns_tea['NPV_MM'])} MM COP (gap {fmt_es(c_ns['gap']*100, 2)} %), MIRR = "
-            f"{fmt_es(ns_tea['MIRR_pct'], 2)} %, P(VPN > 0) condicional = {fmt_es(i_mc_n['P_pos']*100, 1)} % "
+            f"{fmt_es(ns_tea['MIRR_pct'], 2)} %, P(VPN > 0) = {fmt_es(i_mc_n['P_pos']*100, 1)} % (VPN medio "
+            f"{sgn_es(i_mc_n['mean_MM'])} MM COP) "
             f"y VPNS de {sgn_es(mga_b['vpns_MM'])} MM COP a la tasa social oficial del 9 % (Res. DNP "
             f"1092/2022). Con solo fruta de rechazo (1 536 t/año) el VPN cae a {sgn_es(r_rej['NPV_MM'], 0)} "
             f"MM COP. Entre los diseños secuenciales, {h1_es}. Dimensionar sin estacionalidad pierde hasta {fmt_es(s_base['loss_pct'], 1)} % "
@@ -1830,17 +1835,20 @@ def evolve_thesis():
     )
 
     # --- 5.12.6 Stochastic Programming, Conditional LHS, PRCC, EVEI ---
-    ins.insert_p(p_ch6, "5.12.6 Two-Stage Stochastic Value (EEV <= RP <= WS), Conditional Correlated LHS, PRCC, and SKU EVEI", style="Heading 4")
+    ins.insert_p(p_ch6, "5.12.6 Two-Stage Stochastic Value (EEV <= RP <= WS), Correlated LHS, PRCC, and SKU EVEI", style="Heading 4")
     ins.insert_p(
         p_ch6,
-        f"Across five joint supply × market × fiscal scenarios, EEV ({fmt_num(i_st['EEV_margin_MM'])} MM/yr; "
+        f"For the exploratory specialties design, across five joint supply × market × fiscal scenarios, EEV ({fmt_num(i_st['EEV_margin_MM'])} MM/yr; "
         f"NPV {fmt_num(i_st['EEV_NPV_MM'])} MM) <= RP ({fmt_num(i_st['RP_margin_MM'])} MM/yr; "
         f"NPV {fmt_num(i_st['RP_NPV_MM'])} MM) <= WS ({fmt_num(i_st['WS_margin_MM'])} MM/yr; "
-        f"NPV {fmt_num(i_st['WS_NPV_MM'])} MM), yielding EVPI = {fmt_num(i_st['EVPI_margin_MM'])} MM/yr. "
+        f"NPV {fmt_num(i_st['WS_NPV_MM'])} MM), yielding EVPI = {fmt_num(i_st['EVPI_margin_MM'])} MM/yr; "
+        f"this two-stage analysis has not yet been run on the primary base case. "
         f"Under correlated Beta-PERT LHS Monte Carlo (N = 1,000, rho = 0.45, Figure 5.25), the Primary "
-        f"Commodity Base Case achieves conditional P(NPV > 0) = {i_mc_n['P_pos']*100:.1f}% "
-        f"(CVaR5 = {fmt_num(i_mc_n['CVaR5_MM'])} MM COP), whereas the Exploratory Specialties scenario "
-        f"reaches conditional P(NPV > 0) = {i_mc_v['P_pos']*100:.1f}% (P50 = {fmt_num(i_mc_v['P50_MM'])} "
+        f"Commodity Base Case has P(NPV > 0) = {i_mc_n['P_pos']*100:.1f}%, with a mean NPV of "
+        f"{sgn(i_mc_n['mean_MM'])} MM COP, P50 = {sgn(i_mc_n['P50_MM'])} MM COP and CVaR5 = "
+        f"{sgn(i_mc_n['CVaR5_MM'])} MM COP, against a deterministic NPV of {sgn(ns_tea['NPV_MM'])} MM COP; "
+        f"it is therefore not robustly viable under the assumed [S] distributions. The Exploratory "
+        f"Specialties scenario reaches P(NPV > 0) = {i_mc_v['P_pos']*100:.1f}% (P50 = {fmt_num(i_mc_v['P50_MM'])} "
         f"MM, CVaR5 = {fmt_num(i_mc_v['CVaR5_MM'])} MM COP)—a figure driven predominantly by the assumed "
         f"[S] specialty selling-price distributions (PRCC = +0.97, Table 5.12.9) rather than empirical "
         f"commercial certainty. Table 5.12.10 reports product-level eco-efficiency (EVEI).",
@@ -1849,7 +1857,7 @@ def evolve_thesis():
     ins.insert_figure(
         p_ch6,
         "fig_v15_06_stochastic_mc_prcc_evei.png",
-        "Figure 5.25. Conditional correlated Monte Carlo LHS NPV distributions (Exploratory vs. Base Case), "
+        "Figure 5.25. Correlated Monte Carlo LHS NPV distributions (Exploratory vs. Base Case), "
         "PRCC sensitivity ranking, and EVEI eco-efficiency by product SKU.",
     )
     ins.insert_table(
