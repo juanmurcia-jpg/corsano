@@ -1,5 +1,12 @@
 # Modelos tipo Corsano adaptados a la biorrefinería de piña del Bajo Atrato
 
+> **Versión vigente de la tesis.** La tesis vigente es `respuesta_comite/Tesis_v3_Unificada_EN.docx`
+> (con su copia generada `Tesis_v3_Unificada_EN.md`), y la respuesta al comité es
+> `respuesta_comite/Respuesta_al_Comite.md`. Se generan con `v15_integracion/evolucionar_tesis_v3_completa.py`
+> y `v15_integracion/exportar_md.py` a partir de `results/v15/cifras_v15.json`. Las demás versiones
+> (v2, la v3 del generador viejo, la rama `tesis-v3-unificada`, el PDF v10) están inventariadas en
+> `respuesta_comite/VERSIONES.md`. Los modelos descritos abajo (v8–v14) son los antecedentes de esa tesis.
+
 Implementación en Python (CasADi + IPOPT/Bonmin) de los cuatro marcos de modelado de
 Corsano, Montagna, Iribarren y Aguirre, adaptados a la tesis *Biorrefinería de piña – Bajo Atrato*.
 

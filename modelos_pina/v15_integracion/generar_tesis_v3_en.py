@@ -1,4 +1,11 @@
 """
+OBSOLETO (13 de diciembre de 2026). No es el generador de la tesis vigente.
+Este script escribe una tesis distinta (título «...Dynamic Off-Grid Certification...»,
+VPN 33 883,9 MM COP) sobre los mismos archivos Tesis_v3_Unificada_EN.md y .docx, y
+borraría la versión vigente. La tesis vigente se genera con
+evolucionar_tesis_v3_completa.py y exportar_md.py (ver respuesta_comite/VERSIONES.md).
+Para correrlo de todos modos hay que definir GENERAR_TESIS_V3_OBSOLETO=1.
+
 generar_tesis_v3_en.py — Master English Doctoral Dissertation Generator (Unified v3 / v15)
 ===========================================================================================
 Builds Tesis_v3_Unificada_EN.docx directly from:
@@ -912,6 +919,12 @@ def audit_gate4(docx_path: str, db: dict) -> dict:
 
 
 if __name__ == "__main__":
+    if os.environ.get("GENERAR_TESIS_V3_OBSOLETO") != "1":
+        sys.exit(
+            "generar_tesis_v3_en.py está obsoleto y sobrescribiría la tesis vigente.\n"
+            "Use evolucionar_tesis_v3_completa.py y exportar_md.py (respuesta_comite/VERSIONES.md).\n"
+            "Para correrlo de todos modos: GENERAR_TESIS_V3_OBSOLETO=1."
+        )
     db = json.load(open(RES_JSON, encoding="utf-8"))
     print("=== BUILDING UNIFIED ENGLISH MASTER THESIS (Tesis_v3_Unificada_EN.docx) ===", flush=True)
     md = build_markdown(db)
