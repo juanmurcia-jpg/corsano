@@ -304,6 +304,13 @@ def generate_mga_and_doe(db: dict):
 
     wb.save(MGA_PATH)
     print(f"  Generated DNP MGA Phase II (9% SDR, Res. 1092/2022) + DoE WP1-WP8 workbook: {MGA_PATH}", flush=True)
+    # The thesis base case uses the private-to-social bridge (puente_social_acv.py). Once that block exists,
+    # the workbook is rebuilt on the base case with DNP accounting price ratios; the values returned below
+    # stay as the earlier uniform-ratio appraisal ("as published in v3") that the bridge compares against.
+    if "V_alcance_acv_social" in db:
+        import generar_mga_caso_base as GM
+        GM.build(db, MGA_PATH)
+        print(f"  Rebuilt {MGA_PATH} on the base case with the private-to-social bridge", flush=True)
     return dict(
         base_no_spec=mga_base,
         exploratory_spec=mga_spec,

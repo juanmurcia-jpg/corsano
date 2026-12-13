@@ -1049,7 +1049,7 @@ def evolve_thesis():
         ("C10", "Exploratory valorization scenario integrating legally compliant excise-exempt specialties (W1, V1 formulated to NTC 2188 4.00%, V2/V3 with FSC/FDA oak) under full Law 1816 enforcement on Bag-in-Box", "Sections 2.6.8, 5.12.2–5.12.3"),
         ("C11", "Two-stage off-grid operability framework coupling MILP capacities with 4-ODE/7-ODE/6-ODE thermal-anoxic sensitivity and Python discrete-event peak-May scheduling (16 h fluvial stress)", "Sections 2.5.6, 3.14, 5.12.4"),
         ("C12", "Parametric Option B green carrageenan bromelain mapping (I3cCarr vs. UF) and mechanistic Maroulis–Saravacos regional Hub-and-Spoke scale thresholds (MS-RO, MS-Xan, MS-Cit)", "Sections 2.6.8 and 5.12.7"),
-        ("C13", "DNP MGA Web Phase II public-investment appraisal at Colombia's official 9% real social discount rate (Base and Exploratory cases), SuperPro transfer package, and phased WP1–WP8 validation roadmap", "Sections 4.8.3, 5.12.8, 6.4.3, App. D–E"),
+        ("C13", "DNP MGA Web Phase II public-investment appraisal of the base case at Colombia's official 9% real social discount rate, through a private-to-social bridge with DNP accounting price ratios, SuperPro transfer package, and phased WP1–WP8 validation roadmap", "Sections 4.8.3, 5.12.8, 6.4.3, App. D–E"),
     ]
     for code, desc, where in extra_contribs:
         r = t4.add_row()
@@ -2378,12 +2378,15 @@ def evolve_thesis():
         f"(TEA_v15_Central_NoSpec.xlsx for the Primary Base Case, TEA_v15_Central_Certified.xlsx for "
         f"Exploratory Specialties, and TEA_v15_ScaleB_Full.xlsx; all TRM = 4,150, 0 formula errors via "
         f"LibreOffice headless recalculation) alongside the DNP MGA Web Phase II workbook "
-        f"(results/v15/MGA_FaseII_v15.xlsx at Colombia's official 9.0% real SDR, still with the earlier "
-        f"uniform ratios: Base Case VPNS = {sgn(mga_b['vpns_v3_MM'])} MM COP, TIRS = {mga_b['tirs_v3_pct']:.2f}%; "
-        f"Exploratory Scenario VPNS = {sgn(mga_s['vpns_MM'])} MM COP). The base-case appraisal of the thesis "
-        f"comes from the private-to-social bridge of v15_integracion/puente_social_acv.py (VPNS = "
-        f"{sgn(mga_b['vpns_MM'])} MM COP, Table 5.12.14b). "
-        f"{PENDING_MARK}: MGA workbook rebuilt with the bridge and the DNP accounting price ratios⟧",
+        f"(results/v15/MGA_FaseII_v15.xlsx, built by v15_integracion/generar_mga_caso_base.py). The MGA workbook "
+        f"covers the base case only: its financial sheet repeats the private TEA (NPV = {sgn(c_ns['tea']['NPV_MM'])} MM COP), "
+        f"and its economic and social sheet holds the private-to-social bridge of Table 5.12.14b with the DNP accounting "
+        f"price ratios and sources of Table 5.12.14c, at the official 9.0% real SDR (VPNS = {sgn(mga_b['vpns_MM'])} MM COP, "
+        f"TIRS = {mga_b['tirs_pct']:.2f}%, RBC = {mga_b['rbc']:.2f} with the excise kept as a social cost; "
+        f"{sgn(mga_b['vpns_transfer_MM'])} MM COP with the excise as a transfer). Its territorial sheet reports the regional "
+        f"fruit purchase of Section 2.1.2. The earlier version of the workbook (uniform ratios, Base Case VPNS = "
+        f"{sgn(mga_b['vpns_v3_MM'])} MM COP, Exploratory Scenario VPNS = {sgn(mga_s['vpns_MM'])} MM COP) is superseded; "
+        f"the social appraisal of the exploratory scenario remains pending (Section 5.12.8).",
         style="Normal",
         bold_prefix="Unified Live-Formula TEA & DNP MGA Phase II (9% SDR) Workbooks. ",
     )
@@ -2434,7 +2437,7 @@ def evolve_thesis():
         "Every number reproduces via: datos.py check -> unittest tests_v64 -> "
         "test_v15_gate1.py -> run_v15_campaign.py -> run_reviewer2_hardening.py -> "
         "run_revisor2_v4_campaign.py -> generar_paquetes_transferencia_v15.py -> run_reformulacion_v15.py -> "
-        "puente_social_acv.py -> "
+        "puente_social_acv.py -> generar_mga_caso_base.py -> "
         "generar_figuras_v15_en.py -> generar_fig_trazabilidad_en.py -> evolucionar_tesis_v3_completa.py."
     )
 
