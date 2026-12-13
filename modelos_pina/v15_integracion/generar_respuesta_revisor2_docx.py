@@ -12,6 +12,7 @@ Generates modelos_pina/respuesta_comite/Respuesta_Revisor2_80_puntos.docx contai
 import json
 import os
 import docx
+import correcciones_jurado_alcance as CJ
 from docx.shared import Inches, Pt, RGBColor
 from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import qn, nsdecls
@@ -95,7 +96,11 @@ def build_response_docx():
     r_pow = r_var.get("R4_powder_price_x2", {})
     g25 = r_var.get("R3_gasifier_capex_25pct", {})
     h3 = r_var.get("R4_hub_price_x3", {})
-    nsp = ns["products"]
+    VA = CJ.cifras(db)                                  # observaciones M4, M9, M10 del jurado
+    m4, m9, m10 = VA["M4_alcance"], VA["M9_acv"], VA["M10_puente_social"]
+    mga_b = CJ.mga_corregido(mga_b, VA)
+    nsp = CJ.pr_corregido(ns["products"], VA)
+    sp = dict(sp, products=CJ.pr_corregido(sp["products"], VA))
     fruit_share = nsp["fruta_t"] / 6146.0 * 100.0
     old = json.load(open(OLD_JSON, encoding="utf-8")) if os.path.exists(OLD_JSON) else None
     s_old = (old["N_revisor2_v4_campaign"]["N1_H1_non_strawman"]["seasonality_regimes"]["market_limited"]
@@ -137,8 +142,8 @@ def build_response_docx():
         f"({fruit_share:.0f}% de la producción del Chocó), FCI = {ns['tea']['FCI_MM']:,.1f} MM COP, VPN = "
         f"{sgn(ns['tea']['NPV_MM'])} MM COP, MIRR = {ns['tea']['MIRR_pct']:.2f}%, gap de optimalidad = "
         f"{ns['gap']*100:.2f}%, P(VPN > 0) condicional = {mc_b:.1f}%, y evaluación social DNP MGA Fase II a la tasa "
-        f"social oficial del 9% real (Res. DNP 1092/2022) de VPNS = {sgn(mga_b.get('vpns_MM', 0))} MM COP "
-        f"(TIRS = {mga_b.get('tirs_pct', 0):.1f}%).\n"
+        f"social oficial del 9% real (Res. DNP 1092/2022), con RPC del DNP y el impuesto al consumo como costo, de "
+        f"VPNS = {sgn(mga_b.get('vpns_MM', 0))} MM COP (TIRS = {mga_b.get('tirs_pct', 0):.1f}%).\n"
         f"2. Especialidades, operabilidad dinámica ZNI y Hub-and-Spoke como Escenarios Exploratorios (Sección 5.12): "
         f"W1, V1 (formulado al piso legal NTC 2188 de 4.00% AcOH), V2/V3 (con chips tostados de roble certificado "
         f"FSC/FDA Q. petraea/Q. alba en sustitución del vedado Q. humboldtii), operabilidad dinámica 4/7/6-ODE + "
@@ -166,7 +171,9 @@ def build_response_docx():
         f"{sgn(r_leafvin.get('NPV_MM', float('nan')))} MM COP con {r_leafvin.get('fruit_t', 0):,.0f} t/año de fruta, "
         f"de modo que buena parte del resultado anterior descansaba en un producto inexistente; (b) el Caso Base "
         f"reformulado compra {nsp['fruta_t']:,.0f} t/año de fruta ({fruit_share:.0f}% de la producción del Chocó) y "
-        f"supone compra regional de fruta, no solo de rechazo: limitado al piso de rechazo de 1,536 t/año el VPN cae "
+        f"es una biorrefinería regional de fruta: entre {m4['fruta_comercial_pct']['con_rechazo_35']:.0f}% y "
+        f"{m4['fruta_comercial_pct']['con_rechazo_25']:.0f}% de lo que compra es fruta de calidad para mercado fresco; "
+        f"limitado al piso de rechazo de 1,536 t/año el VPN cae "
         f"a {sgn(r_rej.get('NPV_MM', float('nan')))} MM COP; (c) la gasificación no se selecciona ni con el 25% de su "
         f"capital estimado (gap {g25.get('gap_pct', float('nan')):.0f}%), el hub de ácido cítrico y xantana no se "
         f"selecciona ni con precios triplicados (gap {h3.get('gap_pct', float('nan')):.0f}%), y el polvo nutracéutico "
@@ -230,7 +237,7 @@ def build_response_docx():
         ("18", "Sec. 1.6", "Aceptado",
          "Se eliminó la colisión de notación V1–V5 (renombrando a C9–C13 dentro de la tabla unificada C1–C13) y se sustituyó el tono promocional ('decisive advances', 'zero tax evasion') por lenguaje académico sobrio."),
         ("19", "Sec. 2.1.2", "Aceptado + Aclaración",
-         f"Se corrigió la premisa de oferta: el Caso Base reformulado compra {nsp['fruta_t']:,.0f} t/año, {fruit_share:.0f}% de la producción de 2022 y muy por encima del escenario de 25% de rechazo (1,536 t/año). La tesis declara ahora que el Caso Base supone compra regional de fruta de primera y segunda en el corredor Urabá–Bajo Atrato, y reporta que con solo fruta de rechazo el VPN cae a {sgn(r_rej.get('NPV_MM', float('nan')))} MM COP (Tabla 5.12.2). El acopio y los contratos de fruta pasan al WP8."),
+         f"Se corrigió la premisa de oferta en el planteamiento, el alcance y el caso: el Caso Base reformulado compra {nsp['fruta_t']:,.0f} t/año, {fruit_share:.0f}% de la producción de 2022, frente a {m4['rechazo_t']['piso_25']:,.0f}–{m4['rechazo_t']['techo_35']:,.0f} t/año de rechazo con 25–35% de pérdida poscosecha. Las Secciones 1.2, 1.2.1, 1.5 y 2.1.2 lo plantean ahora como una biorrefinería regional de la fruta del Chocó (rechazo y fruta comercial) y sus residuos, sin el corredor de Urabá; la Tabla 2.1 añade la compra del caso base. La Sección 2.1.2 discute la competencia con el mercado fresco de Quibdó, el precio de 400 COP/kg frente a costos de producción de 548–1,084 COP/kg (UPRA, 2023) y el umbral de {m4['precio_fruta_umbral_COP_kg']:,.0f} COP/kg, el efecto sobre los productores y el desvío de {m4['vino_a_vinagre_pct']:.0f}% del vino a vinagre; el azúcar de diseño (158.8 g/L, medido en rechazo) se declara dentro del rango de fruta fresca y su medición en fruta comercial pasa al WP1. Con solo fruta de rechazo el VPN cae a {sgn(r_rej.get('NPV_MM', float('nan')))} MM COP (Tabla 5.12.2)."),
         ("20", "Sec. 2.2.2", "Aceptado",
          "Se auditó explícitamente el dato de 574.64 g/L (~50 °Brix) en Murcia Palacios (2013) como probable artefacto de dilución/base seca en la fuente de pregrado, anclando 158.8 g/L contra literatura estándar de jugo de piña (12–16 °Brix) y priorizando muestreo HPLC en WP1."),
         ("21", "Sec. 2.2.5 (Hojas)", "Aceptado + Re-cómputo",
@@ -280,7 +287,7 @@ def build_response_docx():
         ("43", "Sec. 4.4 (MC/Correl.)", "Aceptado",
          "Se justificó rho = 0.45 como comovimiento inflacionario/agrícola entre precios de venta e insumos y se presentó P(VPN > 0) estrictamente como probabilidad condicional a las distribuciones [S] asumidas."),
         ("44", "Sec. 4.8.3 (MGA 9%)", "Aceptado + Re-cómputo",
-         f"Se actualizó MGA_FaseII_v15.xlsx y el texto a la Tasa Social de Descuento oficial de Colombia del 9% real (Resolución DNP 1092 de 2022), citando DNP (2023) para RPC y precio sombra del carbono, y reportando la externalidad de carbono con su signo: {sgn(mga_b.get('carbon_ext_MM', 0))} MM/año en el Caso Base (GWP neto negativo) y {sgn(mga_s.get('carbon_ext_MM', 0))} MM/año en el escenario con especialidades."),
+         f"Se rehízo la evaluación social del Caso Base como un puente partida por partida desde el VPN privado (Tabla 5.12.14b), a la Tasa Social de Descuento oficial del 9% real (Res. DNP 1092 de 2022, art. 1), con las RPC por bien y por tipo de mano de obra de DNP Archivos de Economía 497 y 498 (2019), citadas con su código en la Tabla 5.12.14c; la cita a un documento DNP (2023) que no se pudo verificar se retiró y el precio sombra del carbono (250,000 COP/t) queda como supuesto [S] con sensibilidad de 0 y 500,000 COP/t. El impuesto al consumo deja de contarse como beneficio: VPNS = {sgn(mga_b['vpns_MM'])} MM COP con el impuesto como costo y {sgn(mga_b['vpns_transfer_MM'])} MM COP si se trata como transferencia. La externalidad de carbono del Caso Base es {sgn(mga_b['carbon_ext_MM'])} MM/año con la línea base corregida (GWP neto positivo); el escenario con especialidades conserva el método anterior y queda pendiente."),
         ("45", "Cap. 5 (Estructura)", "Aceptado (Bloqueante)",
          "Se reestructuró el Capítulo 5 alrededor de UN solo resultado central (Caso Base Reconciliado sin Especialidades) y se enmarcó Sec. 5.12 como auditorías del caso base + escenarios exploratorios."),
         ("46", "Sec. 5.0", "Aceptado (Bloqueante)",
@@ -288,7 +295,7 @@ def build_response_docx():
         ("47", "Sec. 5.1.2 (Panela)", "Aceptado",
          f"Se resolvió de raíz: en el Caso Base reformulado el vinagre se acetifica desde vino de fruta desviado ({nsp.get('vino_a_vinagre_m3', 0):,.0f} m³/año) y jugo de cáscara, con {nsp.get('azucar_t', 0):,.1f} t/año de panela, de modo que puede comercializarse como vinagre de piña; la ruta de jugo de hoja, que requería panela para 43–84% del ácido acético, se retiró."),
         ("48", "Sec. 5.6.4 (GWP x6)", "Aceptado",
-         f"Se reportó con su signo el GWP neto del Caso Base reformulado ({sgn(nsp['gwp_net_t'], 0)} t CO2e/año) y el del escenario exploratorio con especialidades ({sgn(sp['products']['gwp_net_t'], 0)} t CO2e/año), atribuyendo la diferencia a empaques PET/vidrio e ingredientes culinarios."),
+         f"Se reportó con su signo el GWP neto del Caso Base reformulado ({sgn(nsp['gwp_net_t'], 0)} t CO2e/año) y el del escenario exploratorio con especialidades ({sgn(sp['products']['gwp_net_t'], 0)} t CO2e/año), atribuyendo la diferencia a empaques PET/vidrio e ingredientes culinarios. Ambos usan ahora la línea base corregida, que acredita la descomposición evitada solo de la fruta de rechazo y de las hojas; con la línea base anterior, que acreditaba toda la fruta comprada, el Caso Base aparecía en {sgn(m9['net_v3_t'], 0)} t CO2e/año (Tabla 5.12.8)."),
         ("49", "Sec. 5.9.1 (Estacionalidad)", "Aceptado",
          f"Se convirtió el hallazgo de estacionalidad en una regla adimensional de régimen (R_mkt): con el caso anterior (R_mkt = {s_old['R_mkt_ratio']:.2f}) la estacionalidad valía {s_old['loss_pct']:.2f}%, y con el Caso Base reformulado, que compra {fruit_share:.0f}% de la fruta (R_mkt = {sreg.get('market_limited',{}).get('R_mkt_ratio',0.0):.2f}), dimensionar sin estacionalidad pierde hasta {sreg.get('market_limited',{}).get('loss_pct',0.0):.2f}% del margen (Bloque N1)."),
         ("50", "Sec. 5.12.1 (Mercados)", "Aceptado (Bloqueante)",
@@ -312,7 +319,7 @@ def build_response_docx():
         ("59", "Tabla 5.12.12 (Escala)", "Aceptado + Bug corregido",
          f"Se corrigió el desacople en Bloque N4 escalando proporcionalmente los mercados base (0.5x–16x) con techo fijo de 1,500 m³/SKU y se reportan los gaps MIP de cada escala ({min(r['gap_pct'] for r in n4.get('multiscale_clean', [{'gap_pct': 0}])):.0f}–{max(r['gap_pct'] for r in n4.get('multiscale_clean', [{'gap_pct': 0}])):.0f}%). Con gaps de ese tamaño el barrido de escala se presenta solo como indicativo: el catálogo unitario se satura cerca de 2x–5x y la operación a 20 t/h exige numbering-up modular de trenes 1x–2x."),
         ("60", "Sec. 5.12.8 (TIRS 82.8%)", "Aceptado + Re-cómputo",
-         f"Se reportó primero la MGA Fase II (TSD = 9% oficial) del Caso Base reformulado: VPNS = {sgn(mga_b.get('vpns_MM',0))} MM COP, TIRS = {mga_b.get('tirs_pct',0):.2f}%, RBC = {mga_b.get('rbc',0):.2f}x (externalidad de carbono {sgn(mga_b.get('carbon_ext_MM',0))} MM/año); el escenario exploratorio (TIRS {mga_s.get('tirs_pct',0):.1f}%) se marca explícitamente como cota superior condicionada a precios [S]."),
+         f"Se reportó primero la evaluación social (TSD = 9% oficial) del Caso Base reformulado, construida como puente desde el VPN privado: VPNS = {sgn(mga_b.get('vpns_MM',0))} MM COP, TIRS = {mga_b.get('tirs_pct',0):.2f}%, RBC = {mga_b.get('rbc',0):.2f}x (externalidad de carbono {sgn(mga_b.get('carbon_ext_MM',0))} MM/año); la versión anterior reportaba {sgn(mga_b['vpns_v3_MM'])} MM COP. El escenario exploratorio (TIRS {mga_s.get('tirs_pct',0):.1f}%) conserva el método anterior, se marca como cota superior condicionada a precios [S] y su puente queda pendiente."),
         ("61", "Sec. 5.12.9 (0.157% gap)", "Aceptado",
          f"Se propagó un diseño único por caso a todas las tablas y figuras: Caso Base reformulado con gap {ns['gap']*100:.2f}% (margen {ns['obj']:,.2f} MM/año) y escenario exploratorio con gap {sp['gap']*100:.2f}% (margen {sp['obj']:,.2f} MM/año, VPN {sgn(sp['tea']['NPV_MM'])} MM), declarando el gap de cada uno."),
         ("62", "Tabla 5.12.16 (MIRR)", "Aceptado + Re-cómputo",

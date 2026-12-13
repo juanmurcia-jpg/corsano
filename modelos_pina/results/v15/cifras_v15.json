@@ -8893,5 +8893,351 @@
       "EVPI_NPV_MM": 2083.3,
       "note": "RP is taken over the candidate first-stage designs (scenario optima, mean-value design, base design); it is a lower bound on the true RP, so VSS is a lower bound and EVPI (with the WS dual bounds) an upper bound. Scenario probabilities are an assumption [S]."
     }
+  },
+  "V_alcance_acv_social": {
+    "M4_alcance": {
+      "choco_2022_t": 6146.0,
+      "compra_t": 5629.4,
+      "cuota_compra_pct": 91.6,
+      "rechazo_t": {
+        "piso_25": 1536.5,
+        "techo_35": 2151.1
+      },
+      "fruta_comercial_t": {
+        "con_rechazo_25": 4092.9,
+        "con_rechazo_35": 3478.3
+      },
+      "fruta_comercial_pct": {
+        "con_rechazo_25": 72.7,
+        "con_rechazo_35": 61.8
+      },
+      "vino_total_m3": 1653.8,
+      "vino_a_vinagre_m3": 1285.1,
+      "vino_a_vinagre_pct": 77.7,
+      "vino_embotellado_m3": 368.7,
+      "ingreso_vinagre_pct": 42.5,
+      "solo_rechazo": {
+        "fruta_procesada_t": 1255.0,
+        "NPV_MM": -3807.7,
+        "FCI_MM": 6130.5
+      },
+      "precio_fruta_umbral_COP_kg": 564.8733,
+      "precio_fruta_base_COP_kg": 400.0,
+      "precio_fruta_alto_COP_kg": 1100.0,
+      "precio_fruta_fuente_alto": "Low: registry minimum [S]. Base: reject-fruit price [S]. High: highest 2023 farm-gate production cost of four Colombian pineapple regions (UPRA 2023: 548-1,084 COP/kg); first-grade fruit is not sold below cost. Cross-check: SIPSA wholesale 1,722-3,933 COP/kg (DANE, 16 Sep 2025).",
+      "npv_fruta_alta_reopt_MM": -9688.1,
+      "fruta_comprada_fruta_alta_t": 4249.3,
+      "pago_fruta_MM": 2251.8
+    },
+    "M9_acv": {
+      "regla": "Crédito de descomposición evitada solo para la fruta de rechazo (hasta el 25 % de la oferta de 2022; banda 35 %) y para las hojas de renovación; sin crédito para la fruta comercial.",
+      "ef_kg_t": 189.9,
+      "gwp_proc_t": 924.5,
+      "base_v3_t": 1069.0,
+      "net_v3_t": -144.5,
+      "base_corr_25_t": 291.8,
+      "net_corr_25_t": 632.7,
+      "base_corr_35_t": 408.5,
+      "net_corr_35_t": 516.0,
+      "net_sin_credito_t": 924.5,
+      "kg_por_t_fruta": {
+        "proc": 164.2,
+        "net_corr_25": 112.4
+      },
+      "kg_por_L_producto": 0.188,
+      "h3_front_repuntuado": [
+        {
+          "frac": 0.0,
+          "fruit_t": 5629.4,
+          "leaves_t": 0.0,
+          "NPV_MM": 3436.4,
+          "gap_pct": 0.496,
+          "gwp_proc_t": 924.5,
+          "gwp_net_v3_t": -144.5,
+          "gwp_base_corr_t": 291.8,
+          "gwp_net_corr_t": 632.7
+        },
+        {
+          "frac": 0.25,
+          "fruit_t": 6146.0,
+          "leaves_t": 7304.3,
+          "NPV_MM": -3609.0,
+          "gap_pct": 69.563,
+          "gwp_proc_t": 598.0,
+          "gwp_net_v3_t": -1956.3,
+          "gwp_base_corr_t": 1678.9,
+          "gwp_net_corr_t": -1080.9
+        },
+        {
+          "frac": 0.5,
+          "fruit_t": 5794.0,
+          "leaves_t": 15923.0,
+          "NPV_MM": -4786.3,
+          "gap_pct": 57.438,
+          "gwp_proc_t": 977.8,
+          "gwp_net_v3_t": -3146.2,
+          "gwp_base_corr_t": 3315.6,
+          "gwp_net_corr_t": -2337.8
+        },
+        {
+          "frac": 0.75,
+          "fruit_t": 6146.0,
+          "leaves_t": 32468.7,
+          "NPV_MM": -8871.9,
+          "gap_pct": 185.122,
+          "gwp_proc_t": 2685.9,
+          "gwp_net_v3_t": -4647.0,
+          "gwp_base_corr_t": 6457.6,
+          "gwp_net_corr_t": -3771.7
+        },
+        {
+          "frac": 1.0,
+          "fruit_t": 6146.0,
+          "leaves_t": 32468.7,
+          "NPV_MM": -44503.1,
+          "gap_pct": 0.121,
+          "gwp_proc_t": 1185.1,
+          "gwp_net_v3_t": -6147.9,
+          "gwp_base_corr_t": 6457.6,
+          "gwp_net_corr_t": -5272.5
+        }
+      ],
+      "decomp_sensibilidad": [
+        {
+          "label": "Low anaerobic fraction (90 kg/t)",
+          "ef_kg_t": 90.0,
+          "gwp_proc_t": 854.6,
+          "gwp_net_v3_t": 347.6,
+          "gwp_base_corr_t": 138.3,
+          "gwp_net_corr_t": 716.3
+        },
+        {
+          "label": "Central field decomposition (190 kg/t)",
+          "ef_kg_t": 189.9,
+          "gwp_proc_t": 924.6,
+          "gwp_net_v3_t": -145.1,
+          "gwp_base_corr_t": 291.8,
+          "gwp_net_corr_t": 632.8
+        },
+        {
+          "label": "High wet-tropical anaerobic (290 kg/t)",
+          "ef_kg_t": 290.0,
+          "gwp_proc_t": 994.8,
+          "gwp_net_v3_t": -638.9,
+          "gwp_base_corr_t": 445.6,
+          "gwp_net_corr_t": 549.2
+        },
+        {
+          "label": "Open-burning counterfactual (115 kg/t non-CO2)",
+          "ef_kg_t": 115.0,
+          "gwp_proc_t": 872.2,
+          "gwp_net_v3_t": 224.3,
+          "gwp_base_corr_t": 176.7,
+          "gwp_net_corr_t": 695.5
+        }
+      ],
+      "nota_h3": "El frente se optimizó con la línea base anterior; los diseños de menor GWP compran toda la fruta y las hojas para ganar crédito. Re-optimizar el frente con la línea base corregida queda pendiente (requiere el solver)."
+    },
+    "M10_puente_social": {
+      "sdr_pct": 9.0,
+      "scc_COP_t": 250000.0,
+      "npv_privado_TEA_MM": 3436.3,
+      "replica_error_MM": 0.02,
+      "pasos": [
+        {
+          "step": "Private NPV (after income tax, 10% real WACC)",
+          "NPV_MM": 3436.3,
+          "IRR_pct": 14.18,
+          "RBC": 1.18,
+          "note": "Base-case TEA (tea_burk cash-flow rules)",
+          "delta_MM": 0.0
+        },
+        {
+          "step": "Income tax treated as a transfer",
+          "NPV_MM": 8482.5,
+          "IRR_pct": 19.29,
+          "RBC": 1.44,
+          "note": "35% income tax removed",
+          "delta_MM": 5046.2
+        },
+        {
+          "step": "Local property taxes treated as a transfer",
+          "NPV_MM": 12387.8,
+          "IRR_pct": 23.5,
+          "RBC": 1.66,
+          "note": "3% of FCI per year removed",
+          "delta_MM": 3905.3
+        },
+        {
+          "step": "Social discount rate 9% real",
+          "NPV_MM": 13856.8,
+          "IRR_pct": 23.5,
+          "RBC": 1.74,
+          "note": "Resolución DNP 1092 de 2022, Art. 1",
+          "delta_MM": 1469.0
+        },
+        {
+          "step": "Capital at accounting prices",
+          "NPV_MM": 17343.1,
+          "IRR_pct": 29.25,
+          "RBC": 2.08,
+          "note": "equipment 0.792; buildings and installation 0.905",
+          "delta_MM": 3486.3
+        },
+        {
+          "step": "Labour at accounting prices",
+          "NPV_MM": 18454.2,
+          "IRR_pct": 30.55,
+          "RBC": 2.16,
+          "note": "operators 0.722; supervision 1.018",
+          "delta_MM": 1111.1
+        },
+        {
+          "step": "Inputs at accounting prices",
+          "NPV_MM": 19577.5,
+          "IRR_pct": 31.8,
+          "RBC": 2.24,
+          "note": "fruit 0.995; glass 0.933; chemicals 0.924; diesel 0.900; LPG 0.990",
+          "delta_MM": 1123.3
+        },
+        {
+          "step": "Carbon externality (corrected LCA baseline)",
+          "NPV_MM": 18634.9,
+          "IRR_pct": 30.77,
+          "RBC": 2.18,
+          "note": "net GWP +633 t/yr x 250,000 COP/t [S]",
+          "delta_MM": -942.6
+        },
+        {
+          "step": "Excise reclassified as a transfer (v3 treatment)",
+          "NPV_MM": 30461.0,
+          "IRR_pct": 43.76,
+          "RBC": 3.06,
+          "note": "excise removed from costs while it stays inside revenue",
+          "delta_MM": 11826.1
+        }
+      ],
+      "variantes": [
+        {
+          "variant": "As published in v3 (uniform RPC, excise as transfer, old LCA baseline)",
+          "NPV_MM": 30998.3,
+          "IRR_pct": 44.9,
+          "RBC": 3.41
+        },
+        {
+          "variant": "Bridge, excise as a transfer",
+          "NPV_MM": 30461.0,
+          "IRR_pct": 43.76,
+          "RBC": 3.06
+        },
+        {
+          "variant": "Bridge, excise kept as a social cost (recommended)",
+          "NPV_MM": 18634.9,
+          "IRR_pct": 30.77,
+          "RBC": 2.18
+        },
+        {
+          "variant": "Recommended, carbon at 0 COP/t",
+          "NPV_MM": 19577.5,
+          "IRR_pct": 31.8,
+          "RBC": 2.24
+        },
+        {
+          "variant": "Recommended, carbon at 500,000 COP/t",
+          "NPV_MM": 17692.4,
+          "IRR_pct": 29.74,
+          "RBC": 2.11
+        },
+        {
+          "variant": "Recommended, carbon with the v3 LCA baseline",
+          "NPV_MM": 19792.8,
+          "IRR_pct": 32.03,
+          "RBC": 2.26
+        },
+        {
+          "variant": "Recommended, wine valued at the import RPC 0.643",
+          "NPV_MM": 11614.0,
+          "IRR_pct": 22.98,
+          "RBC": 1.71
+        }
+      ],
+      "excise_MM_anio": 1971.0,
+      "envase_MM_anio": 1120.8,
+      "excise_v3_MM_anio": 2102.4,
+      "carbono_MM_anio": -158.2,
+      "costos_variables": {
+        "privado": 6796.3,
+        "social_con_impuesto": 6609.1,
+        "social_sin_impuesto": 4638.2
+      },
+      "var_items_MM": {
+        "fruta": 2251.8,
+        "panela": 17.2,
+        "impuesto_consumo": 1971.0,
+        "envase": 1120.8,
+        "quimicos": 521.6,
+        "electricidad_diesel": 595.6,
+        "calor_glp": 163.7,
+        "agua_efluentes": 133.8,
+        "compostaje": 21.0
+      },
+      "rpc": {
+        "equipo": {
+          "valor": 0.792,
+          "fuente": "DNP 497, Annex 1, code 320205 (machinery for food, beverages and tobacco)"
+        },
+        "obra": {
+          "valor": 0.905,
+          "fuente": "DNP 497, Annex 1, code 410100 (construction of buildings)"
+        },
+        "mano_obra": {
+          "valor": 0.722,
+          "fuente": "DNP 498, Table 11, rural labour (2018)"
+        },
+        "supervision": {
+          "valor": 1.018,
+          "fuente": "DNP 498, Table 11, skilled urban labour (2018)"
+        },
+        "fruta": {
+          "valor": 0.995,
+          "fuente": "DNP 497, Annex 1, code 20399 (other fresh fruit, including pineapple)"
+        },
+        "panela": {
+          "valor": 0.999,
+          "fuente": "DNP 497, Annex 1, code 150002 (panela)"
+        },
+        "quimicos": {
+          "valor": 0.924,
+          "fuente": "DNP 497, Annex 1, code 280101 (basic organic chemicals)"
+        },
+        "envase": {
+          "valor": 0.933,
+          "fuente": "DNP 497, Annex 1, code 300101 (glass and glass products)"
+        },
+        "diesel": {
+          "valor": 0.9,
+          "fuente": "DNP 497, Annex 1, code 270202 (light and medium petroleum oils; diesel for power)"
+        },
+        "glp": {
+          "valor": 0.99,
+          "fuente": "DNP 497, Annex 1, code 270205 (petroleum gases; LPG)"
+        },
+        "servicios": {
+          "valor": 1.0,
+          "fuente": "Water, effluent and composting: no published ratio; 1.0 assumed [S]"
+        },
+        "vino_sens": {
+          "valor": 0.643,
+          "fuente": "DNP 497, Annex 1, code 180105 (wines, imported good); sensitivity only"
+        }
+      },
+      "diferencias_v3": [
+        "RPC uniformes sin fuente (capital 0,82; mano de obra 0,60; insumos 0,85; productos 0,95)",
+        "inversión 50/50 y sin capital de trabajo, frente a 30/70 y un mes de capital de trabajo en el TEA",
+        "impuestos locales del 3 % del FCI valorados como costo a 0,82 en lugar de transferencia",
+        "impuesto al consumo estimado como 68 % del rubro impuesto + empaque en lugar de 4 220 COP/botella",
+        "crédito de carbono con la línea base que acredita la fruta comercial"
+      ]
+    }
   }
 }
