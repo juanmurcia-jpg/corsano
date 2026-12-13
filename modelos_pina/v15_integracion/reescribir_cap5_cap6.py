@@ -292,6 +292,11 @@ def rewrite_chapters_5_6(doc, ins, db):
     n5 = db["N_revisor2_v4_campaign"]["N5_mirr_and_des_conv"]
     HY = HT.build(db)
     mga = db["L_mga_social_summary"]["base_no_spec"]
+    import correcciones_jurado_alcance as CJ     # observaciones M9 y M10 del jurado
+    VA = CJ.cifras(db)
+    pr = CJ.pr_corregido(pr, VA)
+    mga = CJ.mga_corregido(mga, VA)
+    m9 = VA["M9_acv"]
     h2 = db["H_stage2_dynamic"]["central_no_spec"]
     rv = {r["key"]: r for r in db["R_reformulation"]["variants"]}
     r1, r2 = rv["R1_leaf_vinegar_restored"], rv["R2_reject_supply_25pct"]
@@ -629,8 +634,13 @@ def rewrite_chapters_5_6(doc, ins, db):
     ins.insert_p(
         a,
         f"Environment. On the linear GWP of the MILP the base case emits {_f(pr['gwp_proc_t'])} t CO₂e/year in "
-        f"process against {_f(pr['gwp_base_t'])} t for the decomposing baseline, a net "
-        f"{_s(pr['gwp_net_t'])} t CO₂e/year. "
+        f"process. The no-plant baseline credits decomposition avoided only for the reject fruit, at most "
+        f"{_f(VA['M4_alcance']['rechazo_t']['piso_25'], 0)} t/year, and the leaves, because fresh-market fruit "
+        f"would be eaten, not left in the field (Section 4.2.5): {_f(pr['gwp_base_t'])} t, so the base case "
+        f"emits a net {_s(pr['gwp_net_t'])} t CO₂e/year ({_s(m9['net_corr_35_t'])} t at 35 % post-harvest "
+        f"loss). The earlier baseline, which credited every tonne of fruit bought ({_f(pr['gwp_base_v3_t'])} "
+        f"t), gave {_s(pr['gwp_net_v3_t'])} t, an apparent saving that came from buying fresh-market fruit "
+        f"(Table 5.12.8). "
         + pend("life-cycle inventory, contribution analysis and decomposition-factor sensitivity of the base case, "
                "equivalent to Tables 5.6.4a–b and Figure 5.12, not yet computed")
         + f" The two-stage stochastic program of the base case (Table 5.12.9a) gives a value of the stochastic "
@@ -639,10 +649,12 @@ def rewrite_chapters_5_6(doc, ins, db):
     ins.insert_p(
         a,
         f"Social. The plant employs {tea['workers']} people (labour {_f(tea['labor_MM'])} MM COP/year) and pays "
-        f"growers {_f(vb['fruit'])} MM COP/year for fruit. At the official 9 % social discount rate its social "
-        f"NPV is {_s(mga['vpns_MM'])} MM COP, social IRR {mga['tirs_pct']:.1f} % and benefit–cost ratio "
-        f"{mga['rbc']:.2f}, including an excise transfer of {_f(mga['excise_transfer_MM'])} MM COP/year to the "
-        f"department (Section 5.12.8). "
+        f"growers {_f(vb['fruit'])} MM COP/year for fruit. At the official 9 % social discount rate, with the "
+        f"DNP accounting price ratios and the wine excise kept as a cost, its social NPV is "
+        f"{_s(mga['vpns_MM'])} MM COP, social IRR {mga['tirs_pct']:.1f} % and benefit–cost ratio "
+        f"{mga['rbc']:.2f} (Table 5.12.14b). Treating the excise of {_f(mga['excise_transfer_MM'])} MM COP/year "
+        f"as a transfer would raise the social NPV to {_s(mga['vpns_transfer_MM'])} MM COP, but that gain is the "
+        f"tax on the wine, not a benefit of the plant (Section 5.12.8). "
         + pend("value retained in the territory for the base case, not yet computed"),
     )
     close_base(a, 6)
@@ -710,10 +722,14 @@ def rewrite_chapters_5_6(doc, ins, db):
     _fs = _h3["first"]
     ins.insert_p(
         a,
-        f"H3, net GWP. The economic optimum is already net negative on the MILP basis ({_s(pr['gwp_net_t'])} t "
-        f"CO₂e/year against the decomposing baseline) and the minimum-GWP design reaches "
-        f"{_s(_h3['gmin'], 0)} t CO₂e/year (Table 5.12.7). "
-        + (f"The first segment of the front abates {_f(_fs['abated_cap_t'], 0)} t CO₂e/year at an incumbent "
+        f"H3, net GWP. With the corrected baseline (reject fruit and leaves only) the economic optimum is a net "
+        f"emitter ({_s(pr['gwp_net_t'])} t CO₂e/year). The front of Table 5.12.7 was optimized with the earlier "
+        f"baseline, on which the optimum was net negative ({_s(_h3['g0'], 0)} t) and the minimum-GWP design "
+        f"reached {_s(_h3['gmin'], 0)} t CO₂e/year; re-scored with the corrected baseline its end points are "
+        f"{_s(_h3['g0_corr'], 0)} and {_s(_h3['gmin_corr'], 0)} t. "
+        + pend("margin–net GWP front re-optimized with the corrected baseline")
+        + " On the earlier front, "
+        + (f"the first segment abates {_f(_fs['abated_cap_t'], 0)} t CO₂e/year at an incumbent "
            f"cost of {_f(_fs['mac_margin_COP_t'], 0)} COP/t, but the bounds of the solves only place it between "
            f"{_f(_fs['mac_lo_COP_t'], 0)} and {_f(_fs['mac_hi_COP_t'], 0)} COP/t, so the comparison with "
            f"250,000 COP/t (a threshold adopted as an assumption because no official source was found for it) is "
@@ -757,8 +773,8 @@ def rewrite_chapters_5_6(doc, ins, db):
          + f"F = {_h2['Fd']:.2f} (diesel) and {_h2['Fa']:.2f} (autonomy)"],
         ["H3. The front abates GHG below 250,000 COP/t CO₂e [S]",
          _h3["verdict"],
-         f"First-segment cost {_f(_h3['first']['mac_margin_COP_t'], 0)} COP/t at the incumbent, bounds {_f(_h3['first']['mac_lo_COP_t'], 0)} to {_f(_h3['first']['mac_hi_COP_t'], 0)}; optimum {_s(_h3['g0'], 0)}, minimum "
-         f"{_s(_h3['gmin'], 0)} t CO₂e/year"],
+         f"Earlier front: first-segment cost {_f(_h3['first']['mac_margin_COP_t'], 0)} COP/t at the incumbent, bounds {_f(_h3['first']['mac_lo_COP_t'], 0)} to {_f(_h3['first']['mac_hi_COP_t'], 0)}; optimum {_s(_h3['g0'], 0)}, minimum "
+         f"{_s(_h3['gmin'], 0)} t CO₂e/year; corrected baseline {_s(_h3['g0_corr'], 0)} and {_s(_h3['gmin_corr'], 0)} t (front to be re-optimized)"],
         ["H4. Demand and excise govern bankability more than technology",
          _h4["verdict"],
          f"Demand map span {_f(_h4['span_dem'], 0)}, excise span {_f(_h4['span_fis'], 0)} MM COP; "
@@ -936,7 +952,8 @@ def rewrite_chapters_5_6(doc, ins, db):
             p,
             head + f"The base-case plant would employ {tea['workers']} people and pay growers "
             f"{_f(vb['fruit'])} MM COP/year for {_f(pr['fruta_t'], 0)} t of fruit, {fruit_share:.0f} % of the "
-            f"department's harvest; its social NPV at the official 9 % rate is {_s(mga['vpns_MM'])} MM COP. "
+            f"department's harvest, most of it fruit that could be sold fresh; its social NPV at the official 9 % "
+            f"rate, with DNP accounting prices and the wine excise kept as a cost, is {_s(mga['vpns_MM'])} MM COP. "
             + pend("value retained in the territory for the base case not yet computed"),
         )
     # 6.4.2: viñetas con cifras del diseño anterior
@@ -1005,9 +1022,9 @@ def rewrite_chapters_5_6(doc, ins, db):
                  + (f"; the NPV is zero at {_f(ttr['fruit']['zero_NPV_threshold'], 0)} COP/kg of fruit or "
                     f"{_f(ttr['freight']['zero_NPV_threshold'], 0)} COP/L of freight, and with these assumptions "
                     f"uncertain too P(NPV > 0) = {mcx['P_pos']*100:.1f} % (Table 5.6.0b)" if ttr else "")
-                 + f". The plant is net negative in GWP on the MILP basis "
-                 f"({_s(pr['gwp_net_t'])} t CO₂e/year), employs {tea['workers']} people and has a social NPV of "
-                 f"{_s(mga['vpns_MM'])} MM COP at 9 %.",
+                 + f". Once only reject fruit and leaves are credited in the no-plant baseline, the plant is a net "
+                 f"emitter ({_s(pr['gwp_net_t'])} t CO₂e/year); it employs {tea['workers']} people and has a social "
+                 f"NPV of {_s(mga['vpns_MM'])} MM COP at 9 % with DNP accounting prices and the excise kept as a cost.",
                  bold_prefix="Objective 4: assessment under uncertainty. ")
     ins.insert_p(anchor,
                  f"The optimal plant buys {_f(pr['fruta_t'], 0)} t/year of fruit ({fruit_share:.0f} % of the "

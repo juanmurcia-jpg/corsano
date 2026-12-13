@@ -352,6 +352,7 @@ def _clean_citations_and_terms(txt: str) -> str:
 from reescribir_cap5_cap6 import rewrite_chapters_5_6, PENDING_MARK
 from exportar_md import export_markdown
 import hipotesis_textos as HT
+import correcciones_jurado_alcance as CJ
 
 
 def evolve_thesis():
@@ -379,6 +380,9 @@ def evolve_thesis():
     mga = db["L_mga_social_summary"]
     mga_b = mga["base_no_spec"]
     mga_s = mga["exploratory_spec"]
+    VA = CJ.cifras(db)                      # M4, M9, M10 del jurado (puente_social_acv.py)
+    mga_b = CJ.mga_corregido(mga_b, VA)     # VPNS del puente privado -> social con RPC del DNP
+    m10 = VA["M10_puente_social"]
     m_hard = db["M_reviewer2_hardening"]
     n_blk = db["N_revisor2_v4_campaign"]
     n1 = n_blk["N1_H1_non_strawman"]
@@ -388,10 +392,10 @@ def evolve_thesis():
     n5 = n_blk["N5_mirr_and_des_conv"]
     HY = HT.build(db)                       # H1–H4 and the two-stage program on the primary base case (block U)
 
-    ns_pr = c_ns["products"]
+    ns_pr = CJ.pr_corregido(c_ns["products"], VA)   # GWP neto con la línea base corregida (M9)
     ns_tea = c_ns["tea"]
     ns_rec = ns_tea["reconciliation"]
-    pr = c_v15["products"]
+    pr = CJ.pr_corregido(c_v15["products"], VA)
     tea = c_v15["tea"]
     rec = tea["reconciliation"]
     ce2 = h_st2_c["certified_e2_tea"]
@@ -550,22 +554,24 @@ def evolve_thesis():
             f"Rural pineapple farming in Bajo Atrato, Chocó (Colombia) produces 6,146 t/yr of fruit inside a "
             f"Non-Interconnected Zone reliant on diesel power (1,400 COP/kWh) and river logistics. This "
             f"dissertation investigates by how much—and under which market-versus-supply regime—simultaneous "
-            f"synthesis, catalogue equipment sizing, and seasonal operation of a whole-plant biorefinery "
-            f"(pulp, peel, core, crown, and post-harvest leaves) outperforms sequential fraction-by-fraction "
+            f"synthesis, catalogue equipment sizing, and seasonal operation of a regional biorefinery for that "
+            f"fruit and its residues (pulp, peel, core, crown, and leaves) outperforms sequential fraction-by-fraction "
             f"and heuristic designs."
         ),
         (
             f"The problem is formulated as a generalized disjunctive program and reformulated exactly as a "
             f"24-period mixed-integer linear program with endogenous wine and vinegar storage that closes "
             f"exactly with the techno-economic model. The superstructure excludes leaf-juice "
-            f"vinegar, a product with no market, and lets the optimizer price citric acid, xanthan gum, core "
-            f"bromelain with nutraceutical powder, and gasification combined heat and power. Under Law 1816 "
+            f"vinegar, a product with no market. Under Law 1816 "
             f"wine excise and caps of 500,000 bottles and 3,000 m³/yr of vinegar, the optimal plant buys "
-            f"{fmt_int(ns_pr['fruta_t'])} t/yr of fruit ({fruit_share:.0f}% of Chocó's output), with FCI = "
+            f"{fmt_int(ns_pr['fruta_t'])} t/yr of fruit ({fruit_share:.0f}% of Chocó's output, most of it of "
+            f"fresh-market grade), with FCI = "
             f"{fmt_num(ns_tea['FCI_MM'])} MM COP, NPV = {sgn(ns_tea['NPV_MM'])} MM COP ({c_ns['gap']*100:.2f}% "
             f"gap), MIRR = {ns_tea['MIRR_pct']:.2f}%, P(NPV > 0) = {i_mc_n['P_pos']*100:.1f}% (mean NPV "
             f"{sgn(i_mc_n['mean_MM'])} MM COP), and "
-            f"social NPV of {sgn(mga_b['vpns_MM'])} MM COP at the official 9% rate. Limited to reject fruit "
+            f"social NPV of {sgn(mga_b['vpns_MM'])} MM COP at the official 9% rate and DNP accounting prices. "
+            f"Crediting only reject fruit in the no-plant baseline, it emits a net {sgn(ns_pr['gwp_net_t'], 0)} t "
+            f"CO2e/yr. Limited to reject fruit "
             f"(1,536 t/yr), NPV falls to {sgn(r_rej['NPV_MM'], 0)} MM COP. Among sequential designs, {h1_en}. Flat-season "
             f"sizing loses up to {s_base['loss_pct']:.1f}% of margin at the base market-to-supply ratio "
             f"(R_mkt = {s_base['R_mkt_ratio']:.2f}) versus {s_old['loss_pct']:.2f}% at R_mkt = {s_old['R_mkt_ratio']:.2f}."
@@ -617,12 +623,15 @@ def evolve_thesis():
             f"bromelaína de corazón con polvo nutracéutico y la gasificación con cogeneración. Bajo la Ley "
             f"1816 de 2016 (4 220 COP/botella) y topes de 500 000 botellas y 3 000 m³/año de vinagre, la "
             f"planta óptima compra {fmt_es(ns_pr['fruta_t'], 0)} t/año de fruta ({fmt_es(fruit_share, 0)} % "
-            f"de la producción del Chocó), con FCI = {fmt_es(ns_tea['FCI_MM'])} MM COP, VPN = "
+            f"de la producción del Chocó, en su mayoría de calidad para mercado fresco), con FCI = "
+            f"{fmt_es(ns_tea['FCI_MM'])} MM COP, VPN = "
             f"{sgn_es(ns_tea['NPV_MM'])} MM COP (gap {fmt_es(c_ns['gap']*100, 2)} %), MIRR = "
             f"{fmt_es(ns_tea['MIRR_pct'], 2)} %, P(VPN > 0) = {fmt_es(i_mc_n['P_pos']*100, 1)} % (VPN medio "
             f"{sgn_es(i_mc_n['mean_MM'])} MM COP) "
             f"y VPNS de {sgn_es(mga_b['vpns_MM'])} MM COP a la tasa social oficial del 9 % (Res. DNP "
-            f"1092/2022). Con solo fruta de rechazo (1 536 t/año) el VPN cae a {sgn_es(r_rej['NPV_MM'], 0)} "
+            f"1092/2022) con razones precio-cuenta del DNP. Si la línea base solo acredita la fruta de rechazo, "
+            f"emite en neto {sgn_es(ns_pr['gwp_net_t'], 0)} t CO2e/año. Con solo fruta de rechazo (1 536 t/año) "
+            f"el VPN cae a {sgn_es(r_rej['NPV_MM'], 0)} "
             f"MM COP. Entre los diseños secuenciales, {h1_es}. Dimensionar sin estacionalidad pierde hasta {fmt_es(s_base['loss_pct'], 1)} % "
             f"del margen con la razón mercado/oferta del caso base (R_mkt = {fmt_es(s_base['R_mkt_ratio'], 2)}), "
             f"frente a {fmt_es(s_old['loss_pct'], 2)} % con R_mkt = {fmt_es(s_old['R_mkt_ratio'], 2)}."
@@ -711,14 +720,45 @@ def evolve_thesis():
                 "(WP1–WP8, Section 6.4.3)."
             )
         elif "This thesis takes the 2022 production as the reject-fruit supply available" in p.text:
-            p.text += (
-                f" Crucially, after the superstructure reformulation (Section 5.12.2) the optimal central plant "
-                f"buys {fmt_int(ns_pr['fruta_t'])} t/yr of fruit, {fruit_share:.0f}% of the 2022 departmental "
-                f"output and well above the conservative 25% post-harvest reject scenario (1,536 t/yr, Table 2.1). "
-                f"The primary base case therefore assumes regional purchase of first- and second-grade fruit "
-                f"across the Urabá–Bajo Atrato corridor rather than reject fruit alone; restricted to the reject "
-                f"floor, the re-optimized plant reaches NPV = {sgn(r_rej['NPV_MM'])} MM COP (Table 5.12.2)."
+            _m4 = VA["M4_alcance"]
+            p.text = p.text.split("This thesis takes the 2022 production")[0] + (
+                f"This thesis takes the 2022 production of Chocó as the fruit supply available to the plant, reject "
+                f"and commercial grades together, bought whole at {_m4['precio_fruta_base_COP_kg']:,.0f} COP/kg "
+                f"[S]. After the superstructure reformulation (Section 5.12.2) the optimal plant buys "
+                f"{fmt_int(_m4['compra_t'])} t/yr, {_m4['cuota_compra_pct']:.0f}% of the 2022 departmental output. "
+                f"Post-harvest losses of 25–35% would supply only {fmt_int(_m4['rechazo_t']['piso_25'])}–"
+                f"{fmt_int(_m4['rechazo_t']['techo_35'])} t/yr of reject fruit (Table 2.1), so "
+                f"{_m4['fruta_comercial_pct']['con_rechazo_35']:.0f}–{_m4['fruta_comercial_pct']['con_rechazo_25']:.0f}% "
+                f"of the purchase ({fmt_int(_m4['fruta_comercial_t']['con_rechazo_35'])}–"
+                f"{fmt_int(_m4['fruta_comercial_t']['con_rechazo_25'])} t/yr) is fruit that could be sold fresh. "
+                f"The base case is therefore a regional fruit biorefinery that buys from the whole Chocó supply "
+                f"base, not a plant for discarded fruit; restricted to the reject floor, the re-optimized plant "
+                f"reaches NPV = {sgn(_m4['solo_rechazo']['NPV_MM'])} MM COP (Table 5.12.2)."
             )
+            _p_cons = ins.insert_p(
+                p,
+                f"Three consequences follow. First, the plant competes with the fresh-fruit market of Quibdó for "
+                f"most of the harvest. Paying {_m4['precio_fruta_base_COP_kg']:,.0f} COP/kg [S] is below the 2023 "
+                f"farm-gate production cost of every Colombian pineapple region for which UPRA publishes one "
+                f"(548–1,084 COP/kg), and the base case stops being profitable at "
+                f"{_m4['precio_fruta_umbral_COP_kg']:,.0f} COP/kg (Section 5.6.0); a grower who can sell fresh "
+                f"fruit in grade would not sell it to the plant below cost, so the purchase volume of the base "
+                f"case rests on a price that WP1 must confirm with supply contracts. At "
+                f"{_m4['precio_fruta_alto_COP_kg']:,.0f} COP/kg the re-optimized plant still buys "
+                f"{fmt_int(_m4['fruta_comprada_fruta_alta_t'])} t/yr but loses money (NPV = "
+                f"{sgn(_m4['npv_fruta_alta_reopt_MM'])} MM COP). Second, for growers the plant is a new buyer that "
+                f"pays {fmt_num(_m4['pago_fruta_MM'])} MM COP/yr; whether it raises the local price or takes fruit "
+                f"from the Quibdó market at the expense of consumers depends on contracts and on how the harvest "
+                f"responds, which this thesis does not model. Third, the product slate follows the regional "
+                f"purchase: {_m4['vino_a_vinagre_pct']:.0f}% of the wine made "
+                f"({fmt_int(_m4['vino_a_vinagre_m3'])} of {fmt_int(_m4['vino_total_m3'])} m³/yr) is acetified to "
+                f"bulk vinegar, which brings {_m4['ingreso_vinagre_pct']:.0f}% of revenue. The fermentable sugar "
+                f"of the design (158.8 g/L) was measured on reject juice; it lies inside the 12–16 °Brix range of "
+                f"fresh pineapple juice, but commercial-grade fruit of the local cultivars has not been measured, "
+                f"and WP1 adds that HPLC analysis.",
+                style="Normal",
+            )
+            p._p.addnext(_p_cons._p)          # after the 2.1.2 paragraph, not before it
         elif "first-grade fruit carried 574.64 g/L of fermentable sugar" in p.text:
             p.text += (
                 " Methodological data audit: the 574.64 g/L total sugar figure reported for first-grade fruit "
@@ -953,7 +993,7 @@ def evolve_thesis():
         elif "the departmental excise rate of Chocó and the texts of Decree 1474" in p.text:
             p.text = p.text.replace(
                 "the departmental excise rate of Chocó and the texts of Decree 1474 of 2025 and the 2026 fiscal bill.",
-                "the current Chocó departmental excise ordinance, binding written DIAN tariff classification for exploratory specialties (WP7), and INVIMA sanitary/MRL clearance for the nutraceutical powder and other food ingredients (WP1–WP2).",
+                "the current Chocó departmental excise ordinance, binding written DIAN tariff classification for exploratory specialties (WP7), INVIMA sanitary registration of the wine, vinegar, peel flour and bromelain (WP7), and residue (MRL) screening of the fruit (WP1).",
             )
         elif "Papaioannou, E. H., et al. (2022)." in p.text:
             p.text = (
@@ -1009,7 +1049,7 @@ def evolve_thesis():
         ("C10", "Exploratory valorization scenario integrating legally compliant excise-exempt specialties (W1, V1 formulated to NTC 2188 4.00%, V2/V3 with FSC/FDA oak) under full Law 1816 enforcement on Bag-in-Box", "Sections 2.6.8, 5.12.2–5.12.3"),
         ("C11", "Two-stage off-grid operability framework coupling MILP capacities with 4-ODE/7-ODE/6-ODE thermal-anoxic sensitivity and Python discrete-event peak-May scheduling (16 h fluvial stress)", "Sections 2.5.6, 3.14, 5.12.4"),
         ("C12", "Parametric Option B green carrageenan bromelain mapping (I3cCarr vs. UF) and mechanistic Maroulis–Saravacos regional Hub-and-Spoke scale thresholds (MS-RO, MS-Xan, MS-Cit)", "Sections 2.6.8 and 5.12.7"),
-        ("C13", "DNP MGA Web Phase II public-investment appraisal at Colombia's official 9% real social discount rate (Base and Exploratory cases), SuperPro transfer package, and phased WP1–WP8 validation roadmap", "Sections 4.8.3, 5.12.8, 6.4.3, App. D–E"),
+        ("C13", "DNP MGA Web Phase II public-investment appraisal of the base case at Colombia's official 9% real social discount rate, through a private-to-social bridge with DNP accounting price ratios, SuperPro transfer package, and phased WP1–WP8 validation roadmap", "Sections 4.8.3, 5.12.8, 6.4.3, App. D–E"),
     ]
     for code, desc, where in extra_contribs:
         r = t4.add_row()
@@ -1403,14 +1443,24 @@ def evolve_thesis():
     ins.insert_p(
         p_ch5,
         "To assess public co-financing eligibility under Colombia's Sistema General de Regalías (SGR) "
-        "and Obras por Impuestos (ZOMAC/PDET), MGA_FaseII_v15.xlsx separates financial cash flows "
-        "(10% real WACC, market prices, excise as outflow) from economic-social cash flows discounted at "
-        "Colombia's official 9.0% real Social Discount Rate (r_soc = 0.09, Resolución DNP 1092 de 2022, "
-        "updating the legacy 12% rate). Economic prices apply official DNP Shadow Price Ratios (DNP, 2023: "
-        "RPC_cap = 0.82, RPC_lab = 0.60 for unskilled Chocó labor, RPC_inp = 0.85, RPC_ben = 1.00), "
-        "reclassify departmental liquor excise T_exc,t as a fiscal transfer to the Chocó treasury, and "
-        "charge positive net GHG emissions (+GWP_net) as an explicit social cost at Colombia's shadow "
-        "carbon price (p_CO2 = 250,000 COP/t CO2e; DNP, 2023):",
+        "and Obras por Impuestos (ZOMAC/PDET), the private cash flow of the TEA (10% real rate, market "
+        "prices, income tax and excise as outflows) is converted into an economic-social cash flow one item "
+        "at a time, so that each step of the difference can be traced (Section 5.12.8). The timing, the "
+        "working capital and the start-up year are those of the TEA. Income tax and local property taxes are "
+        "transfers and leave the flow; the flow is discounted at Colombia's official 9.0% real Social Discount "
+        "Rate (r_soc = 0.09, Resolución DNP 1092 de 2022, Art. 1). Accounting price ratios (RPC) come from the "
+        "two DNP studies that publish them by good and by type of labour: equipment for food and beverages "
+        "0.792 and construction 0.905, fruit 0.995, panela 0.999, glass 0.933, organic chemicals 0.924, light "
+        "oils (diesel for power) 0.900 and LPG 0.990 (Hernández, Matamoros and Sánchez, 2019, DNP Archivos de "
+        "Economía 497, Annex 1), and rural labour 0.722 with skilled supervision at 1.018 (Matamoros, Lamprea "
+        "and Hernández, 2019, DNP Archivos de Economía 498, Table 11); water, effluent and composting services "
+        "keep 1.0 [S]. Products are valued at market price, because the studies publish ratios for inputs; the "
+        "import ratio of wine (0.643) is reported as a sensitivity. The wine excise is not a benefit of the "
+        "project. It is a corrective tax on alcohol, and its revenue already sits inside the factory price, so "
+        "removing it from costs while keeping it in revenue would count it as a social gain. The recommended "
+        "appraisal keeps it as a cost; the treatment as a transfer, used in earlier versions, is reported "
+        "beside it. Net GHG emissions are charged at 250,000 COP/t CO2e, a shadow carbon price adopted as an "
+        "assumption [S] because no official DNP value was found, with 0 and 500,000 COP/t as sensitivities:",
         style="Normal",
         bold_prefix="4.8.3 DNP MGA Web Phase II Economic-Social Appraisal (Official 9% Real SDR). ",
     )
@@ -1483,7 +1533,8 @@ def evolve_thesis():
         f"and {c_ns['gap']*100:.2f}% optimality gap (Table 5.12.1): FCI = {fmt_num(ns_tea['FCI_MM'])} MM COP, "
         f"NPV = {sgn(ns_tea['NPV_MM'])} MM COP, MIRR = {ns_tea['MIRR_pct']:.2f}%, processing "
         f"{fmt_int(ns_pr['fruta_t'])} t/yr of fruit and {fmt_int(ns_pr['hojas_t'])} t/yr of leaves "
-        f"(total wet biomass {fmt_int(ns_pr['fruta_t'] + ns_pr['hojas_t'])} t/yr; net GWP = "
+        f"(total wet biomass {fmt_int(ns_pr['fruta_t'] + ns_pr['hojas_t'])} t/yr; net GWP against the corrected "
+        f"baseline, which credits only reject fruit = "
         f"{sgn(ns_pr['gwp_net_t'], 0)} t CO2e/yr, or {ns_pr['gwp_net_t']/(ns_pr['fruta_t']+ns_pr['hojas_t'])*1000:+.1f} "
         f"kg CO2e/t total biomass). Stage-2 dynamic ZNI upgrades on this Base Case (+{up2_ns['d_fci_total_MM']:.1f} "
         f"MM FCI for UPS/ATS <= 30 s and 7.5 °C chiller plus holiday shifts) yield Stage-2 Base NPV = "
@@ -1818,9 +1869,15 @@ def evolve_thesis():
     )
     ins.insert_p(
         p_ch6,
-        f"H3 (Table 5.12.7, Figure 5.24b). The economic optimum of the base case is already net negative on the "
-        f"MILP basis ({sgn(_h3['g0'], 0)} t CO2e/yr against the decomposing baseline); the minimum-GWP design "
-        f"reaches {sgn(_h3['gmin'], 0)} t CO2e/yr. The marginal abatement cost of each segment of the front, "
+        f"H3 (Table 5.12.7, Figure 5.24b). The front was computed with the earlier baseline, which credited "
+        f"every tonne of fruit bought; on it the economic optimum of the base case was net negative "
+        f"({sgn(_h3['g0'], 0)} t CO2e/yr) and the minimum-GWP design, which buys all the fruit and leaves of "
+        f"Chocó, reached {sgn(_h3['gmin'], 0)} t CO2e/yr. Re-scored with the corrected baseline (reject fruit "
+        f"and leaves only), the same designs give {sgn(_h3['g0_corr'], 0)} and {sgn(_h3['gmin_corr'], 0)} t "
+        f"CO2e/yr (last column of Table 5.12.7): the economic optimum becomes a net emitter, and part of the "
+        f"earlier abatement came from crediting fresh-market fruit. "
+        f"{PENDING_MARK}: margin–net GWP front re-optimized with the corrected baseline; the segment costs below "
+        f"come from the earlier front⟧ The marginal abatement cost of each segment of the earlier front, "
         f"from the MILP margin, with the bounds given by the incumbents and dual bounds of the solves, is "
         f"{_seg_txt}. The three intermediate epsilon solves stopped at the time limit with gaps of "
         f"{min(r['gap_pct'] for r in _h3['front'] if 0 < r['frac'] < 1):.0f}–"
@@ -1829,8 +1886,9 @@ def evolve_thesis():
         f"bound on the margin does not exclude a lower cost. "
         f"That threshold was stated in Chapter 1 as Colombia's social carbon price, but no official source for "
         f"the figure was found; it is kept as an assumption [S], and the segment costs above let the reader apply "
-        f"any other price. H3: {HT.lc(_h3['verdict'])}. Table 5.12.8 shows that the sign of the net GWP of the "
-        f"base design depends on the field-decomposition counterfactual.",
+        f"any other price. H3: {HT.lc(_h3['verdict'])}. Table 5.12.8 shows how the net GWP of the base design "
+        f"depends on the field-decomposition counterfactual; with the corrected baseline it is positive under "
+        f"every counterfactual tested.",
         style="Normal",
     )
     ins.insert_figure(
@@ -1885,7 +1943,7 @@ def evolve_thesis():
     ins.insert_table(
         p_ch6,
         "Table 5.12.7. H3 Margin vs. Net GWP Front on the Primary Base Case (Epsilon Constraint, IPCC AR6 CH4 = 27.0)",
-        ["GWP Range Imposed", "Margin (MM/yr)", "MIP Gap", "FCI (MM)", "NPV (MM)", "Proc. GWP (t/yr)", "Avoided Base (t/yr)", "Net GWP (t/yr)"],
+        ["GWP Range Imposed", "Margin (MM/yr)", "MIP Gap", "FCI (MM)", "NPV (MM)", "Proc. GWP (t/yr)", "Avoided Base, earlier (t/yr)", "Net GWP, earlier (t/yr)", "Net GWP, corrected (t/yr)"],
         [
             [
                 f"{r['frac']*100:.0f}%" + (" (max. margin)" if r["frac"] == 0 else " (min. GWP)" if r["frac"] == 1 else ""),
@@ -1895,27 +1953,43 @@ def evolve_thesis():
                 fmt_num(r["NPV_MM"]),
                 fmt_num(r["gwp_proc_t"], 0),
                 fmt_num(r["gwp_base_t"], 0),
-                f"**{fmt_num(r['gwp_net_t'], 0)}**",
+                fmt_num(r["gwp_net_t"], 0),
+                f"**{fmt_num(r['gwp_net_corr_t'], 0)}**",
             ]
             for r in _h3["front"]
         ],
-        right_align_cols={1, 2, 3, 4, 5, 6, 7},
+        right_align_cols={1, 2, 3, 4, 5, 6, 7, 8},
     )
     ins.insert_table(
         p_ch6,
-        "Table 5.12.8. Net GWP of the Base Design Under Field-Decomposition and Open-Burning Counterfactuals",
-        ["Counterfactual Baseline Scenario", "EF (kg CO2e/t)", "Proc. GWP (t/yr)", "Avoided Credit (t/yr)", "Net GWP (t/yr)"],
+        "Table 5.12.8. Net GWP of the Base Design Under Field-Decomposition and Open-Burning Counterfactuals: Earlier Baseline (All Fruit Bought) and Corrected Baseline (Reject Fruit and Leaves Only)",
+        ["Counterfactual Baseline Scenario", "EF (kg CO2e/t)", "Proc. GWP (t/yr)", "Credit, earlier (t/yr)", "Net GWP, earlier (t/yr)", "Credit, corrected (t/yr)", "Net GWP, corrected (t/yr)"],
         [
             [
                 r["label"],
                 f"{r['ef_kg_t']:.1f}",
                 fmt_num(r["gwp_proc_t"], 0),
                 fmt_num(r["gwp_base_t"], 0),
-                f"**{fmt_num(r['gwp_net_t'], 0)}**",
+                fmt_num(r["gwp_net_t"], 0),
+                fmt_num(r["gwp_base_corr_t"], 0),
+                f"**{fmt_num(r['gwp_net_corr_t'], 0)}**",
             ]
             for r in _h3["decomp"]
         ],
-        right_align_cols={1, 2, 3, 4},
+        right_align_cols={1, 2, 3, 4, 5, 6},
+    )
+    _m9 = VA["M9_acv"]
+    ins.insert_p(
+        p_ch6,
+        f"The corrected baseline credits {fmt_num(_m9['base_corr_25_t'], 0)} t CO2e/yr of avoided decomposition "
+        f"for the {fmt_int(VA['M4_alcance']['rechazo_t']['piso_25'])} t of reject fruit the base case can draw "
+        f"on (25% post-harvest loss) and nothing for the "
+        f"{fmt_int(VA['M4_alcance']['fruta_comercial_t']['con_rechazo_25'])} t of fresh-market fruit. The base "
+        f"case then emits a net {sgn(_m9['net_corr_25_t'], 0)} t CO2e/yr ({sgn(_m9['kg_por_t_fruta']['net_corr_25'], 0)} "
+        f"kg per tonne of fruit); at 35% loss, {sgn(_m9['net_corr_35_t'], 0)} t; with no credit at all, its "
+        f"process GWP of {fmt_num(_m9['gwp_proc_t'], 0)} t. The plant design does not change, because the MILP "
+        f"maximizes margin and the baseline enters only the net GWP.",
+        style="Normal",
     )
 
     # --- 5.12.6 Stochastic Programming, Conditional LHS, PRCC, EVEI ---
@@ -2083,18 +2157,35 @@ def evolve_thesis():
         f"and acetification as dominant electricity consumers. Under Heinzle et al. (2006) territorial "
         f"accounting, the plant generates ~17–21 permanent direct jobs and retains "
         f"{fmt_num(soc_c['value_retained_MM'])} MM COP/yr in Riosucio and Carmen del Darién. "
-        f"Evaluating public-investment viability in MGA_FaseII_v15.xlsx at Colombia's official 9.0% real "
-        f"Social Discount Rate (Resolución DNP 1092 de 2022) with DNP (2023) shadow price ratios, "
-        f"reclassifying departmental liquor excise ({fmt_num(mga_b['excise_transfer_MM'])} MM COP/yr) as "
-        f"a fiscal transfer to Chocó, and deducting net GHG emissions as an explicit social cost "
-        f"({fmt_num(mga_b['carbon_ext_MM'])} MM COP/yr on the Base Case; {fmt_num(mga_s['carbon_ext_MM'])} "
-        f"MM COP/yr on Exploratory Specialties) yields strong economic-social returns even without "
-        f"specialties: Primary Commodity Base Case VPNS = {sgn(mga_b['vpns_MM'])} MM COP, "
-        f"TIRS = {mga_b['tirs_pct']:.2f}%, RBC = {mga_b['rbc']:.2f}x (>> 9% DNP hurdle). Under the "
-        f"Exploratory Specialties scenario, upper-bound VPNS reaches {sgn(mga_s['vpns_MM'])} MM COP "
-        f"(TIRS = {mga_s['tirs_pct']:.2f}%, explicitly flagged as contingent on unvalidated [S] gourmet "
-        f"prices). Public SGR / Obras por Impuestos co-financing is thus justified on the Base Case alone "
-        f"to de-risk public-good ZNI infrastructure (fluvial pier, off-grid backup, and WP1–WP8 validation).",
+        f"The hot-spot rows of Table 5.12.14 describe the exploratory specialties portfolio, not the base "
+        f"case. "
+        f"{PENDING_MARK}: section hot-spot decomposition of the primary base case⟧ "
+        f"The social appraisal of the base case follows Section 4.8.3 and is built as a bridge from the private "
+        f"NPV (Table 5.12.14b), with the source of every accounting price ratio in Table 5.12.14c. Starting from "
+        f"the private NPV of {sgn(m10['pasos'][0]['NPV_MM'])} MM COP, which the bridge reproduces exactly, "
+        f"removing income tax ({sgn(m10['pasos'][1]['delta_MM'])}) and local property taxes "
+        f"({sgn(m10['pasos'][2]['delta_MM'])}) as transfers and discounting at 9% "
+        f"({sgn(m10['pasos'][3]['delta_MM'])}) account for most of the difference; accounting prices for "
+        f"capital, labour and inputs add {sgn(m10['pasos'][4]['delta_MM'] + m10['pasos'][5]['delta_MM'] + m10['pasos'][6]['delta_MM'])} "
+        f"MM COP, and the net emissions of {sgn(ns_pr['gwp_net_t'], 0)} t CO2e/yr cost "
+        f"{sgn(m10['pasos'][7]['delta_MM'])} MM COP. With the excise kept as a cost, the base case has VPNS = "
+        f"{sgn(mga_b['vpns_MM'])} MM COP, TIRS = {mga_b['tirs_pct']:.2f}% and RBC = {mga_b['rbc']:.2f}. "
+        f"Treating the excise of {fmt_num(mga_b['excise_transfer_MM'])} MM COP/yr as a transfer, as earlier "
+        f"versions did, would add {sgn(m10['pasos'][8]['delta_MM'])} MM COP (VPNS = "
+        f"{sgn(mga_b['vpns_transfer_MM'])} MM COP); that gain is the tax on the wine, not a benefit of the "
+        f"plant. The earlier appraisal reported {sgn(mga_b['vpns_v3_MM'])} MM COP with uniform ratios that had "
+        f"no traceable source (0.82, 0.60, 0.85 and 0.95), a different investment timing, no working capital, "
+        f"an excise estimated as 68% of the excise-and-packaging item and the earlier LCA baseline. Valuing the "
+        f"wine at its import ratio (0.643) lowers the VPNS to "
+        f"{sgn(next(v for v in m10['variantes'] if 'import RPC' in v['variant'])['NPV_MM'])} MM COP, and the "
+        f"carbon price moves it between "
+        f"{sgn(next(v for v in m10['variantes'] if 'carbon at 500' in v['variant'])['NPV_MM'])} MM COP at "
+        f"500,000 COP/t and {sgn(next(v for v in m10['variantes'] if 'carbon at 0 ' in v['variant'])['NPV_MM'])} "
+        f"MM COP without it. The base case passes the "
+        f"9% hurdle under every variant, so public SGR / Obras por Impuestos co-financing of public-good ZNI "
+        f"infrastructure (fluvial pier, off-grid backup, WP1–WP8 validation) can rest on the base case alone. "
+        f"The exploratory specialties VPNS ({sgn(mga_s['vpns_MM'])} MM COP) still uses the earlier method. "
+        f"{PENDING_MARK}: social bridge of the exploratory specialties scenario⟧",
         style="Normal",
     )
     ins.insert_figure(
@@ -2104,8 +2195,8 @@ def evolve_thesis():
     )
     ins.insert_table(
         p_ch6,
-        "Table 5.12.14. Stage-3 Plant Section Hot-Spot Diagnosis and DNP MGA Phase II Social Appraisal Summary (9% Official SDR) " + f"{PENDING_MARK}: exploratory part computed with the earlier excise of 5,065 COP/bottle; re-run with Eq. 3.34⟧",
-        ["Plant Section / MGA Case", "CAPEX / Econ. FCI", "Power / Carbon Cost", "Revenue / VPNS (9%)", "Hot-Spot / TIRS & RBC"],
+        "Table 5.12.14. Stage-3 Plant Section Hot-Spot Diagnosis of the Exploratory Specialties Portfolio (Not the Base Case) " + f"{PENDING_MARK}: computed with the earlier excise of 5,065 COP/bottle; re-run with Eq. 3.34⟧",
+        ["Plant Section (Exploratory Portfolio)", "Annualized CAPEX", "Electricity", "Revenue", "Hot-Spot"],
         [
             [
                 s,
@@ -2115,11 +2206,35 @@ def evolve_thesis():
                 "**YES**" if v["is_hotspot"] else "No",
             ]
             for s, v in j_all["hotspots_central_v15"].items()
-        ] + [
-            ["**DNP MGA (9% SDR): Primary Base Case (No Spec.)**", f"{fmt_num(mga_b['fci_econ_MM'])} MM", f"{fmt_num(mga_b['carbon_ext_MM'])} MM/yr", f"**{sgn(mga_b['vpns_MM'])} MM**", f"**TIRS {mga_b['tirs_pct']:.1f}% | RBC {mga_b['rbc']:.2f}x**"],
-            ["DNP MGA (9% SDR): Exploratory Specialties [S]", f"{fmt_num(mga_s['fci_econ_MM'])} MM", f"{fmt_num(mga_s['carbon_ext_MM'])} MM/yr", f"{sgn(mga_s['vpns_MM'])} MM", f"TIRS {mga_s['tirs_pct']:.1f}% | RBC {mga_s['rbc']:.2f}x"],
         ],
         right_align_cols={1, 2, 3, 4},
+    )
+    ins.insert_table(
+        p_ch6,
+        "Table 5.12.14b. Bridge from the Private NPV to the Social NPV of the Primary Base Case (Each Step Changes One Item; MM COP)",
+        ["Step", "NPV (MM COP)", "Change (MM COP)", "IRR (%)", "Basis"],
+        [
+            [s["step"], fmt_num(s["NPV_MM"]), sgn(s["delta_MM"]) if i else "—", f"{s['IRR_pct']:.2f}", s["note"]]
+            for i, s in enumerate(m10["pasos"])
+        ] + [
+            [f"**{v['variant']}**" if v["variant"].startswith("Bridge, excise kept") else v["variant"],
+             fmt_num(v["NPV_MM"]), "", f"{v['IRR_pct']:.2f}", f"RBC {v['RBC']:.2f}"]
+            for v in m10["variantes"]
+        ],
+        right_align_cols={1, 2, 3},
+    )
+    ins.insert_table(
+        p_ch6,
+        "Table 5.12.14c. Accounting Price Ratios (RPC) Used in the Social Bridge and Their Sources",
+        ["Item", "RPC", "Source"],
+        [
+            [k.replace("_", " "), f"{v['valor']:.3f}", v["fuente"]]
+            for k, v in m10["rpc"].items()
+        ] + [
+            ["Social discount rate", "9% real", "Resolución DNP 1092 de 2022, Art. 1"],
+            ["Shadow carbon price", "250,000 COP/t", "Assumption [S]; no official DNP value found"],
+        ],
+        right_align_cols={1},
     )
 
     # --- 5.12.9 Structural Stress Tests (Fixed-Reinvestment 10% MIRR + Standard IRR!) ---
@@ -2200,12 +2315,12 @@ def evolve_thesis():
         ["WP", "Work Package", "Months", "Experimental / Engineering Protocol", "Quantitative Go / No-Go FID Gate"],
         [
             ["**WP1**", "Feedstock & MRL Audit", "M1–M3", "Stratified 4-quarter Bajo Atrato sampling of local cultivars (tabugana and la chocoana); HPLC sugars & agrochemical MRL screen", "Fruit sugar >= 115 g/L; crown PCI_ar >= 1,800 MJ/t; fruit, peel and core residues < INVIMA MRL"],
-            ["**WP2**", "Core Bromelain & Nutraceutical Powder", "M2–M5", "Core-juice bromelain extraction (1.5–4.5 kg/t range) and spray-dried powder trials; moisture, activity and stability over 180 d", "Core bromelain >= 3 kg/t and powder meets NTC/INVIMA food specs (else drop the core module)"],
+            ["**WP2**", "Fruit-Must Wine & Peel-Juice Vinegar Fermentation", "M2–M5", "2^3 factorial (yeast dose x DAP x temperature) on Chocó pulp must in 5 L bioreactors with ethanol, residual sugar and biomass time courses; 5 L acetator runs on diverted wine and peel juice, behind 369 m³/yr of bottled wine and 3,000 m³/yr of bulk vinegar", "Wine meets NTC/INVIMA specs for bottled wine; vinegar >= 4.00% w/v AcOH (NTC 2188) at the design panela dose"],
             ["**WP3**", "Green Carrageenan Bromelain", "M3–M6", "CCD (pH x kappa-carrageenan x T); Kjeldahl TN & CDU activity assay", "Active protein >= 2.2 g/L & >= 1,200 GDU/g (else defer Optional Module B)"],
             ["**WP4**", "W1 Vacuum Dealcoholization", "M4–M7", "Vacuum rectification (45 °C / 80 mbar) + GC-MS + sensory panel (exploratory scenario)", "Residual EtOH < 0.50% v/v verified & hedonic score >= 7/9"],
             ["**WP5**", "V1 Glaze & V2/V3 FSC Oak", "M5–M8", "Culinary formulation map (NTC 2188 4.00% AcOH); 30-d FSC/FDA oak (Q. petraea/Q. alba) + 0.5% own fiber", "4.00% w/v AcOH compliance & 180-d zero phase separation"],
             ["**WP6**", "Pilot ZNI Thermal & Anoxic Test", "M6–M9", "500 L acetator 5–60 s aeration-cut test + 7.5 °C glycol cooling loop (calibrating 6-ODE/7-ODE)", "ATS transfer <= 15 s; full productivity recovery after 15 s cut"],
-            ["**WP7**", "INVIMA & DIAN Tariff Ruling", "M7–M11", "INVIMA food-safety/labeling dossier (pineapple vinegar, nutraceutical powder) + binding written DIAN ruling on W1/V1/V2-V3", "INVIMA sanitary pathway cleared & official DIAN tariff ruling obtained"],
+            ["**WP7**", "INVIMA Sanitary Registry & Wine Excise (Law 1816)", "M7–M11", "INVIMA registration and labeling dossiers for bottled pineapple wine, bulk pineapple vinegar, peel flour and bromelain; excise registration with the Chocó departmental tax office (Law 1816/2016, arts. 19–20); binding written DIAN ruling on W1/V1/V2-V3 only if the exploratory specialties are pursued", "INVIMA registrations granted & excise confirmed at <= 4,220 COP/bottle (Eq. 3.34), else the base case re-run at the confirmed rate"],
             ["**WP8**", "Market Off-Take, Freight & EPC", "M10–M12", "Regional fruit-purchase contracts, bulk vinegar freight/off-take MoUs, licensed SuperPro run, ±15% EPC quotes, MGA Phase III filing", "Fruit contracts cover the base intake; Base NPV > 0 under contracted freight; >= 60% off-take MoUs -> GO FID"],
         ],
     )
@@ -2263,9 +2378,15 @@ def evolve_thesis():
         f"(TEA_v15_Central_NoSpec.xlsx for the Primary Base Case, TEA_v15_Central_Certified.xlsx for "
         f"Exploratory Specialties, and TEA_v15_ScaleB_Full.xlsx; all TRM = 4,150, 0 formula errors via "
         f"LibreOffice headless recalculation) alongside the DNP MGA Web Phase II workbook "
-        f"(results/v15/MGA_FaseII_v15.xlsx at Colombia's official 9.0% real SDR: Base Case VPNS = "
-        f"{sgn(mga_b['vpns_MM'])} MM COP, TIRS = {mga_b['tirs_pct']:.2f}%; Exploratory Scenario "
-        f"VPNS = {sgn(mga_s['vpns_MM'])} MM COP).",
+        f"(results/v15/MGA_FaseII_v15.xlsx, built by v15_integracion/generar_mga_caso_base.py). The MGA workbook "
+        f"covers the base case only: its financial sheet repeats the private TEA (NPV = {sgn(c_ns['tea']['NPV_MM'])} MM COP), "
+        f"and its economic and social sheet holds the private-to-social bridge of Table 5.12.14b with the DNP accounting "
+        f"price ratios and sources of Table 5.12.14c, at the official 9.0% real SDR (VPNS = {sgn(mga_b['vpns_MM'])} MM COP, "
+        f"TIRS = {mga_b['tirs_pct']:.2f}%, RBC = {mga_b['rbc']:.2f} with the excise kept as a social cost; "
+        f"{sgn(mga_b['vpns_transfer_MM'])} MM COP with the excise as a transfer). Its territorial sheet reports the regional "
+        f"fruit purchase of Section 2.1.2. The earlier version of the workbook (uniform ratios, Base Case VPNS = "
+        f"{sgn(mga_b['vpns_v3_MM'])} MM COP, Exploratory Scenario VPNS = {sgn(mga_s['vpns_MM'])} MM COP) is superseded; "
+        f"the social appraisal of the exploratory scenario remains pending (Section 5.12.8).",
         style="Normal",
         bold_prefix="Unified Live-Formula TEA & DNP MGA Phase II (9% SDR) Workbooks. ",
     )
@@ -2316,6 +2437,7 @@ def evolve_thesis():
         "Every number reproduces via: datos.py check -> unittest tests_v64 -> "
         "test_v15_gate1.py -> run_v15_campaign.py -> run_reviewer2_hardening.py -> "
         "run_revisor2_v4_campaign.py -> generar_paquetes_transferencia_v15.py -> run_reformulacion_v15.py -> "
+        "puente_social_acv.py -> generar_mga_caso_base.py -> "
         "generar_figuras_v15_en.py -> generar_fig_trazabilidad_en.py -> evolucionar_tesis_v3_completa.py."
     )
 
@@ -2337,6 +2459,8 @@ def evolve_thesis():
 
     print("12b. Aligning Sections 5.1–5.11 and Chapter 6 with the primary base case...", flush=True)
     pending_items = rewrite_chapters_5_6(doc, ins, db)
+    print("12c. Jury observations M4, M9, M10 (scope, LCA baseline, social bridge)...", flush=True)
+    print(f"    {len(CJ.aplicar(doc, ins, db))} paragraphs and tables rewritten.", flush=True)
     print(f"    {len(pending_items)} base-case analyses marked as pending in the text.", flush=True)
 
     print(f"13. Saving unified hardened dissertation to {OUT_DOCX}...", flush=True)

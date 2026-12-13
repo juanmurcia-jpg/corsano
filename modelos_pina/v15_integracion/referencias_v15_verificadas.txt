@@ -48,7 +48,6 @@ Decree 1650 of 2017 (Colombia). Designation of the municipalities most affected 
 Decree 957 of 2019 (Colombia). Classification of companies by size according to ordinary revenue.
 Del Fresno, J. M., Cardona, M., Ossorio, P., Loira, I., Escott, C., & Morata, A. (2022). White must extraction methods. In A. Morata (Ed.), White wine technology (pp. 39–48), Academic Press. https://doi.org/10.1016/B978-0-12-823497-6.00013-2
 Departamento Nacional de Planeación (DNP). (2022). Resolución 1092 de 2022: Por la cual se adopta la Tasa Social de Descuento (9% efectiva anual real) como parámetro para la evaluación de proyectos de inversión del sector público. Diario Oficial, Bogotá, Colombia.
-Departamento Nacional de Planeación (DNP). (2023). Documento Conceptual de la Metodología General Ajustada (MGA Web) y Razones Precio-Cuenta (RPC) para la Evaluación Económica y Social de Proyectos de Inversión Pública en Colombia. DNP.
 DIAN (2025). Resolution 000238: value of the tax unit (UVT) for 2026.
 DIAN (2026). Oficio 4031 of 2026: VAT of 5 % on wines after the suspension of Decree 1474 of 2025.
 Ebrahimi, M. (2026). Industrial production of vinegar: A biotechnological perspective. In Biological Processes in the Food Industry, ch. 12. Elsevier. https://doi.org/10.1016/B978-0-12-819533-8.00015-4 (cites Justin et al., 2009; Tanamool et al., 2020; Yılmaz et al., 2018)
@@ -76,6 +75,7 @@ Haghighat Mamaghani, A., Escandon, S. A. A., Najafi, B., Shirazi, A., & Rinaldi,
 Haimes, Y. Y., Lasdon, L. S., & Wismer, D. A. (1971). On a bicriterion formulation of the problems of integrated system identification and system optimization. IEEE Transactions on Systems, Man, and Cybernetics, 1(3), 296–297.
 Halemane, K. P., & Grossmann, I. E. (1983). Optimal process design under uncertainty. AIChE Journal, 29(3), 425–433.
 Heinzle, E., Biwer, A. P., & Cooney, C. L. (2006). Development of Sustainable Bioprocesses: Modeling and Assessment. Wiley.
+Hernández, G., Matamoros, J. C., & Sánchez, J. (2019). Actualización de la estimación de los indicadores Razón Precio–Cuenta (RPC). Archivos de Economía 497. Departamento Nacional de Planeación, Bogotá, Colombia.
 Homayoonfal, M., Malekjani, N., Jafari, S. M., & Kharazmi, M. S. (2022). Optimization of spray drying process parameters for the food bioactive ingredients. Critical Reviews in Food Science and Nutrition. https://doi.org/10.1080/10408398.2022.2156976
 Hossain, M. F. (2016). World pineapple production: An overview. African Journal of Food, Agriculture, Nutrition and Development, 16(4), 11443–11456. https://doi.org/10.18697/ajfand.76.15620
 Hosseini, S. A., & Shah, N. (2011). Multi-scale process and supply chain modelling: From lignocellulosic feedstock to process and products. Interface Focus, 1(2), 255–262. https://doi.org/10.1098/rsfs.2010.0013
@@ -123,6 +123,7 @@ Marler, R. T., & Arora, J. S. (2010). The weighted sum method for multi-objectiv
 Maroulis, Z. B., & Saravacos, G. D. (2003). Food Process Design. Marcel Dekker.
 Martín, M., Taifouris, M., & Galán, G. (2023). Lignocellulosic biorefineries: A multiscale approach for resource exploitation. Bioresource Technology, 385, 129397. https://doi.org/10.1016/j.biortech.2023.129397
 Martínez, J. D., Mahkamov, K., Andrade, R. V., & Silva Lora, E. E. (2012). Syngas production in downdraft biomass gasifiers and its application using internal combustion engines. Renewable Energy, 38(1), 1–19. https://doi.org/10.1016/j.renene.2011.07.035
+Matamoros, J. C., Lamprea, H., & Hernández, G. (2019). Estimación del precio–cuenta de la mano de obra. Archivos de Economía 498. Departamento Nacional de Planeación, Bogotá, Colombia.
 Mavrotas, G. (2009). Effective implementation of the epsilon-constraint method in multi-objective mathematical programming problems. Applied Mathematics and Computation, 213(2), 455–465. https://doi.org/10.1016/j.amc.2009.03.037
 McKay, M. D., Beckman, R. J., & Conover, W. J. (1979). A comparison of three methods for selecting values of input variables in the analysis of output from a computer code. Technometrics, 21(2), 239–245.
 Meyer, C. A., & Floudas, C. A. (2006). Global optimization of a combinatorially complex generalized pooling problem. AIChE Journal, 52(3), 1027–1037. https://doi.org/10.1002/aic.10717

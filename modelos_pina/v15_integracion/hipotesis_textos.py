@@ -143,8 +143,21 @@ def build(db):
         else:
             v = (f"Not resolved (the bounds place the first segment between {f1['mac_lo_COP_t']:,.0f} and "
                  f"{f1['mac_hi_COP_t']:,.0f} COP/t)" if f1 else "Not resolved")
+        decomp = H3["decomp_sensitivity"]
+        g0_corr = gmin_corr = None
+        VA = db.get("V_alcance_acv_social")
+        if VA:      # observación M9 del jurado: línea base con solo fruta de rechazo y hojas, mismos diseños
+            m9 = VA["M9_acv"]
+            byf = {round(r["frac"], 3): r for r in m9["h3_front_repuntuado"]}
+            fr = [dict(r, gwp_base_corr_t=byf[round(r["frac"], 3)]["gwp_base_corr_t"],
+                       gwp_net_corr_t=byf[round(r["frac"], 3)]["gwp_net_corr_t"]) for r in fr]
+            byl = {r["label"]: r for r in m9["decomp_sensibilidad"]}
+            decomp = [dict(r, gwp_base_corr_t=byl[r["label"]]["gwp_base_corr_t"],
+                           gwp_net_corr_t=byl[r["label"]]["gwp_net_corr_t"]) for r in decomp]
+            g0_corr, gmin_corr = fr[0]["gwp_net_corr_t"], fr[-1]["gwp_net_corr_t"]
         out["h3"] = dict(front=fr, segs=res_segs, run_t=run_t, g0=g0, gmin=gmin, verdict=v,
-                         decomp=H3["decomp_sensitivity"], first=res_segs[0] if res_segs else None)
+                         decomp=decomp, first=res_segs[0] if res_segs else None,
+                         g0_corr=g0_corr, gmin_corr=gmin_corr)
 
     # ---------------- H4
     H4 = U.get("H4")
