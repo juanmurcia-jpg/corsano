@@ -8,7 +8,8 @@ puente_social_acv.py (bloque V_alcance_acv_social de cifras_v15.json):
   1. Evaluacion_Financiera        TEA privado del caso base (WACC real 10 %).
   2. Evaluacion_Economica_Social  Puente paso a paso, variantes y precios cuenta del DNP con su fuente.
   3. Impacto_Territorial          Compra regional de fruta (M4) y empleo del caso base.
-  4. DoE_WP1_WP8_GoNoGo           Hoja de ruta experimental (sin cambios respecto a la versión anterior).
+  4. DoE_WP1_WP8_GoNoGo           Hoja de ruta experimental; WP2 y WP7 ajustados al caso base (vino en botella,
+                                  vinagre de vino y de jugo de cáscara, impuesto de la Ley 1816 corregido).
 
 No resuelve ningún modelo: solo lee cifras_v15.json. Correr desde modelos_pina:
     python3 v15_integracion/generar_mga_caso_base.py
@@ -72,12 +73,12 @@ RPC_ES = {
 DOE_ROWS = [
     ('WP', 'Work Package', 'Months', 'Experimental Design (DoE)', 'Key Parameter Validated', 'Go / No-Go Criterion'),
     ('WP1', 'Whole-Plant Feedstock & Residue Characterization', 'M1–M3', 'Stratified 4-quarter sampling (Chocó tabugana & la chocoana cultivars + pesticide residue screen)', 'Fruit 45/30/10/15%, sugar titer (resolving 158.8 g/L), leaf density (t/ha), crown LHV_ar', 'Fermentable sugar >= 115 g/L; pesticide residues < MRL; crown LHV_ar >= 1,800 MJ/t'),
-    ('WP2', 'Whole-Plant Leaf-Juice Fermentation & Safety', 'M2–M5', '2^3 factorial (pasteurization x K. marxianus x DAP) in 5 L bioreactors + food-safety screen', 'Actual leaf-juice EtOH yield (6.5 vs 11.1 vs 20.7 kg/t) & INVIMA food-grade eligibility', 'Confirmed yield >= 11.1 kg/t & zero agrochemical carryover'),
+    ('WP2', 'Fruit-Must Wine & Peel-Juice Vinegar Fermentation', 'M2–M5', '2^3 factorial (yeast dose x DAP x temperature) on Chocó pulp must in 5 L bioreactors with ethanol, residual sugar and biomass time courses; 5 L acetator runs on diverted wine and peel juice', 'Must-to-wine ethanol yield and kinetics behind 369 m³/yr of bottled wine; acetic yield of diverted wine and peel juice behind 3,000 m³/yr of bulk vinegar', 'Wine meets NTC/INVIMA specs for bottled wine; vinegar >= 4.00% w/v AcOH (NTC 2188) at the design panela dose'),
     ('WP3', 'Green Carrageenan Bromelain Recovery (Option B)', 'M3–M6', 'CCD (pH 4.0-5.5 x carrageenan 0.15-0.35% x T 4-15 C); Kjeldahl TN + CDU activity', 'Active protein (1.32 vs 3.00 g/L) & SD retention (>=85%)', 'Active protein >= 2.2 g/L & >= 1,200 GDU/g (else defer Option B)'),
     ('WP4', 'W1 Vacuum Dealcoholization (<0.5% v/v)', 'M4–M7', 'Vacuum rectification trials (40-50 C, 60-100 mbar) + GC-MS aroma + consumer market test', 'Residual EtOH < 0.45% v/v; yield >= 92%; verified commercial price', 'EtOH < 0.50% & confirmed off-take price/volume'),
     ('WP5', 'V1 Balsamic Formulation & V2/V3 Certified Oak', 'M5–M8', 'Culinary syrup Brix/acidity map; 30-d FSC/FDA toasted oak (Q. petraea/Q. alba) + 0.5% own fiber', 'NTC 2188 4.00% AcOH floor; 180-d suspension stability', 'Zero phase separation & NTC 2188 microbiological compliance'),
     ('WP6', 'Pilot ZNI Thermal & Aeration-Cut Audit', 'M6–M9', '500 L acetator controlled 5-60 s air-cut + 7.5 C glycol loop test (benchmark vs Emde 2017)', '6-ODE mortality/productivity curve & HL/HG >= 1.25', 'ATS transfer <= 15 s; full productivity recovery after 15 s cut'),
-    ('WP7', 'INVIMA Sanitary Registry & DIAN Tariff Ruling', 'M7–M11', 'INVIMA dossiers (incl. leaf-juice vinegar identity & panela labeling) + binding DIAN ruling', 'Written tariff classification for W1 (<0.5%) & specialty vinegars', 'Official DIAN ruling confirming 0% liquor excise & INVIMA approval'),
+    ('WP7', 'INVIMA Sanitary Registry & Wine Excise (Law 1816)', 'M7–M11', 'INVIMA registration and labeling dossiers for bottled pineapple wine, bulk pineapple vinegar, peel flour and bromelain; excise registration with the Chocó departmental tax office (Law 1816/2016, arts. 19–20)', 'Excise per bottle under the departmental ordinance in force vs. 4,220 COP/bottle of Eq. 3.34; registration route, time and cost per product', 'INVIMA registrations granted & excise confirmed at <= 4,220 COP/bottle (else re-run the base case at the confirmed rate); a DIAN ruling is needed only for exploratory specialties'),
     ('WP8', 'Atrato Siting, EPC Quotes & Financial Close', 'M10–M12', 'Atrato river bathymetry/flood hydrology, vendor EPC quotes (+/-15%), MGA Phase III, off-take MoUs', 'Updated FCI, bulk-vinegar freight & >=60% contracted demand', 'Base-case NPV > 0 & verified demand -> GO Phase 2 (2027-2030 build)'),
 ]
 
@@ -255,7 +256,7 @@ def build(db, path=MGA_PATH):
     for col, w in (("A", 50), ("B", 16), ("C", 14), ("D", 62)):
         ws3.column_dimensions[col].width = w
 
-    # ---------------------------------------------------------------- 4. DoE (sin cambios)
+    # ---------------------------------------------------------------- 4. DoE (WP2 y WP7 del caso base)
     ws4 = wb.create_sheet("DoE_WP1_WP8_GoNoGo")
     ws4["A1"] = "Phase 1 (12-Month Pre-FID) Experimental Validation Roadmap (DoE WP1–WP8) & Go/No-Go Gates"
     ws4["A1"].font = H1
