@@ -993,7 +993,7 @@ def evolve_thesis():
         elif "the departmental excise rate of Chocó and the texts of Decree 1474" in p.text:
             p.text = p.text.replace(
                 "the departmental excise rate of Chocó and the texts of Decree 1474 of 2025 and the 2026 fiscal bill.",
-                "the current Chocó departmental excise ordinance, binding written DIAN tariff classification for exploratory specialties (WP7), and INVIMA sanitary/MRL clearance for the nutraceutical powder and other food ingredients (WP1–WP2).",
+                "the current Chocó departmental excise ordinance, binding written DIAN tariff classification for exploratory specialties (WP7), INVIMA sanitary registration of the wine, vinegar, peel flour and bromelain (WP7), and residue (MRL) screening of the fruit (WP1).",
             )
         elif "Papaioannou, E. H., et al. (2022)." in p.text:
             p.text = (
@@ -2315,12 +2315,12 @@ def evolve_thesis():
         ["WP", "Work Package", "Months", "Experimental / Engineering Protocol", "Quantitative Go / No-Go FID Gate"],
         [
             ["**WP1**", "Feedstock & MRL Audit", "M1–M3", "Stratified 4-quarter Bajo Atrato sampling of local cultivars (tabugana and la chocoana); HPLC sugars & agrochemical MRL screen", "Fruit sugar >= 115 g/L; crown PCI_ar >= 1,800 MJ/t; fruit, peel and core residues < INVIMA MRL"],
-            ["**WP2**", "Core Bromelain & Nutraceutical Powder", "M2–M5", "Core-juice bromelain extraction (1.5–4.5 kg/t range) and spray-dried powder trials; moisture, activity and stability over 180 d", "Core bromelain >= 3 kg/t and powder meets NTC/INVIMA food specs (else drop the core module)"],
+            ["**WP2**", "Fruit-Must Wine & Peel-Juice Vinegar Fermentation", "M2–M5", "2^3 factorial (yeast dose x DAP x temperature) on Chocó pulp must in 5 L bioreactors with ethanol, residual sugar and biomass time courses; 5 L acetator runs on diverted wine and peel juice, behind 369 m³/yr of bottled wine and 3,000 m³/yr of bulk vinegar", "Wine meets NTC/INVIMA specs for bottled wine; vinegar >= 4.00% w/v AcOH (NTC 2188) at the design panela dose"],
             ["**WP3**", "Green Carrageenan Bromelain", "M3–M6", "CCD (pH x kappa-carrageenan x T); Kjeldahl TN & CDU activity assay", "Active protein >= 2.2 g/L & >= 1,200 GDU/g (else defer Optional Module B)"],
             ["**WP4**", "W1 Vacuum Dealcoholization", "M4–M7", "Vacuum rectification (45 °C / 80 mbar) + GC-MS + sensory panel (exploratory scenario)", "Residual EtOH < 0.50% v/v verified & hedonic score >= 7/9"],
             ["**WP5**", "V1 Glaze & V2/V3 FSC Oak", "M5–M8", "Culinary formulation map (NTC 2188 4.00% AcOH); 30-d FSC/FDA oak (Q. petraea/Q. alba) + 0.5% own fiber", "4.00% w/v AcOH compliance & 180-d zero phase separation"],
             ["**WP6**", "Pilot ZNI Thermal & Anoxic Test", "M6–M9", "500 L acetator 5–60 s aeration-cut test + 7.5 °C glycol cooling loop (calibrating 6-ODE/7-ODE)", "ATS transfer <= 15 s; full productivity recovery after 15 s cut"],
-            ["**WP7**", "INVIMA & DIAN Tariff Ruling", "M7–M11", "INVIMA food-safety/labeling dossier (pineapple vinegar, nutraceutical powder) + binding written DIAN ruling on W1/V1/V2-V3", "INVIMA sanitary pathway cleared & official DIAN tariff ruling obtained"],
+            ["**WP7**", "INVIMA Sanitary Registry & Wine Excise (Law 1816)", "M7–M11", "INVIMA registration and labeling dossiers for bottled pineapple wine, bulk pineapple vinegar, peel flour and bromelain; excise registration with the Chocó departmental tax office (Law 1816/2016, arts. 19–20); binding written DIAN ruling on W1/V1/V2-V3 only if the exploratory specialties are pursued", "INVIMA registrations granted & excise confirmed at <= 4,220 COP/bottle (Eq. 3.34), else the base case re-run at the confirmed rate"],
             ["**WP8**", "Market Off-Take, Freight & EPC", "M10–M12", "Regional fruit-purchase contracts, bulk vinegar freight/off-take MoUs, licensed SuperPro run, ±15% EPC quotes, MGA Phase III filing", "Fruit contracts cover the base intake; Base NPV > 0 under contracted freight; >= 60% off-take MoUs -> GO FID"],
         ],
     )
