@@ -287,6 +287,8 @@ class V15Config:
     objective: str = "margin"                     # 'margin', 'gwp', 'mcda'
     mcda: Optional[dict] = None
     decomp_factor: float = 189.9                  # kg CO2e/t wet (sensitivity 90 / 190 / 290)
+    credit_fruit_cap_t: Optional[float] = None    # M9: crédito de descomposición evitada solo hasta esta fruta (t/a,
+                                                  # rechazo 25 % de la oferta 2022); None = toda la fruta comprada (v3)
     K: int = 2                                    # Continuous periods per month
     fix: Optional[dict] = None                    # Fixed design dictionary
     allow: Optional[dict] = None                  # Restricted technology prefixes
@@ -1047,7 +1049,15 @@ def build_and_solve_v15(cfg: V15Config, hint: Optional[dict] = None, _return_raw
     tot_water = WATER_T_PER_T_FRUIT * tot_fe + WATER_T_PER_M3_VIN * tot_vin
     fossil_mj = tot_elec_net * 3.6 / ETA_GEN + tot_heat_glp / ETA_GLP
     gwp_proc_kg = quicksum(G_proc.values()) + EF_KWH * (aer_tot + enz_elec_expr) + EF_GLP_UTIL * enz_heat_expr
-    gwp_base_kg = cfg.decomp_factor * (tot_fe + tot_hh)
+    if cfg.credit_fruit_cap_t is not None:
+        # Línea base corregida (M9): solo la fruta de rechazo, hasta credit_fruit_cap_t, y las hojas se habrían
+        # descompuesto sin planta; la fruta comercial se habría comido. fe_cred = min(tot_fe, cap) por dos cotas
+        # superiores (exacto en cualquier óptimo que use el crédito, y el crédito nunca empeora el objetivo).
+        fe_cred = m.addVar(lb=0, ub=cfg.credit_fruit_cap_t, name="fe_cred")
+        m.addCons(fe_cred <= tot_fe)
+        gwp_base_kg = cfg.decomp_factor * (fe_cred + tot_hh)
+    else:
+        gwp_base_kg = cfg.decomp_factor * (tot_fe + tot_hh)
     gwp_net_kg = gwp_proc_kg - gwp_base_kg
 
     if cfg.fossil_max_gj is not None:

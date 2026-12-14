@@ -380,6 +380,31 @@ def evolve_thesis():
                         if r["cut_s"] in (5, 10, 15, 20, 30, 45))
     h_st2_ns = db["H_stage2_dynamic"].get("central_no_spec", h_st2_c)
     h_st2_sb = db["H_stage2_dynamic"]["scale_b_full_v15"]
+    W_mp = db.get("W_marcas_pendientes", {})              # closures of the pending marks (run_marcas_pendientes.py)
+    _gour = W_mp.get("gourmet")
+
+    def _gour_txt(g):
+        rr = [r for r in g["rows"] if r.get("feasible")]
+        z = next((r for r in rr if r["cap_m3"] == 0), rr[0])
+        pay = next((r for r in rr if r["cap_m3"] > 0 and r["ledger_margin_MM"] > z["dual_MM"]), None)
+        return (f"The sweep was re-solved with Eq. 3.34 on the exploratory superstructure (Table 5.12.9b), with "
+                f"gaps of {min(r['gap_pct'] for r in rr):.2f}–{max(r['gap_pct'] for r in rr):.2f} %. With no "
+                f"specialty sales the optimum has NPV {sgn(z['NPV_MM'])} MM COP; "
+                + ", ".join(f"{fmt_num(r['cap_m3'], 0)} m³ gives {sgn(r['NPV_MM'])}" for r in rr if r["cap_m3"] > 0)
+                + " MM COP. "
+                + (f"The specialties pay, beyond the gap of the zero-cap solve, from a cap of "
+                   f"{fmt_num(pay['cap_m3'], 0)} m³ per product per year. " if pay else
+                   "No cap tested lifts the margin above the dual bound of the zero-cap solve. ")
+                + "The specialty prices remain assumptions [S], so these caps state a market size to be verified "
+                "in WP6, not a market that has been measured.")
+    gs_b = W_mp["post"]["genset_base"]
+    gs_x = W_mp["post"]["genset_explo"]
+    hs_b = W_mp["post"]["hotspots_base"]
+    hs_b_v = next(v for k, v in hs_b.items() if k.startswith("Vinegar"))
+    hs_b_f = next(v for k, v in hs_b.items() if k.startswith("Front-end"))
+    sb_x = W_mp["post"]["social_bridge_explo"]
+    sb_x_rec = next(v for v in sb_x["variants"] if v["variant"].startswith("Bridge, excise kept"))
+    sb_x_trf = next(v for v in sb_x["variants"] if v["variant"].startswith("Bridge, excise as a transfer"))
     i_st = db["I_stochastic_mc_evei"]["two_stage_stochastic"]
     i_mc_v = db["I_stochastic_mc_evei"]["mc_certified_v15"]
     i_mc_n = db["I_stochastic_mc_evei"]["mc_no_spec"]
@@ -1418,7 +1443,7 @@ def evolve_thesis():
         p_ch4,
         "fig_v15_01_architecture_pfd.png",
         "Figure 3.8. Two-stage biorefinery modeling architecture coupling Stage-1 seasonal MILP and "
-        "Burk TEA reconciliation with Stage-2 dynamic ZNI operability (4/7/6-ODE + Python DES). " + f"{PENDING_MARK}: figure drawn with the earlier excise of 5,065 COP/bottle; redraw with Eq. 3.34⟧",
+        "Burk TEA reconciliation with Stage-2 dynamic ZNI operability (4/7/6-ODE + Python DES).",
     )
 
     # ------------------------------------------------------------------
@@ -1517,15 +1542,12 @@ def evolve_thesis():
     )
     ins.insert_p(
         p_ch6,
-        f"{PENDING_MARK}: the primary base case, its Monte Carlo, H1, freight and flexibility audits, the "
-        f"reformulation audit (Table 5.12.2), the fiscal regimes (Table 5.12.3), the bromelain phase map "
-        f"(Table 5.12.11), the DNP MGA base-case appraisal and the "
-        f"base-case stress rows of Table 5.12.14 were re-run with the corrected excise of Eq. 3.34 (4,220 "
-        f"COP/bottle), and H2–H4 and the two-stage program (Section 5.12.5, Table 5.12.9a) were re-run on the base "
-        f"case. The exploratory-specialty results (exploratory column of Table 5.12.1, the exploratory-scenario "
-        f"paragraph after Table 5.12.2, Section 5.12.4, the exploratory Monte Carlo, PRCC and EVEI of Section "
-        f"5.12.6, Table 5.12.13, the standalone-W1 test and the exploratory rows of Table 5.12.14) were still "
-        f"computed with the earlier excise of 5,065 COP/bottle and must be re-run before they are cited⟧",
+        f"All results in this section use the corrected excise of Eq. 3.34 (4,220 COP/bottle). The exploratory "
+        f"specialties scenario was re-solved with it to a {c_v15['gap']*100:.2f} % optimality gap, and its Stage-2 "
+        f"DES, Monte Carlo, PRCC, EVEI, hot spots, social bridge and stress rows were recomputed on that design. "
+        f"Two exploratory stress tests of Section 5.12.9 (the Stage-1/Stage-2 fixed point and standalone W1) still "
+        f"rest on the earlier excise of 5,065 COP/bottle and are reported only for what they show about the "
+        f"topology.",
         style="Normal",
     )
 
@@ -1555,7 +1577,7 @@ def evolve_thesis():
     )
     ins.insert_table(
         p_ch6,
-        "Table 5.12.1. Primary Base Case vs. Exploratory Specialties Scenario (MILP–TEA Closure < 0.01 %) " + f"{PENDING_MARK}: exploratory column computed with the earlier excise of 5,065 COP/bottle; re-run with Eq. 3.34⟧",
+        "Table 5.12.1. Primary Base Case vs. Exploratory Specialties Scenario (MILP–TEA Closure < 0.01 %)",
         ["Metric", "Primary Base Case (Stage 1)", "Primary Base Case (Stage 2 ZNI)", "Exploratory Specialties (Stage 1)", "Exploratory Specialties (Stage 2 ZNI)"],
         [
             ["MILP Annual Margin (MM COP/yr)", f"**{fmt_num(c_ns['obj'], 2)}**", "—", fmt_num(c_v15["obj"], 2), "—"],
@@ -1745,7 +1767,7 @@ def evolve_thesis():
         p_ch6,
         "fig_v15_02_fiscal_shield.png",
         "Figure 5.21. Biorefinery NPV across five verified Colombian alcohol-excise regimes "
-        "(Law 1816/2016 through 2026 Fiscal-Rescue Bill, zero Bag-in-Box exemption). " + f"{PENDING_MARK}: figure drawn with the earlier excise of 5,065 COP/bottle; redraw with Eq. 3.34⟧",
+        "(Law 1816/2016 through 2026 Fiscal-Rescue Bill, zero Bag-in-Box exemption). ",
     )
     ins.insert_table(
         p_ch6,
@@ -1796,7 +1818,17 @@ def evolve_thesis():
         f"under fluvial stress) for {h_st2_c['des_peak_may'][1]['hours_above_95']:.2f} h over the simulated "
         f"peak-May window, so the genset must be rated at least "
         f"{math.ceil(h_st2_c['des_peak_may'][2]['peak_kw_p95']/5)*5:.0f} kW, or backed by a battery buffer. "
-        f"{PENDING_MARK}: capital of the larger genset or battery not yet costed in the Stage-2 TEA⟧ "
+        f"Costing a dedicated diesel genset of that rating at {gs_x['rows'][0]['usd_kw']:.0f}–"
+        f"{gs_x['rows'][1]['usd_kw']:.0f} USD/kW installed (Ericson & Olis, 2019) adds "
+        f"{fmt_num(gs_x['rows'][0]['installed_MM'])}–{fmt_num(gs_x['rows'][1]['installed_MM'])} MM COP to the "
+        f"exploratory FCI and lowers its Stage-2 NPV by {fmt_num(-gs_x['rows'][0]['dNPV_MM'])}–"
+        f"{fmt_num(-gs_x['rows'][1]['dNPV_MM'])} MM COP. The base case needs {gs_b['kw']:.0f} kW (P95 "
+        f"{h_st2_ns['des_peak_may'][1]['peak_kw_p95']:.1f} kW, {h_st2_ns['des_peak_may'][1]['hours_above_95']:.2f} h "
+        f"above 95 kW); the same genset costs {fmt_num(gs_b['rows'][0]['installed_MM'])}–"
+        f"{fmt_num(gs_b['rows'][1]['installed_MM'])} MM COP and lowers its Stage-2 NPV from "
+        f"{sgn(ce2_ns['NPV_E2_MM'])} to {sgn(ce2_ns['NPV_E2_MM'] + gs_b['rows'][1]['dNPV_MM'])}–"
+        f"{sgn(ce2_ns['NPV_E2_MM'] + gs_b['rows'][0]['dNPV_MM'])} MM COP, so neither case changes sign. A battery "
+        f"buffer is the alternative and was not costed. "
         f"Monte Carlo CI95 convergence testing confirms N = 30 CRN replications is statistically stable "
         f"({des_conv_str}). Feeding these upgrades back into Burk TEA yields Stage-2 Base-Case NPV = "
         f"{sgn(ce2_ns['NPV_E2_MM'])} MM COP and Exploratory Specialties NPV = "
@@ -1807,11 +1839,11 @@ def evolve_thesis():
         p_ch6,
         "fig_v15_05_stage2_zni_dynamics.png",
         "Figure 5.22. Stage-2 dynamic ZNI operability analysis: P-404 7-ODE thermal stability, "
-        "6-ODE anoxic aeration-cut sensitivity, Python DES peak-May dispatch (95 kW genset cap), and Stage-2 TEA bridge. " + f"{PENDING_MARK}: figure drawn with the earlier excise of 5,065 COP/bottle; redraw with Eq. 3.34⟧",
+        "6-ODE anoxic aeration-cut sensitivity, Python DES peak-May dispatch (95 kW genset cap), and Stage-2 TEA bridge. ",
     )
     ins.insert_table(
         p_ch6,
-        "Table 5.12.4. Python DES Peak-May Scheduling & 16 h Fluvial Transit Stress (N = 30 CRN, 7-Day Warm-Up, 95 kW Genset Cap) " + f"{PENDING_MARK}: computed with the earlier excise of 5,065 COP/bottle; re-run with Eq. 3.34⟧",
+        "Table 5.12.4. Python DES Peak-May Scheduling & 16 h Fluvial Transit Stress (N = 30 CRN, 7-Day Warm-Up, 95 kW Genset Cap)",
         ["Dispatch Scenario", "Fruit Proc. (t)", "Spoilage (t ± CI95)", "Peak Power Mean (kW)", "Peak Power P95 (kW)", "Hours >95 kW", "Cooling P95 (kW)", "Oak Peak (m³)"],
         [
             [
@@ -1899,15 +1931,34 @@ def evolve_thesis():
         f"and leaves only), the same designs give {sgn(_h3['g0_corr'], 0)} and {sgn(_h3['gmin_corr'], 0)} t "
         f"CO2e/yr (last column of Table 5.12.7): the economic optimum becomes a net emitter, and part of the "
         f"earlier abatement came from crediting fresh-market fruit. "
-        f"{PENDING_MARK}: margin–net GWP front re-optimized with the corrected baseline; the segment costs below "
-        f"come from the earlier front⟧ The marginal abatement cost of each segment of the earlier front, "
-        f"from the MILP margin, with the bounds given by the incumbents and dual bounds of the solves, is "
-        f"{_seg_txt}. The three intermediate epsilon solves stopped at the time limit with gaps of "
-        f"{min(r['gap_pct'] for r in _h3['front'] if 0 < r['frac'] < 1):.0f}–"
-        f"{max(r['gap_pct'] for r in _h3['front'] if 0 < r['frac'] < 1):.0f}%, so no segment is resolved against "
-        f"the threshold: the incumbent estimate of the first segment is above 250,000 COP/t, but its upper "
-        f"bound on the margin does not exclude a lower cost. "
-        f"That threshold was stated in Chapter 1 as Colombia's social carbon price, but no official source for "
+        + (
+            (lambda c: (
+                f"The front was then re-optimized with the corrected baseline, capping the fruit credit at "
+                f"{fmt_num(c['cap_t'])} t of reject fruit (Table 5.9.0a, Figure 5.9.0): net GWP runs from "
+                f"{sgn(c['g0'], 0)} t CO2e/yr at the economic optimum to {sgn(c['gmin'], 0)} t at the minimum-GWP "
+                f"design. "
+                + (f"The intermediate epsilon solves kept on the front closed with gaps of {min(c['eps_gaps']):.1f}–"
+                   f"{max(c['eps_gaps']):.1f}%. " if c["eps_gaps"] else "")
+                + ("Those gaps are large, so the intermediate points bound the front rather than locate it "
+                   "(Section 5.9). " if c.get("loose") else "")
+                + f"Bounded by the incumbents and dual bounds of the solves, the marginal "
+                f"abatement cost of the segments is "
+                + "; ".join(f"{fmt_num(sg['mac_lo_COP_t'], 0)}–{fmt_num(sg['mac_hi_COP_t'], 0)} COP/t over "
+                            f"{fmt_num(sg['abated_cap_t'], 0)} t" for sg in c["segs"])
+                + ". The first segment is "
+                + ("resolved" if c["first"]["resolved"] else "not resolved")
+                + " against 250,000 COP/t. The earlier front and its segment costs are superseded. "))(_h3["corr"])
+            if _h3.get("corr") else
+            (f"{PENDING_MARK}: margin–net GWP front re-optimized with the corrected baseline; the segment costs below "
+             f"come from the earlier front⟧ The marginal abatement cost of each segment of the earlier front, "
+             f"from the MILP margin, with the bounds given by the incumbents and dual bounds of the solves, is "
+             f"{_seg_txt}. The three intermediate epsilon solves stopped at the time limit with gaps of "
+             f"{min(r['gap_pct'] for r in _h3['front'] if 0 < r['frac'] < 1):.0f}–"
+             f"{max(r['gap_pct'] for r in _h3['front'] if 0 < r['frac'] < 1):.0f}%, so no segment is resolved against "
+             f"the threshold: the incumbent estimate of the first segment is above 250,000 COP/t, but its upper "
+             f"bound on the margin does not exclude a lower cost. ")
+        )
+        + f"That threshold was stated in Chapter 1 as Colombia's social carbon price, but no official source for "
         f"the figure was found; it is kept as an assumption [S], and the segment costs above let the reader apply "
         f"any other price. H3: {HT.lc(_h3['verdict'])}. Table 5.12.8 shows how the net GWP of the base design "
         f"depends on the field-decomposition counterfactual; with the corrected baseline it is positive under "
@@ -2065,18 +2116,18 @@ def evolve_thesis():
         p_ch6,
         "fig_v15_06_stochastic_mc_prcc_evei.png",
         "Figure 5.25. Correlated Monte Carlo LHS NPV distributions (Exploratory vs. Base Case), "
-        "PRCC sensitivity ranking, and EVEI eco-efficiency by product SKU. " + f"{PENDING_MARK}: figure drawn with the earlier excise of 5,065 COP/bottle; redraw with Eq. 3.34⟧",
+        "PRCC sensitivity ranking, and EVEI eco-efficiency by product SKU. ",
     )
     ins.insert_table(
         p_ch6,
-        "Table 5.12.9. Global Sensitivity Ranking (PRCC, Correlated LHS N = 1,000 on Exploratory Specialties) " + f"{PENDING_MARK}: computed with the earlier excise of 5,065 COP/bottle; re-run with Eq. 3.34⟧",
+        "Table 5.12.9. Global Sensitivity Ranking (PRCC, Correlated LHS N = 1,000 on Exploratory Specialties)",
         ["Uncertain Parameter", "PRCC (vs. Stage-2 NPV)"],
         [[k, f"{v:+.4f}"] for k, v in sorted(i_mc_v["prcc"].items(), key=lambda kv: -abs(kv[1]))],
         right_align_cols={1},
     )
     ins.insert_table(
         p_ch6,
-        "Table 5.12.10. Economic Value and Environmental Impact (EVEI) by Product SKU (Exploratory Portfolio) " + f"{PENDING_MARK}: computed with the earlier excise of 5,065 COP/bottle; re-run with Eq. 3.34⟧",
+        "Table 5.12.10. Economic Value and Environmental Impact (EVEI) by Product SKU (Exploratory Portfolio)",
         ["Product SKU", "Annual Output", "Gross Rev. (MM)", "Direct VC (MM)", "Net Margin (MM)", "SKU GWP (t CO2e)", "EVEI (MM COP / t CO2e)"],
         [
             [
@@ -2121,7 +2172,7 @@ def evolve_thesis():
         p_ch6,
         "fig_v15_07_carr_multiscale_hub.png",
         "Figure 5.26. Option B green carrageenan bromelain activation map (bounded Base Case), "
-        "multi-scale panel (withdrawn, see text), and MS-RO/MS-Xan/MS-Cit Hub-and-Spoke F_min thresholds. " + f"{PENDING_MARK}: figure drawn with the earlier excise of 5,065 COP/bottle; redraw with Eq. 3.34 and without the multi-scale panel⟧",
+        "and MS-RO/MS-Xan/MS-Cit Hub-and-Spoke F_min thresholds (the multi-scale panel is withdrawn, see text).",
     )
     ins.insert_table(
         p_ch6,
@@ -2162,13 +2213,19 @@ def evolve_thesis():
     ins.insert_p(p_ch6, "5.12.8 Stage-3 Hot Spots, Territorial Impact and DNP MGA Phase II", style="Heading 4")
     ins.insert_p(
         p_ch6,
-        f"Section hot-spot decomposition (Table 5.12.13 and Figure 5.27) identifies utilities/chilling "
-        f"and acetification as dominant electricity consumers. Under Heinzle et al. (2006) territorial "
+        f"Section hot-spot decomposition (Table 5.12.13 and Figure 5.27) identifies vinegar and specialties "
+        f"({j_all['hotspots_central_v15']['Vinegar & specialties (V1/V2-V3)']['frac_elec']*100:.0f} % of the "
+        f"electricity, {j_all['hotspots_central_v15']['Vinegar & specialties (V1/V2-V3)']['frac_capex']*100:.0f} % of "
+        f"the annualized capital) and the front end "
+        f"({j_all['hotspots_central_v15']['Front-end & pulp']['frac_elec']*100:.0f} % of the electricity, no revenue) "
+        f"as the dominant consumers. Under Heinzle et al. (2006) territorial "
         f"accounting, the plant generates ~17–21 permanent direct jobs and retains "
         f"{fmt_num(soc_c['value_retained_MM'])} MM COP/yr in Riosucio and Carmen del Darién. "
         f"The hot-spot rows of Table 5.12.13 describe the exploratory specialties portfolio, not the base "
         f"case. "
-        f"{PENDING_MARK}: section hot-spot decomposition of the primary base case⟧ "
+        f"In the primary base case (Section 5.7) vinegar carries {hs_b_v['frac_capex']*100:.0f} % of the annualized "
+        f"capital and {hs_b_v['frac_elec']*100:.0f} % of the electricity for {hs_b_v['frac_rev']*100:.0f} % of revenue, "
+        f"and the front end, with no revenue of its own, takes {hs_b_f['frac_elec']*100:.0f} % of the electricity. "
         f"The social appraisal of the base case follows Section 4.8.3 and is built as a bridge from the private "
         f"NPV (Table 5.12.13b), with the source of every accounting price ratio in Table 5.12.13c. Starting from "
         f"the private NPV of {sgn(m10['pasos'][0]['NPV_MM'])} MM COP, which the bridge reproduces exactly, "
@@ -2193,18 +2250,23 @@ def evolve_thesis():
         f"MM COP without it. The base case passes the "
         f"9% hurdle under every variant, so public SGR / Obras por Impuestos co-financing of public-good ZNI "
         f"infrastructure (fluvial pier, off-grid backup, WP1–WP8 validation) can rest on the base case alone. "
-        f"The exploratory specialties VPNS ({sgn(mga_s['vpns_MM'])} MM COP) still uses the earlier method. "
-        f"{PENDING_MARK}: social bridge of the exploratory specialties scenario⟧",
+        f"The same bridge applied to the exploratory specialties design gives VPNS = {sgn(sb_x_rec['NPV_MM'])} MM COP "
+        f"(TIRS = {sb_x_rec['IRR_pct']:.1f} %, RBC = {sb_x_rec['RBC']:.2f}) with the excise kept as a cost, and "
+        f"{sgn(sb_x_trf['NPV_MM'])} MM COP with it as a transfer; its replica of the private cash flow differs from "
+        f"the TEA by {fmt_num(sb_x['replica_error_MM'])} MM COP ({sb_x['replica_error_MM']/sb_x['npv_private_MM']*100:.1f} % "
+        f"of the private NPV), so the exploratory figure is accurate to about that margin. It rests on specialty "
+        f"prices that are assumptions [S], and the earlier exploratory VPNS ({sgn(mga_s['vpns_MM'])} MM COP, uniform "
+        f"ratios and the earlier excise) is superseded.",
         style="Normal",
     )
     ins.insert_figure(
         p_ch6,
         "fig_v15_08_hotspots_social.png",
-        "Figure 5.27. Stage-3 plant section hot-spot diagnosis and Bajo Atrato territorial value retention. " + f"{PENDING_MARK}: figure drawn with the earlier excise of 5,065 COP/bottle; redraw with Eq. 3.34⟧",
+        "Figure 5.27. Stage-3 plant section hot-spot diagnosis and Bajo Atrato territorial value retention. ",
     )
     ins.insert_table(
         p_ch6,
-        "Table 5.12.13. Stage-3 Plant Section Hot-Spot Diagnosis of the Exploratory Specialties Portfolio (Not the Base Case) " + f"{PENDING_MARK}: computed with the earlier excise of 5,065 COP/bottle; re-run with Eq. 3.34⟧",
+        "Table 5.12.13. Stage-3 Plant Section Hot-Spot Diagnosis of the Exploratory Specialties Portfolio (Not the Base Case)",
         ["Plant Section (Exploratory Portfolio)", "Annualized CAPEX", "Electricity", "Revenue", "Hot-Spot"],
         [
             [
@@ -2255,8 +2317,8 @@ def evolve_thesis():
     ins.insert_p(
         p_ch6,
         f"Five stress tests close the evaluation. (1) Optimality: HiGHS 1.16 closes the primary base case to "
-        f"{c_ns['gap']*100:.2f} % and the exploratory-specialties optimum to {tg['gap_pct']:.1f} % (incumbent "
-        f"{fmt_num(tg['obj_MM'],0)} MM COP/yr against a dual bound of {fmt_num(tg['bound_MM'],0)}), the values "
+        f"{c_ns['gap']*100:.2f} % and the exploratory-specialties optimum to {c_v15['gap']*100:.2f} % (incumbent "
+        f"{fmt_num(c_v15['obj'],0)} MM COP/yr against a dual bound of {fmt_num(c_v15['dual_bound'],0)}), the values "
         f"used in Table 5.12.1.",
         style="Normal",
     )
@@ -2266,7 +2328,8 @@ def evolve_thesis():
         f"holiday shifts and dynamic spoilage in the objective leaves all 28 equipment groups unchanged. The "
         f"exploratory Stage-2 NPV moves by {sgn(fp['delta_NPV_E2_MM'])} MM COP "
         f"({fmt_num(fp['iter1_NPV_E2_MM'])} to {fmt_num(fp['iter2_NPV_E2_MM'])}), and the second iteration "
-        f"closed only to a {fp['iter2_gap_pct']:.1f} % gap, so the test confirms the topology, not the margin.",
+        f"closed only to a {fp['iter2_gap_pct']:.1f} % gap; it was run with the earlier excise, so it confirms the "
+        f"topology, not the margin.",
         style="Normal",
     )
     ins.insert_p(
@@ -2290,10 +2353,24 @@ def evolve_thesis():
         f"(NPV {sgn(m_hard['gourmet_cap_sensitivity'][0]['NPV_E2_MM'])} MM COP, FCI "
         f"{fmt_num(m_hard['gourmet_cap_sensitivity'][0]['FCI_E2_MM'])}) is a different design from the base case, "
         f"and it was computed with the earlier excise, so it does not show how large a gourmet market must be "
-        f"before the specialties pay. {PENDING_MARK}: gourmet-cap sweep to be re-solved with Eq. 3.34 and an "
-        f"acceptable gap⟧",
+        f"before the specialties pay. "
+        + (_gour_txt(_gour) if _gour and max(r["gap_pct"] for r in _gour["rows"] if r.get("feasible")) <= 5.0 else
+           f"{PENDING_MARK}: gourmet-cap sweep to be re-solved with Eq. 3.34 and an acceptable gap"
+           + (f" (the re-solve reached gaps up to {max(r['gap_pct'] for r in _gour['rows'] if r.get('feasible')):.1f} %)"
+              if _gour else "") + "⟧"),
         style="Normal",
     )
+    if _gour and max(r["gap_pct"] for r in _gour["rows"] if r.get("feasible")) <= 5.0:
+        ins.insert_table(
+            p_ch6,
+            "Table 5.12.9b. Gourmet-cap sweep of the exploratory scenario with Eq. 3.34 (Stage 1; each row "
+            "re-optimized with an absolute cap on the sales of each specialty).",
+            ["Cap per specialty (m³/yr)", "Margin (MM/yr)", "Dual bound (MM/yr)", "MIP gap", "FCI (MM)", "NPV (MM)"],
+            [[fmt_num(r["cap_m3"], 0), fmt_num(r["ledger_margin_MM"]), fmt_num(r["dual_MM"]),
+              f"{r['gap_pct']:.2f}%", fmt_num(r["FCI_MM"]), sgn(r["NPV_MM"])]
+             for r in _gour["rows"] if r.get("feasible")],
+            right_align_cols=[0, 1, 2, 3, 4, 5],
+        )
     ins.insert_p(
         p_ch6,
         f"(5) Financial stress (Table 5.12.14): NPV, IRR and MIRR across a WACC of 10–15 % real, working "
@@ -2307,7 +2384,8 @@ def evolve_thesis():
         # MIRR with finance and reinvestment rates both fixed at 10 % real. Rows that share working capital
         # and prices have identical cash flows (same IRR), so their MIRR is that of the row at WACC = 10 %.
         ref = {(r["wc_days"], r["IRR_pct"]): r["MIRR_reinv10_pct"] for r in rows if abs(r["wacc_real_pct"] - 10.0) < 1e-9}
-        return [ref.get((r["wc_days"], r["IRR_pct"])) for r in rows]
+        return [r["MIRR_fin10_reinv10_pct"] if r.get("MIRR_fin10_reinv10_pct") is not None
+                else ref.get((r["wc_days"], r["IRR_pct"])) for r in rows]
 
     mirr_b = _mirr_fixed(n5["stress_base_no_spec"])
     mirr_s = _mirr_fixed(n5["stress_exploratory_spec"])
@@ -2325,7 +2403,7 @@ def evolve_thesis():
         ])
     ins.insert_table(
         p_ch6,
-        "Table 5.12.14. Financial Stress Matrix: NPV, IRR and MIRR (Finance and Reinvestment at 10 % Real), Base Case vs. Exploratory Specialties " + f"{PENDING_MARK}: exploratory rows computed with the earlier excise of 5,065 COP/bottle, and the MIRR of the exploratory row with the price cut (n/a) not recomputed; re-run with Eq. 3.34⟧",
+        "Table 5.12.14. Financial Stress Matrix: NPV, IRR and MIRR (Finance and Reinvestment at 10 % Real), Base Case vs. Exploratory Specialties",
         ["Stress Scenario", "WACC / WC", "Base NPV (MM)", "Base IRR", "Base MIRR (10% r)", "Expl. NPV (MM)", "Expl. IRR", "Expl. MIRR (10% r)"],
         stress_rows,
         right_align_cols={1, 2, 3, 4, 5, 6, 7},

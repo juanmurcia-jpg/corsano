@@ -55,6 +55,7 @@ Eksioglu, S. D., Acharya, A., Leightley, L. E., & Arora, S. (2009). Analyzing th
 Ekvall, T., et al. (2001). Allocation in ISO 14041—a critical review. Journal of Cleaner Production. https://doi.org/10.1016/s0959-6526(00)00052-4
 Ellamla, H. R., et al. (2020). Technoeconomic analysis of biorefinery processes for biofuel and other important products. In Waste Biorefinery, Wiley. https://doi.org/10.1002/9781119568858.ch15
 Emde, F. (2017). Vinegar. In Ullmann's Encyclopedia of Industrial Chemistry. Wiley-VCH.
+Ericson, S., & Olis, D. (2019). A comparison of fuel choice for backup generators (NREL/TP-6A50-72509). National Renewable Energy Laboratory. https://doi.org/10.2172/1505554
 FAOSTAT (2024). Crops and Livestock Products: Global Pineapple (Ananas comosus) Production Statistics. Food and Agriculture Organization of the United Nations (FAO), Rome. https://www.fao.org/faostat/
 Finkbeiner, M., et al. (2006). The new international standards for life cycle assessment: ISO 14040 and ISO 14044. The International Journal of Life Cycle Assessment. https://doi.org/10.1065/lca2006.02.002
 Foo, D. C. Y. (Ed.) (2023). Chemical Engineering Process Simulation (2nd ed.). Elsevier, chs. 10 and 11.

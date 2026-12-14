@@ -102,47 +102,63 @@ def build(db):
     # ---------------- H3
     H3 = U.get("H3")
     if H3:
-        fr = sorted([r for r in H3["front"] if r.get("feasible")], key=lambda r: r["frac"])
-        segs = H3["segments"]
-        g_hi = fr[0]["gwp_net_t"]
+        def _eval(front, segs):
+            fr = sorted([r for r in front if r.get("feasible")], key=lambda r: r["frac"])
+            g_hi = fr[0]["gwp_net_t"]
 
-        def _cap(r):
-            return r.get("gwp_cap_t", r["gwp_net_t"])
+            def _cap(r):
+                return r.get("gwp_cap_t", r["gwp_net_t"])
 
-        def _m_hi(f):        # upper bound on the best margin at cap fraction f: duals of every looser margin solve
-            return min(r.get("dual_MM", r["margin_MM"]) for r in fr if r["frac"] <= f and r["frac"] < 1.0)
+            def _m_hi(f):        # upper bound on the best margin at cap fraction f: duals of every looser margin solve
+                return min(r.get("dual_MM", r["margin_MM"]) for r in fr if r["frac"] <= f and r["frac"] < 1.0)
 
-        def _m_lo(f):        # lower bound: any incumbent that meets this cap or a tighter one
-            return max(r["ledger_margin_MM"] for r in fr if r["frac"] >= f)
+            def _m_lo(f):        # lower bound: any incumbent that meets this cap or a tighter one
+                return max(r["ledger_margin_MM"] for r in fr if r["frac"] >= f)
 
-        res_segs = []
-        for sg in segs:
-            a_ = next(r for r in fr if r["frac"] == sg["frm"])
-            b_ = next(r for r in fr if r["frac"] == sg["to"])
-            ab = (_cap(a_) if sg["frm"] > 0 else g_hi) - _cap(b_)          # abatement the cap guarantees
-            d_lo = max(0.0, _m_lo(sg["frm"]) - _m_hi(sg["to"]))
-            d_hi = max(0.0, _m_hi(sg["frm"]) - _m_lo(sg["to"]))
-            lo = d_lo * 1e6 / ab if ab > 0 else None
-            hi = d_hi * 1e6 / ab if ab > 0 else None
-            res_segs.append(dict(sg, abated_cap_t=round(ab, 1), mac_lo_COP_t=lo, mac_hi_COP_t=hi,
-                                 d_margin_MM=round(a_["ledger_margin_MM"] - b_["ledger_margin_MM"], 1),
-                                 resolved=(hi is not None and (hi < CO2_THRESHOLD or lo > CO2_THRESHOLD))))
-        # abatement whose marginal cost is certified below the threshold, from the economic optimum onwards
-        run_t = 0.0
-        for sg in res_segs:
-            if sg["mac_hi_COP_t"] is not None and sg["mac_hi_COP_t"] < CO2_THRESHOLD:
-                run_t += sg["abated_cap_t"]
-            else:
-                break
+            res_segs = []
+            for sg in segs:
+                a_ = next(r for r in fr if r["frac"] == sg["frm"])
+                b_ = next(r for r in fr if r["frac"] == sg["to"])
+                ab = (_cap(a_) if sg["frm"] > 0 else g_hi) - _cap(b_)          # abatement the cap guarantees
+                d_lo = max(0.0, _m_lo(sg["frm"]) - _m_hi(sg["to"]))
+                d_hi = max(0.0, _m_hi(sg["frm"]) - _m_lo(sg["to"]))
+                lo = d_lo * 1e6 / ab if ab > 0 else None
+                hi = d_hi * 1e6 / ab if ab > 0 else None
+                res_segs.append(dict(sg, abated_cap_t=round(ab, 1), mac_lo_COP_t=lo, mac_hi_COP_t=hi,
+                                     d_margin_MM=round(a_["ledger_margin_MM"] - b_["ledger_margin_MM"], 1),
+                                     resolved=(hi is not None and (hi < CO2_THRESHOLD or lo > CO2_THRESHOLD))))
+            # abatement whose marginal cost is certified below the threshold, from the economic optimum onwards
+            run_t = 0.0
+            for sg in res_segs:
+                if sg["mac_hi_COP_t"] is not None and sg["mac_hi_COP_t"] < CO2_THRESHOLD:
+                    run_t += sg["abated_cap_t"]
+                else:
+                    break
+            return fr, res_segs, run_t
+
+        fr, res_segs, run_t = _eval(H3["front"], H3["segments"])
         g0 = fr[0]["gwp_net_t"]; gmin = fr[-1]["gwp_net_t"]
-        f1 = res_segs[0] if res_segs else None
-        if f1 and f1["mac_hi_COP_t"] < CO2_THRESHOLD:
-            v = "Supported"
-        elif f1 and f1["mac_lo_COP_t"] > CO2_THRESHOLD:
-            v = "Not supported"
-        else:
-            v = (f"Not resolved (the bounds place the first segment between {f1['mac_lo_COP_t']:,.0f} and "
-                 f"{f1['mac_hi_COP_t']:,.0f} COP/t)" if f1 else "Not resolved")
+        def _verdict(res_segs):
+            f1 = res_segs[0] if res_segs else None
+            if f1 and f1["mac_hi_COP_t"] < CO2_THRESHOLD:
+                return "Supported"
+            if f1 and f1["mac_lo_COP_t"] > CO2_THRESHOLD:
+                return "Not supported"
+            return (f"Not resolved (the bounds place the first segment between {f1['mac_lo_COP_t']:,.0f} and "
+                    f"{f1['mac_hi_COP_t']:,.0f} COP/t)" if f1 else "Not resolved")
+        v = _verdict(res_segs)
+        # Frente re-optimizado con la línea base corregida (marcas pendientes, bloque W.h3c): manda sobre el anterior
+        WH = (db.get("W_marcas_pendientes") or {}).get("h3c")
+        h3c = None
+        if WH:
+            fr_c, segs_c, run_c = _eval(WH["front"], WH["segments"])
+            if segs_c:
+                h3c = dict(front=fr_c, segs=segs_c, run_t=run_c, verdict=_verdict(segs_c), first=segs_c[0],
+                           g0=fr_c[0]["gwp_net_t"], gmin=fr_c[-1]["gwp_net_t"], cap_t=WH["credit_fruit_cap_t"],
+                           eps_gaps=[r["gap_pct"] for r in fr_c if 0 < r["frac"] < 1],
+                           dropped=WH.get("dropped_eps", []), loose=WH.get("loose_eps", []),
+                           max_gap=WH.get("max_gap_kept_pct"))
+                v = h3c["verdict"]
         decomp = H3["decomp_sensitivity"]
         g0_corr = gmin_corr = None
         VA = db.get("V_alcance_acv_social")
@@ -157,7 +173,7 @@ def build(db):
             g0_corr, gmin_corr = fr[0]["gwp_net_corr_t"], fr[-1]["gwp_net_corr_t"]
         out["h3"] = dict(front=fr, segs=res_segs, run_t=run_t, g0=g0, gmin=gmin, verdict=v,
                          decomp=decomp, first=res_segs[0] if res_segs else None,
-                         g0_corr=g0_corr, gmin_corr=gmin_corr)
+                         g0_corr=g0_corr, gmin_corr=gmin_corr, corr=h3c)
 
     # ---------------- H4
     H4 = U.get("H4")

@@ -1,0 +1,24 @@
+# Inventario de las 30 marcas ⟦PENDING⟧ de la tesis v3
+
+Base: las 30 marcas de `Tesis_v3_Unificada_EN.md` en el commit `f21a8e2` (cabeza del PR #7), numeradas en el orden en que aparecen en la tesis. Están agrupadas y ordenadas por cuánto pueden mover las conclusiones, de más a menos. Las corridas son de `v15_integracion/run_marcas_pendientes.py` y quedan en el bloque `W_marcas_pendientes` de `results/v15/cifras_v15.json` (más los bloques que reescribe: `A_core.central_v15`, `H_stage2_dynamic.central_v15`, `I_stochastic_mc_evei`, `J_carr_multiscale_social`, `N_revisor2_v4_campaign.N5_mirr_and_des_conv`).
+
+Estado al regenerar: **27 cerradas, 3 abiertas** (una de ellas solo en parte).
+
+| Orden | Marcas | Qué era | Estado | Resultado |
+|---|---|---|---|---|
+| 1 | #10, #18 | Frente margen–GWP (H3) con la línea base corregida | **Abierta en parte** | Extremos resueltos: óptimo económico +633 t CO₂e/año (brecha 0,50 %), mínimo GWP −5 346 t (brecha 0,012 %, VPN −57 910 MM COP). Los puntos ε intermedios cerraron solo a 33,9 % y 18,9 % con HiGHS (SCIP no dio solución útil; el de 75 % quedó sin solución). Costo del primer tramo entre 241 132 y 652 124 COP/t: H3 sigue no resuelta frente a 250 000 COP/t. Queda una marca acotada a los puntos intermedios. |
+| 2 | #12, #13, #17, #20, #21, #24, #26, #28 | Escenario exploratorio con el impuesto anterior | Cerrada | Re-resuelto con la Ec. 3.34: brecha 0,50 % (antes 5,6 %), VPN 38 154,8 MM COP (antes 36 027), FCI 26 959,2, TIRM 21,94 %. Etapa 2, DES, Monte Carlo (P(VPN>0) 99,5 %), EVEI, social, puntos calientes, filas de estrés (la TIRM con recorte de precio ya no es n/a: 14,39 %) y puente social (VPNS 80 105,5; error de réplica 1,2 % declarado) recalculados. Solo el punto fijo E1–E2 y W1 aislado siguen con el impuesto anterior y se presentan por la topología. |
+| 3 | #15 | Capital del grupo electrógeno mayor | Cerrada | NREL/TP-6A50-72509 (Ericson y Olis, 2019): caso base 105 kW, ΔVPN −211 a −377 MM COP; exploratorio 115 kW, ΔVPN −230 a −411. No cambia el signo de ningún VPN. |
+| 4 | #30 | Efecto ZOMAC en el caso base | Cerrada | VPN 3 438,3 → 4 966,4 MM COP (+1 528,1), TIRM 11,82 → 12,55 %, si el PL 435/2025 extiende la tarifa a 2033 [S]. Solo mejora. |
+| 5 | #27 | Barrido de topes gourmet | Cerrada | Re-resuelto con la Ec. 3.34, brechas 0,45–0,50 %. Sin especialidades VPN 3 434,1; con 100 m³ por producto 4 286,1; 250 m³ 9 544,9; 500 m³ 19 027,9; 1 000 m³ 35 426,5. Las especialidades pagan desde 100 m³; sus precios siguen siendo [S]. |
+| 6 | #4, #5 | Barrido de escala de oferta y mapa de precios del caso base | Cerrada | Oferta 0,25× a 1,25×, cada punto re-optimizado (brechas ≤ 0,47 %): VPN −3 808 / −2 214 / +2 902 / +3 436 / +3 462. Mapa de precios (diseño fijo): VPN cero con vinagre ≈ 1 885 COP/L o vino ≈ 12 520 COP/botella. |
+| 7 | #6 | ACV del caso base | Cerrada | GWP de proceso 924,6 t: electricidad 44,8 %, botellas 26,6 %, descomposición de residuos 14,4 %, GLP 9,3 %. Neto +549 a +716 t con el factor de descomposición de 90 a 290 kg/t: no es sumidero en ningún caso. |
+| 8 | #7, #29 | Valor retenido en el territorio | Cerrada | 3 341,9 MM COP/año (593 224 COP/t): fruta 2 253,4, salarios 927,1, compras 161,4. |
+| 9 | #8, #23 | Puntos calientes por sección | Cerrada | Vinagre: 41 % del capital, 44 % de la electricidad, 43 % del ingreso. Recepción y pulpa: 26 % de la electricidad sin ingreso. Tabla 5.7.0. |
+| 10 | #11 | Acoples multiescala del caso base | Cerrada | Banda cinética f = 0,63–1,55: el solve libre devuelve el diseño base en ambos extremos (brechas ≤ 0,50 %); re-diseñar gana como máximo 11,8 y 13,4 MM COP/año de margen. Estacionalidad 0,68 % del margen; semana pico P95 101,9 kW, 0,71 h sobre 95 kW. El acople con el territorio (acopio de hojas) no aplica: el caso base no compra hojas. Tabla 5.11.0. |
+| 11 | #1, #14, #16, #19, #22, #25, #2, #3 | Figuras | Cerrada salvo la distribución en planta | Figuras 3.8, 5.21, 5.22, 5.25, 5.26 y 5.27 redibujadas con la Ec. 3.34 (5.26 sin el panel multiescala). Nuevas: 5.1.0 (equipos elegidos), 5.2.0a (diagrama de bloques con balances), 5.2.0b (programa mensual), 5.3.0 (escala de oferta), 5.9.0 (frente H3). La distribución en planta queda marcada: la conceptual se dibujó a mano para un diseño anterior y no se ha redibujado para los equipos del caso base. |
+| 12 | #9 | Verificación SuperPro del caso base | Abierta | SuperPro Designer es software comercial y no está disponible en el entorno donde se regeneró la tesis. Hay que correrlo con licencia antes de la sustentación. |
+
+Umbral de 250 000 COP/t (observación m19): no se encontró fuente oficial; sigue como supuesto [S].
+
+Conclusiones: ninguna cambió. El caso base sigue siendo apenas rentable; el exploratorio sigue siendo muy rentable, pero sobre precios de especialidades [S]; el grupo electrógeno no cambia signos; ZOMAC solo suma; el caso base no es sumidero de carbono; H3 sigue no resuelta.
