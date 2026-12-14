@@ -41,6 +41,7 @@ RES_JSON = os.path.join(PARENT, "results", "v15", "cifras_v15.json")
 REFS_TXT = os.path.join(HERE, "referencias_v15_verificadas.txt")
 FIG_DIR = os.path.join(PARENT, "figs", "en")
 BASE_DOCX = os.path.join(PARENT, "respuesta_comite", "Tesis_v2_actualizada.docx")
+_N_PARAMS = sum(1 for _ in csv.DictReader(open(os.path.join(PARENT, "datos", "parametros.csv"), encoding="utf-8")))
 OUT_DOCX = os.path.join(PARENT, "respuesta_comite", "Tesis_v3_Unificada_EN.docx")
 
 M_NS = "http://schemas.openxmlformats.org/officeDocument/2006/math"
@@ -323,7 +324,7 @@ def _clean_citations_and_terms(txt: str) -> str:
         (" [verify authorship]", ""),
         (" [verify against the statute]", " (verified against Law 1819 of 2016, Art. 237, and Decree 1650 of 2017)"),
         ("These rates are taken from the committee's report and remain to be verified against the texts [verify].",
-         "These rates were verified directly against Legislative Decree 1474 of 29 December 2025, Constitutional Court Auto 082 of 2026 and Ruling C-079 of 2026, DIAN Oficio 4031 of 2026, and the 2026 fiscal-rescue bill."),
+         "The decree rates were checked against the official text of Legislative Decree 1474 of 29 December 2025 (arts. 1 and 15), and its suspension and annulment against Constitutional Court Order 082 and Ruling C-079 of 2026 and DIAN Oficio 4031 of 2026 (links in the References). The bill rates are taken from press reports of Bill 477 of 2026, whose official text was not consulted; they remain an assumption [S]."),
         ("Hossain et al., 2016", "Hossain, 2016"),
         ("Hossain et al. (2016)", "Hossain (2016)"),
         ("OECD, 2023", "Davies & Saygin, 2023"),
@@ -337,8 +338,8 @@ def _clean_citations_and_terms(txt: str) -> str:
         ("Balanzó Guzmán et al., 2021", "Balanzó, Nupia, & Centeno, 2021"),
         ("Balanzó Guzmán et al. (2021)", "Balanzó, Nupia, & Centeno (2021)"),
         ("Zonas No Interconectadas (ZNI),", "Zonas No Interconectadas (ZNI, also denoted NIZ — Non-Interconnected Zones — in international cartography),"),
-        ("with 152 parameters in version 12.", "with 152 baseline commodity parameters expanded to 193 audited parameters in the unified parameter registry."),
-        ("holds the 152 parameters that the models read.", "holds 152 baseline commodity parameters expanded to 193 audited parameters in the unified parameter registry."),
+        ("with 152 parameters in version 12.", f"with 152 baseline commodity parameters in version 12, expanded to {_N_PARAMS} audited parameters in the unified parameter registry (154 in version 13; the rest were added for the reformulation, the specialties, peel bromelain and the Stage-2 dynamics)."),
+        ("holds the 152 parameters that the models read.", f"holds 152 baseline commodity parameters in version 12, expanded to {_N_PARAMS} audited parameters in the unified parameter registry (154 in version 13; the rest were added for the reformulation, the specialties, peel bromelain and the Stage-2 dynamics)."),
         ("Quercus humboldtii", "FSC-certified toasted oak (Quercus petraea / Q. alba)"),
     ]
     for a, b in reps:
@@ -353,6 +354,7 @@ from reescribir_cap5_cap6 import rewrite_chapters_5_6, PENDING_MARK
 from exportar_md import export_markdown
 import hipotesis_textos as HT
 import correcciones_jurado_alcance as CJ
+import correcciones_jurado_menores as CM
 
 
 def evolve_thesis():
@@ -370,6 +372,12 @@ def evolve_thesis():
     f_h2 = db["F_H2_autonomy"]
     g_h3 = db["G_H3_pareto_lca"]
     h_st2_c = db["H_stage2_dynamic"]["central_v15"]
+    _sw = h_st2_c.get("anoxic_sweep")      # m10: barrido de cortes de 5 a 45 s (run_barrido_apagon.py)
+    if _sw is None:
+        raise KeyError("H_stage2_dynamic.central_v15.anoxic_sweep missing: run run_barrido_apagon.py first")
+    _sw_by = {r["cut_s"]: r for r in _sw["rows"]}
+    _sw_txt = ", ".join(f"{r['survival_pct']:.1f} % at {r['cut_s']} s" for r in _sw["rows"]
+                        if r["cut_s"] in (5, 10, 15, 20, 30, 45))
     h_st2_ns = db["H_stage2_dynamic"].get("central_no_spec", h_st2_c)
     h_st2_sb = db["H_stage2_dynamic"]["scale_b_full_v15"]
     i_st = db["I_stochastic_mc_evei"]["two_stage_stochastic"]
@@ -823,7 +831,7 @@ def evolve_thesis():
         elif "with a₂ = 0.36 (two six-hour shifts Monday to Saturday, 3,187 h/year)" in p.text:
             p.text = p.text.replace(
                 "with a₂ = 0.36 (two six-hour shifts Monday to Saturday, 3,187 h/year), a₃ the availability with a third shift, and a_c = 0.90 for units that run around the clock (7,889 h/year).",
-                "with a₂ = 0.364 (3,187 h/year from exact 12-month Mon–Sat two-shift calendar summation, 3,187/8,760), a₃ the availability with a third shift, and a_c = 0.901 (7,889 h/year from exact 12-month continuous calendar summation, 7,889/8,760).",
+                "with a₂ = 0.364, a₃ the availability with a third shift, and a_c = 0.900 for units that run around the clock. Both come from a year of 8,766 h (365.25 days): a₂ counts the working days, 365.25 − 52.18 Sundays − 18 public holidays = 295.1 days, times an availability of 0.9 (265.6 days), times two shifts of 6 effective hours, which gives 3,187 h/year (3,187/8,766 = 0.364); a_c is 0.9 × 8,766 = 7,889 h/year.",
             )
         elif "Autonomy is therefore tested in two steps that are formulated but not yet run" in p.text:
             p.text = p.text.replace(
@@ -929,7 +937,7 @@ def evolve_thesis():
             p.text = (
                 "Phase 2 — Pilot Operation and Basic/Detailed EPC Engineering (Years 2–3, 2028–2029). "
                 "Constructs a 500 L pilot acetification and chilled-cooling loop validating 7-ODE/6-ODE "
-                "operability (ATS <= 15 s) alongside vendor EPC quotes (±15%) and DNP MGA Phase III filing."
+                "operability (ATS transfer ≤ 10 s, Section 5.12.4) alongside vendor EPC quotes (±15%) and DNP MGA Phase III filing."
             )
         elif p.text.startswith("Plant (start-up 2030)."):
             p.text = (
@@ -1214,20 +1222,23 @@ def evolve_thesis():
     ins.insert_p(
         p_26,
         "Because submerged Acetobacter exhibits high oxygen uptake, a ZNI power interruption halts "
-        "aeration (u_pwr = 0) and depletes dissolved oxygen C_O2(t) below C_crit = 0.2 mg/L within "
-        "seconds, triggering viability decay (k_d,anox):",
+        "aeration (u_pwr = 0) and depletes dissolved oxygen C_O2(t) below C_crit = 0.5 mg/L [S] within "
+        "seconds, triggering viability decay at k_d,anox = 280 h⁻¹ [S] on top of a basal death rate of "
+        "0.015 h⁻¹ [S]:",
         style="Normal",
         bold_prefix="3. Anoxic Acetobacter Outage Sensitivity under ZNI Power Cuts (6-ODE). ",
     )
     ins.insert_eq(p_26, "2.7", "2.7")
     ins.insert_p(
         p_26,
-        "Parametric scope caveat: because k_d,anox and C_crit = 0.2 mg/L are simulator-calibrated kinetic "
-        "estimates rather than measured on Chocó isolates, this 6-ODE curve represents a conservative "
-        "operability sensitivity analysis—not experimental proof. Notably, Emde (2017) reports severe "
-        "productivity loss (rather than instantaneous 100% lethality) for 10–45 s aeration cuts in "
-        "industrial Frings acetators; sizing UPS/ATS transfer below 30 s therefore provides a conservative "
-        "engineering safeguard to be verified empirically on a 500 L pilot acetator in WP6.",
+        f"Parametric scope caveat: k_d,anox = 280 h⁻¹ and C_crit = 0.5 mg/L are assumptions [S] chosen so "
+        f"that a 30–45 s cut is lethal, not values measured on Chocó isolates, so this 6-ODE curve is an "
+        f"operability sensitivity analysis, not experimental proof. With them, survival after the cut is "
+        f"{_sw_txt} (Section 5.12.4), so a transfer of 30 s is not conservative: the switchover must stay "
+        f"within {_sw['max_cut_meeting_target_s']} s, which in practice means a UPS on the aeration motors. "
+        f"Emde (2017) reports severe productivity loss, rather than outright lethality, for 10–45 s cuts in "
+        f"industrial Frings acetators; the pilot of WP6 (500 L acetator, 5–60 s cuts) is what will fix both "
+        f"parameters and the target.",
         style="Normal",
     )
 
@@ -1332,8 +1343,9 @@ def evolve_thesis():
     )
     ins.insert_p(
         p_ch4,
-        "To eliminate the ~23% FCI omission and ~7% contribution discrepancy logged when storage tanks "
-        "sat outside the optimization (Section 3.1.3), the unified MILP formulation (milp_v15.py) embeds "
+        "In earlier versions the MILP left the storage tanks and fixed auxiliaries out, so its capital was "
+        "about 23 % below that of the TEA for the same design (12,640 against 16,405 MM COP; Section 5.1.1). "
+        "To close that gap, the unified MILP formulation (milp_v15.py) embeds "
         "endogenous storage tanks, fixed auxiliaries, exact statutory excise algebra, and Stage-2 "
         "operability feedback:",
         style="Normal",
@@ -1395,7 +1407,7 @@ def evolve_thesis():
         "and a custom Python discrete-event simulation (Python DES, inspired by INOSIM methodology, "
         "N = 30 CRN replications with 7-day warm-up, 95 kW plant genset cap, Off-Peak dispatch rule, "
         "CST Art. 179 holiday shifts, and 16 ± 4 h fluvial transit stress). Required upgrades (UPS/ATS "
-        "<= 30 s, 7.5 °C tropical chiller, seasonal SS316L oak surge) and dynamic spoilage feed back into "
+        "transfer ≤ 10 s, 7.5 °C tropical chiller, seasonal SS316L oak surge) and dynamic spoilage feed back into "
         "Burk TEA (Eq. 3.36), while two-stage stochastic evaluation verifies EEV <= RP <= WS (Eq. 3.37):",
         style="Normal",
         bold_prefix="5. Two-Stage Dynamic ZNI Operability Feedback (Stage 1 <-> Stage 2). ",
@@ -1500,19 +1512,19 @@ def evolve_thesis():
     p_ch6 = ins.find_heading("Chapter 6.")
     ins.insert_p(
         p_ch6,
-        "5.12 Reconciled Base-Case Audits, Exploratory Valorization Scenarios, Dynamic ZNI Operability, and Regional Scaling",
+        "5.12 Base-Case Audits, Exploratory Scenarios, Dynamic Operability and Regional Scaling",
         style="Heading 3",
     )
     ins.insert_p(
         p_ch6,
         f"{PENDING_MARK}: the primary base case, its Monte Carlo, H1, freight and flexibility audits, the "
         f"reformulation audit (Table 5.12.2), the fiscal regimes (Table 5.12.3), the bromelain phase map "
-        f"(Table 5.12.11), multi-scale numbering-up (Table 5.12.12), the DNP MGA base-case appraisal and the "
-        f"base-case stress rows of Table 5.12.16 were re-run with the corrected excise of Eq. 3.34 (4,220 "
+        f"(Table 5.12.11), the DNP MGA base-case appraisal and the "
+        f"base-case stress rows of Table 5.12.14 were re-run with the corrected excise of Eq. 3.34 (4,220 "
         f"COP/bottle), and H2–H4 and the two-stage program (Section 5.12.5, Table 5.12.9a) were re-run on the base "
         f"case. The exploratory-specialty results (exploratory column of Table 5.12.1, the exploratory-scenario "
         f"paragraph after Table 5.12.2, Section 5.12.4, the exploratory Monte Carlo, PRCC and EVEI of Section "
-        f"5.12.6, Tables 5.12.14–5.12.15 and the exploratory rows of Table 5.12.16) were still "
+        f"5.12.6, Table 5.12.13, the standalone-W1 test and the exploratory rows of Table 5.12.14) were still "
         f"computed with the earlier excise of 5,065 COP/bottle and must be re-run before they are cited⟧",
         style="Normal",
     )
@@ -1520,7 +1532,7 @@ def evolve_thesis():
     # --- 5.12.1 Primary Base-Case Audits (Non-Strawman H1, Freight, Leaves, H2 Flexibility) ---
     ins.insert_p(
         p_ch6,
-        "5.12.1 Reconciled Commodity Base Case (Primary Optimum), Non-Strawman H1 Audit, Freight Sensitivity, and Operational Flexibility (H2)",
+        "5.12.1 Primary Base Case, H1 Audit, Freight Sensitivity and Flexibility (H2)",
         style="Heading 4",
     )
     it2 = n1["iterative_2pass"]
@@ -1537,13 +1549,13 @@ def evolve_thesis():
         f"baseline, which credits only reject fruit = "
         f"{sgn(ns_pr['gwp_net_t'], 0)} t CO2e/yr, or {ns_pr['gwp_net_t']/(ns_pr['fruta_t']+ns_pr['hojas_t'])*1000:+.1f} "
         f"kg CO2e/t total biomass). Stage-2 dynamic ZNI upgrades on this Base Case (+{up2_ns['d_fci_total_MM']:.1f} "
-        f"MM FCI for UPS/ATS <= 30 s and 7.5 °C chiller plus holiday shifts) yield Stage-2 Base NPV = "
+        f"MM FCI for the genset transfer, the 7.5 °C chiller and the oak surge tanks, plus holiday shifts) yield Stage-2 Base NPV = "
         f"{sgn(ce2_ns['NPV_E2_MM'])} MM COP (MIRR = {ce2_ns['MIRR_E2_pct']:.2f}%).",
         style="Normal",
     )
     ins.insert_table(
         p_ch6,
-        "Table 5.12.1. Primary Reconciled Commodity Base Case vs. Exploratory Specialties Scenario (Tight-Gap Solutions, 0.0000% Internal Closure) " + f"{PENDING_MARK}: exploratory column computed with the earlier excise of 5,065 COP/bottle; re-run with Eq. 3.34⟧",
+        "Table 5.12.1. Primary Base Case vs. Exploratory Specialties Scenario (MILP–TEA Closure < 0.01 %) " + f"{PENDING_MARK}: exploratory column computed with the earlier excise of 5,065 COP/bottle; re-run with Eq. 3.34⟧",
         ["Metric", "Primary Base Case (Stage 1)", "Primary Base Case (Stage 2 ZNI)", "Exploratory Specialties (Stage 1)", "Exploratory Specialties (Stage 2 ZNI)"],
         [
             ["MILP Annual Margin (MM COP/yr)", f"**{fmt_num(c_ns['obj'], 2)}**", "—", fmt_num(c_v15["obj"], 2), "—"],
@@ -1613,7 +1625,8 @@ def evolve_thesis():
         right_align_cols={2, 3, 4, 5},
     )
 
-    # N2 Freight + Chocó Leaf Density + N3 Swaney-Grossmann Flexibility Index
+    # N2 Freight + fruit price (tornado re-optimization) + N3 Swaney-Grossmann Flexibility Index
+    tor_ro = db["T_tornado_caso_base"]["reopt"]
     ins.insert_p(
         p_ch6,
         f"Critical Base-Case Structural Sensitivities & Operational Flexibility (Table 5.12.1c): "
@@ -1623,14 +1636,15 @@ def evolve_thesis():
         f"{sgn(n2['bulk_vinegar_freight'][2]['NPV_MM'])} MM COP, so bulk vinegar logistics must be "
         f"contracted before FID. "
         + (
-            f"(2) Chocó smallholder foliar density (125 -> 40 t/ha) does not change the optimum, because the "
-            f"reformulated base collects no leaves: without leaf-juice vinegar, leaves can enter only as solid "
-            f"fuel and do not pay their collection. "
-            if max(r["leaves_used_t"] for r in n2["choco_leaf_density"]) < 1.0 else
-            f"(2) Reducing Chocó smallholder foliar density from 125 t/ha down to 40 t/ha "
-            f"({fmt_int(n2['choco_leaf_density'][2]['avail_leaves_t'])} t/yr available) gives NPV = "
-            f"{sgn(n2['choco_leaf_density'][2]['NPV_MM'])} MM COP with "
-            f"{fmt_int(n2['choco_leaf_density'][2]['leaves_used_t'])} t/yr of leaves used. "
+            f"(2) The fruit purchase price is the other first-order risk. Re-optimized at each price, the base "
+            f"case reaches NPV = {sgn(tor_ro['fruit_low']['NPV_MM'])} MM COP at "
+            f"{tor_ro['fruit_low']['values']['fruit']:,.0f} COP/kg, breaks even at "
+            f"{tor_ro['fruit_threshold']['values']['fruit']:,.0f} COP/kg (buying "
+            f"{fmt_int(tor_ro['fruit_threshold']['fruit_t'])} t/yr) and loses money at "
+            f"{tor_ro['fruit_high']['values']['fruit']:,.0f} COP/kg (NPV = {sgn(tor_ro['fruit_high']['NPV_MM'])} MM COP, "
+            f"{fmt_int(tor_ro['fruit_high']['fruit_t'])} t/yr); the design hardly changes, so the price acts through the "
+            f"margin. Foliar density is not tested here because the base case collects no leaves at any density "
+            f"(Section 5.12.2). "
         )
         + f"(3) H2 is tested in Section 5.12.5 on this base case: {HY['h2']['f_txt']}; full fossil autonomy "
         f"gives NPV = {sgn(HY['h2']['auto']['NPV_MM'])} MM COP ({HY['h2']['auto']['gap_pct']:.2f}% gap), the single "
@@ -1641,22 +1655,22 @@ def evolve_thesis():
         [f"Bulk Vinegar Freight: {r['freight_COP_L']} COP/L (net {r['net_vin_price_L']} COP/L)", f"{fmt_num(r['vin_m3'],0)} m³ vin.", fmt_num(r["FCI_MM"]), f"**{fmt_num(r['NPV_MM'])}**", pct2(r['MIRR_pct'])]
         for r in n2["bulk_vinegar_freight"]
     ] + [
-        [f"Chocó Leaf Density: {r['leaf_density_t_ha']} t/ha (avail. {fmt_int(r['avail_leaves_t'])} t/yr)", f"{fmt_int(r['leaves_used_t'])} t leaves", fmt_num(r["FCI_MM"]), f"**{fmt_num(r['NPV_MM'])}**", pct2(r['MIRR_pct'])]
-        for r in n2["choco_leaf_density"]
+        [f"Fruit price: {tor_ro[k]['values']['fruit']:,.0f} COP/kg (re-optimized)", f"{fmt_int(tor_ro[k]['fruit_t'])} t fruit", fmt_num(tor_ro[k]["FCI_MM"]), f"**{fmt_num(tor_ro[k]['NPV_MM'])}**", pct2(tor_ro[k]['MIRR_pct'])]
+        for k in ("fruit_low", "fruit_threshold", "fruit_high")
     ] + [
         ["Swaney–Grossmann F, diesel backup (fixed base design)", f"F = {HY['h2']['Fd']:.2f}", fmt_num(ns_tea["FCI_MM"]), fmt_num(ns_tea["NPV_MM"]), f"{ns_tea['MIRR_pct']:.2f}%"],
         ["Swaney–Grossmann F, 100% fossil autonomy (re-optimized design)", f"F = {HY['h2']['Fa']:.2f}", fmt_num(HY['h2']['auto']["FCI_MM"]), fmt_num(HY['h2']['auto']["NPV_MM"]), pct2(HY['h2']['auto']["MIRR_pct"])],
     ]
     ins.insert_table(
         p_ch6,
-        "Table 5.12.1c. Base-Case Outbound Bulk Vinegar Freight, Chocó Foliar Density, and Swaney–Grossmann Flexibility Index (H2)",
+        "Table 5.12.1c. Base Case: Bulk Vinegar Freight, Fruit Price and Swaney–Grossmann Flexibility Index (H2)",
         ["Audit Scenario (Reconciled Base Case)", "Key Output / Index", "FCI (MM)", "NPV (MM)", "MIRR (%)"],
         sens_rows,
         right_align_cols={1, 2, 3, 4},
     )
 
     # --- 5.12.2 Exploratory Specialties & Leaf-Juice Yield Sensitivity ---
-    ins.insert_p(p_ch6, "5.12.2 Superstructure Reformulation Audit and Exploratory Valorization Scenario", style="Heading 4")
+    ins.insert_p(p_ch6, "5.12.2 Superstructure Reformulation and Exploratory Scenario", style="Heading 4")
     ins.insert_p(
         p_ch6,
         f"The superstructure of Chapter 3 was reformulated after the committee review for three reasons. "
@@ -1701,12 +1715,12 @@ def evolve_thesis():
         f"{sgn(ns_tea['NPV_MM'])} MM COP to {sgn(tea['NPV_MM'])} MM COP ({c_v15['gap']*100:.3f}% "
         f"gap; Stage-2 adjusted NPV = {sgn(ce2['NPV_E2_MM'])} MM COP), net GWP moves from "
         f"{sgn(ns_pr['gwp_net_t'], 0)} to {sgn(pr['gwp_net_t'], 0)} t CO2e/yr, and viability depends "
-        f"directly on proving gourmet market absorption (audited down to 100–500 m³/SKU in Table 5.12.15).",
+        f"directly on proving gourmet market absorption; the re-run with tighter caps of 100–500 m³/SKU is pending (Section 5.12.9).",
         style="Normal",
     )
 
     # --- 5.12.3 Fiscal Shock Resilience (with Classic / BiB / W1 column!) ---
-    ins.insert_p(p_ch6, "5.12.3 Fiscal-Shock Resilience Across Five Verified Colombian Regimes (Zero Bag-in-Box Loophole)", style="Heading 4")
+    ins.insert_p(p_ch6, "5.12.3 Resilience to Five Colombian Liquor-Tax Regimes", style="Heading 4")
     ins.insert_p(
         p_ch6,
         f"Enforcing the same Law 1816/2016 excise (Eq. 3.34: 4,220 COP/bottle = 5,627 COP/L under current "
@@ -1753,7 +1767,7 @@ def evolve_thesis():
     )
 
     # --- 5.12.4 Stage-2 Dynamic ZNI Operability (ODEs + Python DES + CI95 Convergence) ---
-    ins.insert_p(p_ch6, "5.12.4 Stage-2 Dynamic ZNI Operability Analysis (4-ODE, 7-ODE, 6-ODE, and Python DES)", style="Heading 4")
+    ins.insert_p(p_ch6, "5.12.4 Stage-2 Dynamic Operability in the ZNI", style="Heading 4")
     des_conv = n5["des_ci95_convergence"]
     des_conv_str = "; ".join(f"N={r['n_reps']}: {r['spoilage_mean_t']:.2f} ± {r['spoilage_ci95_t']:.2f} t ({r['rel_ci95_pct']:.1f}%)" for r in des_conv)
     ins.insert_p(
@@ -1764,16 +1778,25 @@ def evolve_thesis():
         f"HL/HG = {h_st2_c['p404_7ode']['chiller_normal']['HL_HG_ratio']:.2f} (>= 1.25; T_max = "
         f"{h_st2_c['p404_7ode']['chiller_normal']['T_max_c']:.1f} °C), whereas a 28 °C tropical cooling "
         f"tower fails thermally (T_max = {h_st2_c['p404_7ode']['tropical_tower']['T_max_c']:.1f} °C > "
-        f"33.5 °C); (2) 6-ODE aeration-cut sensitivity indicates 100% post-outage survival under a 5 s "
-        f"UPS/ATS switchover versus {h_st2_c['anoxic_6ode']['blackout_45s']['survival_pct']:.1f}% under "
-        f"a 45 s cut, motivating a conservative ATS <= 30 s target (to be verified in WP6); (3) 4-ODE "
+        f"33.5 °C); (2) the 6-ODE aeration-cut sweep gives post-outage survival of {_sw_txt}; above "
+        f"{_sw['max_cut_meeting_target_s']} s survival falls below {_sw['survival_target_pct']:.0f} %, and a 30 s cut "
+        f"leaves {_sw_by[30]['survival_pct']:.1f} % alive and doubles the batch ({_sw_by[30]['batch_h']:.1f} h against "
+        f"{_sw_by[5]['batch_h']:.1f} h), so the ATS target is a transfer of at most "
+        f"{_sw['max_cut_meeting_target_s']} s, or a UPS on the aeration motors, to be verified in WP6; (3) 4-ODE "
         f"refutes 17 °C fermentation (I2f); and (4) a custom Python discrete-event simulation (Python DES, "
         f"inspired by INOSIM methodology, not commercial INOSIM software) of peak-May reception with a "
         f"7-day warm-up shows that an Off-Peak Dispatch Rule (staggering press/CIP/PTAR/specialty loads "
-        f"around the 95 kW nominal plant diesel-genset ceiling plus CST Art. 179 holiday shifts) keeps "
-        f"P95 peak power near {h_st2_c['des_peak_may'][1]['peak_kw_p95']:.1f} kW with only "
-        f"{h_st2_c['des_peak_may'][1]['spoilage_t']:.2f} t spoilage (and "
-        f"{h_st2_c['des_peak_may'][2]['spoilage_t']:.2f} t under 16 ± 4 h fluvial transit delays). "
+        f"around the 95 kW nominal plant diesel-genset ceiling plus CST Art. 179 holiday shifts) lowers the "
+        f"P95 peak from {h_st2_c['des_peak_may'][0]['peak_kw_p95']:.1f} to "
+        f"{h_st2_c['des_peak_may'][1]['peak_kw_p95']:.1f} kW and spoilage from "
+        f"{h_st2_c['des_peak_may'][0]['spoilage_t']:.2f} to {h_st2_c['des_peak_may'][1]['spoilage_t']:.2f} t "
+        f"({h_st2_c['des_peak_may'][2]['spoilage_t']:.2f} t under 16 ± 4 h fluvial transit delays). The rule does "
+        f"not keep the plant under the 95 kW cap: the P95 stays above it "
+        f"({h_st2_c['des_peak_may'][1]['peak_kw_p95']:.1f} kW, {h_st2_c['des_peak_may'][2]['peak_kw_p95']:.1f} kW "
+        f"under fluvial stress) for {h_st2_c['des_peak_may'][1]['hours_above_95']:.2f} h over the simulated "
+        f"peak-May window, so the genset must be rated at least "
+        f"{math.ceil(h_st2_c['des_peak_may'][2]['peak_kw_p95']/5)*5:.0f} kW, or backed by a battery buffer. "
+        f"{PENDING_MARK}: capital of the larger genset or battery not yet costed in the Stage-2 TEA⟧ "
         f"Monte Carlo CI95 convergence testing confirms N = 30 CRN replications is statistically stable "
         f"({des_conv_str}). Feeding these upgrades back into Burk TEA yields Stage-2 Base-Case NPV = "
         f"{sgn(ce2_ns['NPV_E2_MM'])} MM COP and Exploratory Specialties NPV = "
@@ -1807,7 +1830,7 @@ def evolve_thesis():
     )
 
     # --- 5.12.5 H4, H2 and H3 on the primary base case (block U) ---
-    ins.insert_p(p_ch6, "5.12.5 Demand Frontier (H4), Fossil Autonomy Sweep (H2), and Margin–GWP Front (H3) on the Primary Base Case", style="Heading 4")
+    ins.insert_p(p_ch6, "5.12.5 Demand Frontier (H4), Fossil Autonomy (H2) and Margin–GWP Front (H3)", style="Heading 4")
     _h2, _h3, _h4 = HY["h2"], HY["h3"], HY["h4"]
     _a = _h2["auto"]
     _sw_ok = [r for r in _h2["sweep"] if r.get("feasible")]
@@ -1993,7 +2016,7 @@ def evolve_thesis():
     )
 
     # --- 5.12.6 Stochastic Programming, Conditional LHS, PRCC, EVEI ---
-    ins.insert_p(p_ch6, "5.12.6 Two-Stage Stochastic Value (EEV <= RP <= WS), Correlated LHS, PRCC, and SKU EVEI", style="Heading 4")
+    ins.insert_p(p_ch6, "5.12.6 Two-Stage Stochastic Value and Correlated Risk", style="Heading 4")
     _st = HY["st"]
     _cand = _st["candidate_designs"]
     _st_txt = (
@@ -2071,20 +2094,23 @@ def evolve_thesis():
     )
 
     # --- 5.12.7 Bug-Fixed Option B Green Bromelain, Multi-Scale, Hub-and-Spoke ---
-    ins.insert_p(p_ch6, "5.12.7 Option B Green Bromelain (I3cCarr), Multi-Scale Numbering-Up, and Regional Hub-and-Spoke (MS-RO/MS-Xan/MS-Cit)", style="Heading 4")
+    ins.insert_p(p_ch6, "5.12.7 Peel Bromelain by Carrageenan and Regional Hub Thresholds", style="Heading 4")
     ins.insert_p(
         p_ch6,
-        f"Figure 5.26 and Tables 5.12.11–5.12.13 delineate the boundary between on-site Bajo Atrato "
-        f"processing and regional hub integration. On the reformulated Base Case "
-        f"({fmt_int(ns_pr['fruta_t'])} t/yr fruit, Table 5.12.11), green carrageenan precipitation (I3cCarr) "
-        f"is selected in {sum(1 for r in n4['carrageenan_phase_map'] if r['selected_enzyme'] != 'no')} of "
-        f"{len(n4['carrageenan_phase_map'])} yield–price cells, which places crude bromelain inside the "
-        f"primary design subject to the WP3 assay. Across proportionally scaled markets (0.5x to 16x with "
-        f"a fixed 1,500 m³/yr specialty ceiling, Table 5.12.12), catalogue unit maxima saturate near "
-        f"2x–5x (open MIP gaps of {min(r['gap_pct'] for r in n4['multiscale_clean']):.0f}–"
-        f"{max(r['gap_pct'] for r in n4['multiscale_clean']):.0f}% within the time limit), so true 20 t/h "
-        f"operation requires modular numbering-up of parallel 1x–2x trains. Finally, Maroulis–Saravacos "
-        f"models MS-RO, MS-Xan, and MS-Cit (Table 5.12.13) place xanthan gum (F_min = "
+        f"Figure 5.26 and Tables 5.12.11–5.12.12 delineate what is recovered on site and what would need a "
+        f"regional hub. The base case recovers bromelain from one source only: the peel juice, by green "
+        f"carrageenan precipitation and spray drying (I3cCarr, Carr+SD), about "
+        f"{fmt_int(ns_pr.get('enzima_kg', 4787))} kg/year of crude enzyme. Core bromelain, by ceramic "
+        f"ultrafiltration of the core juice or through the hub, is not selected, which is why the hub and core "
+        f"revenue of the base case is 0 in Table 5.12.2. On the reformulated base case "
+        f"({fmt_int(ns_pr['fruta_t'])} t/yr fruit, Table 5.12.11), the carrageenan route is selected in "
+        f"{sum(1 for r in n4['carrageenan_phase_map'] if r['selected_enzyme'] != 'no')} of "
+        f"{len(n4['carrageenan_phase_map'])} yield–price cells, subject to the WP3 assay. The multi-scale "
+        f"numbering-up table of earlier versions is withdrawn: at 2x and 5x its runs bought less fruit than at "
+        f"1x, with MIP gaps of {min(r['gap_pct'] for r in n4['multiscale_clean']):.0f}–"
+        f"{max(r['gap_pct'] for r in n4['multiscale_clean']):.0f} %, so they do not describe the effect of scale; "
+        f"the supply-scale sweep of the base case is pending (Section 5.3.0). Finally, Maroulis–Saravacos "
+        f"models MS-RO, MS-Xan, and MS-Cit (Table 5.12.12) place xanthan gum (F_min = "
         f"{j_all['hub_spoke_thresholds']['T2_UF_SinSolvente']['F_min_th']:.2f} t/h solvent-free UF) and "
         f"citric acid (F_min = {j_all['hub_spoke_thresholds']['C2_BMED_Liq50']['F_min_th']:.2f} t/h BMED) "
         f"at a regional fluvial hub fed by 20 °Brix RO concentrate rather than on-site; consistently, inside "
@@ -2094,8 +2120,8 @@ def evolve_thesis():
     ins.insert_figure(
         p_ch6,
         "fig_v15_07_carr_multiscale_hub.png",
-        "Figure 5.26. Option B green carrageenan bromelain activation map (bounded Base Case), monotonic "
-        "multi-scale numbering-up (0.62–20 t/h), and MS-RO/MS-Xan/MS-Cit Hub-and-Spoke F_min thresholds. " + f"{PENDING_MARK}: figure drawn with the earlier excise of 5,065 COP/bottle; redraw with Eq. 3.34⟧",
+        "Figure 5.26. Option B green carrageenan bromelain activation map (bounded Base Case), "
+        "multi-scale panel (withdrawn, see text), and MS-RO/MS-Xan/MS-Cit Hub-and-Spoke F_min thresholds. " + f"{PENDING_MARK}: figure drawn with the earlier excise of 5,065 COP/bottle; redraw with Eq. 3.34 and without the multi-scale panel⟧",
     )
     ins.insert_table(
         p_ch6,
@@ -2114,28 +2140,11 @@ def evolve_thesis():
         ],
         right_align_cols={0, 1, 3, 4, 5},
     )
+    # Table 5.12.12 (multi-scale numbering-up) withdrawn after the jury review (m16): 2x and 5x runs bought
+    # less fruit than 1x with MIP gaps of 69-421 %. Data kept in N_revisor2_v4_campaign.N4.multiscale_clean.
     ins.insert_table(
         p_ch6,
-        "Table 5.12.12. Multi-Scale Numbering-Up Across 0.62–20 t/h (Proportional Base Markets + 1,500 m³/SKU Specialty Cap)",
-        ["Plant Scale", "Fruit (t/yr)", "FCI (MM)", "NPV (MM)", "MIRR (%)", "NPV / FCI", "Spec. Rev. Share", "MIP Gap"],
-        [
-            [
-                r["label"],
-                fmt_num(r["fruit_t"], 0),
-                fmt_num(r["FCI_MM"]),
-                fmt_num(r["NPV_MM"]),
-                pct2(r['MIRR_pct']),
-                f"{r['npv_per_fci']:.2f}x",
-                f"{r['spec_share_rev_pct']:.1f}%",
-                f"{r['gap_pct']:.2f}%",
-            ]
-            for r in n4["multiscale_clean"]
-        ],
-        right_align_cols={1, 2, 3, 4, 5, 6, 7},
-    )
-    ins.insert_table(
-        p_ch6,
-        "Table 5.12.13. Regional Hub-and-Spoke Minimum Profitable Scale Thresholds (MS-RO, MS-Xan, MS-Cit)",
+        "Table 5.12.12. Regional Hub-and-Spoke Minimum Profitable Scale Thresholds (MS-RO, MS-Xan, MS-Cit)",
         ["Bioproduct Topology", "Min. Profitable Scale F_min", "TAC at 3 t/h (USD/kg)", "Module NPV at 3 t/h (MUSD)"],
         [
             [
@@ -2150,18 +2159,18 @@ def evolve_thesis():
     )
 
     # --- 5.12.8 Hot-Spots, Territorial Value, DNP MGA Phase II (Official 9% SDR, Both Cases!) ---
-    ins.insert_p(p_ch6, "5.12.8 Stage-3 Hot-Spot Diagnosis, Territorial Impact, and DNP MGA Web Phase II (Official 9% Real SDR)", style="Heading 4")
+    ins.insert_p(p_ch6, "5.12.8 Stage-3 Hot Spots, Territorial Impact and DNP MGA Phase II", style="Heading 4")
     ins.insert_p(
         p_ch6,
-        f"Section hot-spot decomposition (Table 5.12.14 and Figure 5.27) identifies utilities/chilling "
+        f"Section hot-spot decomposition (Table 5.12.13 and Figure 5.27) identifies utilities/chilling "
         f"and acetification as dominant electricity consumers. Under Heinzle et al. (2006) territorial "
         f"accounting, the plant generates ~17–21 permanent direct jobs and retains "
         f"{fmt_num(soc_c['value_retained_MM'])} MM COP/yr in Riosucio and Carmen del Darién. "
-        f"The hot-spot rows of Table 5.12.14 describe the exploratory specialties portfolio, not the base "
+        f"The hot-spot rows of Table 5.12.13 describe the exploratory specialties portfolio, not the base "
         f"case. "
         f"{PENDING_MARK}: section hot-spot decomposition of the primary base case⟧ "
         f"The social appraisal of the base case follows Section 4.8.3 and is built as a bridge from the private "
-        f"NPV (Table 5.12.14b), with the source of every accounting price ratio in Table 5.12.14c. Starting from "
+        f"NPV (Table 5.12.13b), with the source of every accounting price ratio in Table 5.12.13c. Starting from "
         f"the private NPV of {sgn(m10['pasos'][0]['NPV_MM'])} MM COP, which the bridge reproduces exactly, "
         f"removing income tax ({sgn(m10['pasos'][1]['delta_MM'])}) and local property taxes "
         f"({sgn(m10['pasos'][2]['delta_MM'])}) as transfers and discounting at 9% "
@@ -2195,7 +2204,7 @@ def evolve_thesis():
     )
     ins.insert_table(
         p_ch6,
-        "Table 5.12.14. Stage-3 Plant Section Hot-Spot Diagnosis of the Exploratory Specialties Portfolio (Not the Base Case) " + f"{PENDING_MARK}: computed with the earlier excise of 5,065 COP/bottle; re-run with Eq. 3.34⟧",
+        "Table 5.12.13. Stage-3 Plant Section Hot-Spot Diagnosis of the Exploratory Specialties Portfolio (Not the Base Case) " + f"{PENDING_MARK}: computed with the earlier excise of 5,065 COP/bottle; re-run with Eq. 3.34⟧",
         ["Plant Section (Exploratory Portfolio)", "Annualized CAPEX", "Electricity", "Revenue", "Hot-Spot"],
         [
             [
@@ -2211,7 +2220,7 @@ def evolve_thesis():
     )
     ins.insert_table(
         p_ch6,
-        "Table 5.12.14b. Bridge from the Private NPV to the Social NPV of the Primary Base Case (Each Step Changes One Item; MM COP)",
+        "Table 5.12.13b. Bridge from the Private NPV to the Social NPV of the Primary Base Case (Each Step Changes One Item; MM COP)",
         ["Step", "NPV (MM COP)", "Change (MM COP)", "IRR (%)", "Basis"],
         [
             [s["step"], fmt_num(s["NPV_MM"]), sgn(s["delta_MM"]) if i else "—", f"{s['IRR_pct']:.2f}", s["note"]]
@@ -2225,7 +2234,7 @@ def evolve_thesis():
     )
     ins.insert_table(
         p_ch6,
-        "Table 5.12.14c. Accounting Price Ratios (RPC) Used in the Social Bridge and Their Sources",
+        "Table 5.12.13c. Accounting Price Ratios (RPC) Used in the Social Bridge and Their Sources",
         ["Item", "RPC", "Source"],
         [
             [k.replace("_", " "), f"{v['valor']:.3f}", v["fuente"]]
@@ -2240,65 +2249,83 @@ def evolve_thesis():
     # --- 5.12.9 Structural Stress Tests (Fixed-Reinvestment 10% MIRR + Standard IRR!) ---
     ins.insert_p(
         p_ch6,
-        "5.12.9 Structural Stress Tests: Sub-1% Optimality, Stage-1/2 Fixed-Point Convergence, Conservative Gourmet Caps, Standalone W1, and PDET Financial Stress (Fixed-Reinvestment MIRR & IRR)",
+        "5.12.9 Structural Stress Tests",
         style="Heading 4",
     )
     ins.insert_p(
         p_ch6,
-        f"Five targeted stress audits complete the structural evaluation: "
-        f"(1) Sub-1% Optimality: HiGHS 1.16 branch-and-cut closes the Primary Base Case to "
-        f"{c_ns['gap']*100:.2f}% and the Exploratory Specialties optimum to {tg['gap_pct']:.3f}% "
-        f"(incumbent = {fmt_num(tg['obj_MM'],2)} MM COP/yr vs. dual bound = {fmt_num(tg['bound_MM'],2)} MM/yr, "
-        f"propagated consistently across Table 5.12.1). "
-        f"(2) Stage-1 <-> Stage-2 Fixed-Point Convergence: Re-solving Stage-1 MILP with binary-coupled "
-        f"Stage-2 upgrade CAPEX, holiday shift OPEX, and dynamic spoilage inside the objective confirms "
-        f"zero discrete topology changes across all 28 equipment groups (y*(2) == y*(1)), while operational "
-        f"re-dispatch recovers +{fp['delta_NPV_E2_MM']:.1f} MM COP. "
-        f"(3) Standalone W1 (<0.5% v/v) under the 2026 Bill: Decoupling W1 from taxed wine sales enables "
-        f"{w1s['standalone_2026_w1_out_m3']:.1f} m³/yr of excise-exempt W1 ({sgn(w1s['uplift_vs_coupled_MM'])} "
-        f"MM COP over the coupled 2026-bill case, conditional on DIAN ruling WP7). "
-        f"(4) Conservative Gourmet Market Caps (Table 5.12.15): Whereas 100 m³/SKU barely amortizes "
-        f"specialty module CAPEX (NPV = +2,752.4 MM vs. {sgn(ce2_ns['NPV_E2_MM'])} MM Base Case), "
-        f"securing 250 m³/yr per SKU (500 m³/yr combined, 16.7% of vinegar volume) more than doubles "
-        f"Stage-2 NPV to +7,387.5 MM COP. "
-        f"(5) PDET/ZNI Financial Stress Matrix (Table 5.12.16): To avoid the mechanical artifact where "
-        f"MIRR rises with WACC when reinvestment is tied to the financing rate, Table 5.12.16 reports "
-        f"both standard IRR and fixed-reinvestment MIRR (reinvestment locked at 10% real) across WACC "
-        f"(10–15% real), retail working capital (30–90 days), and a -15% specialty price haircut for "
-        f"both the Primary Base Case and the Exploratory Specialties scenario.",
+        f"Five stress tests close the evaluation. (1) Optimality: HiGHS 1.16 closes the primary base case to "
+        f"{c_ns['gap']*100:.2f} % and the exploratory-specialties optimum to {tg['gap_pct']:.1f} % (incumbent "
+        f"{fmt_num(tg['obj_MM'],0)} MM COP/yr against a dual bound of {fmt_num(tg['bound_MM'],0)}), the values "
+        f"used in Table 5.12.1.",
         style="Normal",
     )
-    ins.insert_table(
+    ins.insert_p(
         p_ch6,
-        "Table 5.12.15. Stage-2 Viability Under Conservative Exploratory Gourmet Market Caps (0–1,500 m³/SKU) " + f"{PENDING_MARK}: computed with the earlier excise of 5,065 COP/bottle; re-run with Eq. 3.34⟧",
-        ["Specialty Cap (m³/SKU)", "Total Gourmet Output (m³/yr)", "Stage-2 FCI (MM COP)", "Stage-2 NPV (MM COP)", "Stage-2 MIRR (%)"],
-        [
-            [
-                f"{r['cap_per_sku_m3']:,}",
-                fmt_num(r["spec_total_m3"], 1),
-                fmt_num(r["FCI_E2_MM"], 1),
-                f"**{fmt_num(r['NPV_E2_MM'], 1)}**",
-                f"**{r['MIRR_E2_pct']:.2f}%**",
-            ]
-            for r in m_hard["gourmet_cap_sensitivity"]
-        ],
-        right_align_cols={0, 1, 2, 3, 4},
+        f"(2) Stage-1 and Stage-2 fixed point: re-solving Stage 1 with the Stage-2 upgrade capital, the "
+        f"holiday shifts and dynamic spoilage in the objective leaves all 28 equipment groups unchanged. The "
+        f"exploratory Stage-2 NPV moves by {sgn(fp['delta_NPV_E2_MM'])} MM COP "
+        f"({fmt_num(fp['iter1_NPV_E2_MM'])} to {fmt_num(fp['iter2_NPV_E2_MM'])}), and the second iteration "
+        f"closed only to a {fp['iter2_gap_pct']:.1f} % gap, so the test confirms the topology, not the margin.",
+        style="Normal",
     )
+    ins.insert_p(
+        p_ch6,
+        f"(3) Standalone W1 under the 2026 bill: if taxed wine is not sold and dealcoholized wine (W1) may be "
+        f"sold on its own, the optimum still makes {w1s['standalone_2026_w1_out_m3']:.0f} m³ of W1. It sells "
+        f"{fmt_num(w1s['standalone_2026_v1_out_m3'])} m³ of balsamic glaze (V1) and "
+        f"{fmt_num(w1s['standalone_2026_v23_out_m3'])} m³ of oak-aged vinegar (V2/V3) instead, with NPV = "
+        f"{sgn(w1s['standalone_2026_NPV_E1_MM'])} MM COP against {sgn(w1s['coupled_2026_NPV_E1_MM'])} MM COP "
+        f"when wine is sold ({sgn(w1s['uplift_vs_coupled_MM'])} MM COP). W1 adds nothing on its own, so the "
+        f"DIAN ruling it would need (WP7) is not worth seeking for this purpose. Both runs are exploratory and "
+        f"use the earlier excise.",
+        style="Normal",
+    )
+    ins.insert_p(
+        p_ch6,
+        f"(4) Conservative gourmet caps: the earlier table of Stage-2 runs with gourmet caps of 0–1,500 m³ per "
+        f"product is withdrawn. Its MIP gaps were "
+        f"{min(r.get('gap_pct', 0) for r in m_hard['gourmet_cap_sensitivity']):,.0f}–"
+        f"{max(r.get('gap_pct', 0) for r in m_hard['gourmet_cap_sensitivity']):,.0f} %, its zero-cap row "
+        f"(NPV {sgn(m_hard['gourmet_cap_sensitivity'][0]['NPV_E2_MM'])} MM COP, FCI "
+        f"{fmt_num(m_hard['gourmet_cap_sensitivity'][0]['FCI_E2_MM'])}) is a different design from the base case, "
+        f"and it was computed with the earlier excise, so it does not show how large a gourmet market must be "
+        f"before the specialties pay. {PENDING_MARK}: gourmet-cap sweep to be re-solved with Eq. 3.34 and an "
+        f"acceptable gap⟧",
+        style="Normal",
+    )
+    ins.insert_p(
+        p_ch6,
+        f"(5) Financial stress (Table 5.12.14): NPV, IRR and MIRR across a WACC of 10–15 % real, working "
+        f"capital of 30–90 days and a −15 % specialty price cut. The MIRR uses 10 % real as both the finance "
+        f"and the reinvestment rate, so it changes only with the cash flows; WACC acts only through the NPV. "
+        f"Earlier versions tied the finance rate to WACC, which made the MIRR rise with WACC.",
+        style="Normal",
+    )
+
+    def _mirr_fixed(rows):
+        # MIRR with finance and reinvestment rates both fixed at 10 % real. Rows that share working capital
+        # and prices have identical cash flows (same IRR), so their MIRR is that of the row at WACC = 10 %.
+        ref = {(r["wc_days"], r["IRR_pct"]): r["MIRR_reinv10_pct"] for r in rows if abs(r["wacc_real_pct"] - 10.0) < 1e-9}
+        return [ref.get((r["wc_days"], r["IRR_pct"])) for r in rows]
+
+    mirr_b = _mirr_fixed(n5["stress_base_no_spec"])
+    mirr_s = _mirr_fixed(n5["stress_exploratory_spec"])
     stress_rows = []
-    for rb_row, rs_row in zip(n5["stress_base_no_spec"], n5["stress_exploratory_spec"]):
+    for rb_row, rs_row, mb, ms in zip(n5["stress_base_no_spec"], n5["stress_exploratory_spec"], mirr_b, mirr_s):
         stress_rows.append([
             rb_row["scenario"],
             f"{rb_row['wacc_real_pct']:.0f}% / {rb_row['wc_days']} d",
             f"**{fmt_num(rb_row['NPV_E2_MM'])}**",
             f"{rb_row['IRR_pct']:.2f}%" if rb_row["IRR_pct"] is not None else "N/A",
-            f"{rb_row['MIRR_reinv10_pct']:.2f}%" if rb_row["MIRR_reinv10_pct"] is not None else "N/A",
+            f"{mb:.2f}%" if mb is not None else "n/a",
             fmt_num(rs_row["NPV_E2_MM"]),
             f"{rs_row['IRR_pct']:.2f}%" if rs_row["IRR_pct"] is not None else "N/A",
-            f"{rs_row['MIRR_reinv10_pct']:.2f}%" if rs_row["MIRR_reinv10_pct"] is not None else "N/A",
+            f"{ms:.2f}%" if ms is not None else "n/a",
         ])
     ins.insert_table(
         p_ch6,
-        "Table 5.12.16. PDET / ZNI Financial Stress Matrix (Fixed-Reinvestment 10% MIRR & Standard IRR: Base Case vs. Exploratory Specialties) " + f"{PENDING_MARK}: exploratory rows computed with the earlier excise of 5,065 COP/bottle; re-run with Eq. 3.34⟧",
+        "Table 5.12.14. Financial Stress Matrix: NPV, IRR and MIRR (Finance and Reinvestment at 10 % Real), Base Case vs. Exploratory Specialties " + f"{PENDING_MARK}: exploratory rows computed with the earlier excise of 5,065 COP/bottle, and the MIRR of the exploratory row with the price cut (n/a) not recomputed; re-run with Eq. 3.34⟧",
         ["Stress Scenario", "WACC / WC", "Base NPV (MM)", "Base IRR", "Base MIRR (10% r)", "Expl. NPV (MM)", "Expl. IRR", "Expl. MIRR (10% r)"],
         stress_rows,
         right_align_cols={1, 2, 3, 4, 5, 6, 7},
@@ -2319,7 +2346,7 @@ def evolve_thesis():
             ["**WP3**", "Green Carrageenan Bromelain", "M3–M6", "CCD (pH x kappa-carrageenan x T); Kjeldahl TN & CDU activity assay", "Active protein >= 2.2 g/L & >= 1,200 GDU/g (else defer Optional Module B)"],
             ["**WP4**", "W1 Vacuum Dealcoholization", "M4–M7", "Vacuum rectification (45 °C / 80 mbar) + GC-MS + sensory panel (exploratory scenario)", "Residual EtOH < 0.50% v/v verified & hedonic score >= 7/9"],
             ["**WP5**", "V1 Glaze & V2/V3 FSC Oak", "M5–M8", "Culinary formulation map (NTC 2188 4.00% AcOH); 30-d FSC/FDA oak (Q. petraea/Q. alba) + 0.5% own fiber", "4.00% w/v AcOH compliance & 180-d zero phase separation"],
-            ["**WP6**", "Pilot ZNI Thermal & Anoxic Test", "M6–M9", "500 L acetator 5–60 s aeration-cut test + 7.5 °C glycol cooling loop (calibrating 6-ODE/7-ODE)", "ATS transfer <= 15 s; full productivity recovery after 15 s cut"],
+            ["**WP6**", "Pilot ZNI Thermal & Anoxic Test", "M6–M9", "500 L acetator 5–60 s aeration-cut test + 7.5 °C glycol cooling loop (calibrating 6-ODE/7-ODE)", f"ATS transfer ≤ {_sw['max_cut_meeting_target_s']} s; survival ≥ {_sw['survival_target_pct']:.0f} % after a {_sw['max_cut_meeting_target_s']} s cut"],
             ["**WP7**", "INVIMA Sanitary Registry & Wine Excise (Law 1816)", "M7–M11", "INVIMA registration and labeling dossiers for bottled pineapple wine, bulk pineapple vinegar, peel flour and bromelain; excise registration with the Chocó departmental tax office (Law 1816/2016, arts. 19–20); binding written DIAN ruling on W1/V1/V2-V3 only if the exploratory specialties are pursued", "INVIMA registrations granted & excise confirmed at <= 4,220 COP/bottle (Eq. 3.34), else the base case re-run at the confirmed rate"],
             ["**WP8**", "Market Off-Take, Freight & EPC", "M10–M12", "Regional fruit-purchase contracts, bulk vinegar freight/off-take MoUs, licensed SuperPro run, ±15% EPC quotes, MGA Phase III filing", "Fruit contracts cover the base intake; Base NPV > 0 under contracted freight; >= 60% off-take MoUs -> GO FID"],
         ],
@@ -2352,7 +2379,7 @@ def evolve_thesis():
         f"tagging all exploratory specialty prices, freight rates, and dynamic simulator parameters as [S] "
         f"(Table B.2).",
         style="Normal",
-        bold_prefix="Unified Parameter Registry Expansion (193 Audited Parameters). ",
+        bold_prefix=f"Unified Parameter Registry Expansion ({len(reg_rows)} Audited Parameters). ",
     )
     key_params = [
         "TRM", "precio_fruta_kg", "carbohidrato_jugo_hojas", "etanol_jugo_hojas", "pci_ar_corona_MJ_t",
@@ -2380,8 +2407,8 @@ def evolve_thesis():
         f"LibreOffice headless recalculation) alongside the DNP MGA Web Phase II workbook "
         f"(results/v15/MGA_FaseII_v15.xlsx, built by v15_integracion/generar_mga_caso_base.py). The MGA workbook "
         f"covers the base case only: its financial sheet repeats the private TEA (NPV = {sgn(c_ns['tea']['NPV_MM'])} MM COP), "
-        f"and its economic and social sheet holds the private-to-social bridge of Table 5.12.14b with the DNP accounting "
-        f"price ratios and sources of Table 5.12.14c, at the official 9.0% real SDR (VPNS = {sgn(mga_b['vpns_MM'])} MM COP, "
+        f"and its economic and social sheet holds the private-to-social bridge of Table 5.12.13b with the DNP accounting "
+        f"price ratios and sources of Table 5.12.13c, at the official 9.0% real SDR (VPNS = {sgn(mga_b['vpns_MM'])} MM COP, "
         f"TIRS = {mga_b['tirs_pct']:.2f}%, RBC = {mga_b['rbc']:.2f} with the excise kept as a social cost; "
         f"{sgn(mga_b['vpns_transfer_MM'])} MM COP with the excise as a transfer). Its territorial sheet reports the regional "
         f"fruit purchase of Section 2.1.2. The earlier version of the workbook (uniform ratios, Base Case VPNS = "
@@ -2461,6 +2488,9 @@ def evolve_thesis():
     pending_items = rewrite_chapters_5_6(doc, ins, db)
     print("12c. Jury observations M4, M9, M10 (scope, LCA baseline, social bridge)...", flush=True)
     print(f"    {len(CJ.aplicar(doc, ins, db))} paragraphs and tables rewritten.", flush=True)
+    print("12d. Minor and editorial jury corrections (m1-m20)...", flush=True)
+    _cm = CM.aplicar(doc, db)
+    print(f"    {sum(_cm.values())} edits: " + ", ".join(f"{k} {v}" for k, v in sorted(_cm.items())), flush=True)
     print(f"    {len(pending_items)} base-case analyses marked as pending in the text.", flush=True)
 
     print(f"13. Saving unified hardened dissertation to {OUT_DOCX}...", flush=True)

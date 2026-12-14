@@ -54,7 +54,7 @@ El diseño anterior, re-evaluado con el modelo actual, da VPN +5 545,0 MM COP co
 
 La lista completa está en la sección 3. Lo principal:
 
-- 29 resultados marcados ⟦PENDING⟧ en la tesis: 14 son figuras o escenarios exploratorios calculados con el impuesto anterior de 5 065 COP/botella, y 15 son figuras y análisis del caso base que faltan;
+- 30 resultados marcados ⟦PENDING⟧ en la tesis: 14 son figuras o escenarios exploratorios calculados con el impuesto anterior de 5 065 COP/botella (uno de ellos, el barrido de topes gourmet, se retiró por sus brechas de optimalidad y debe volver a resolverse), y 16 son figuras y análisis del caso base que faltan (el último, el capital del grupo electrógeno mayor o la batería que pide la Sección 5.12.4);
 - el frente margen–GWP (H3) re-optimizado con la línea base corregida;
 - las tarifas ad valorem del Decreto 1474 y del proyecto de ley de 2026 (30 % y 35 %), que la Sección 4.1.6 aún atribuye al comité;
 - el libro Excel del caso base del Apéndice D y el paquete SuperPro, que siguen con el diseño anterior;
@@ -156,7 +156,7 @@ La afirmación de neutralidad se retira para el caso base.
 - El generador viejo `generar_tesis_v3_en.py`, que escribía otra tesis con otras cifras sobre los mismos archivos, se borró (ver `VERSIONES.md`).
 
 **Qué falta.**
-- 29 marcas ⟦PENDING⟧ en la tesis (sección 3).
+- 30 marcas ⟦PENDING⟧ en la tesis (sección 3).
 - El libro `TEA_excel_v15/TEA_v15_Central_NoSpec.xlsx`, que el Apéndice D cita como libro del caso base, se generó con el caso base anterior (VPN 1 889 MM COP). Se regenera con el bloque K de `run_v15_campaign.py`, que necesita re-resolver el caso base.
 - El paquete SuperPro (`superpro/Paquete_SuperPro_v12.docx`) y el informe técnico v12 (ahora en `historico/`) describen el diseño anterior.
 - Una diferencia en el renglón mensual del caso base (3,5 t de fruta y 1,0 m³ de vino) sigue sin explicar.

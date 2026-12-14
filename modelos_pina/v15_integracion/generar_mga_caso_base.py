@@ -36,7 +36,7 @@ DEC3 = "0.000"
 PCT = "0.0%"
 PCT2 = "0.00%"
 
-# Traducción de las etiquetas en inglés del bloque V (las mismas de las Tablas 5.12.14b y 5.12.14c de la tesis).
+# Traducción de las etiquetas en inglés del bloque V (las mismas de las Tablas 5.12.13b y 5.12.13c de la tesis).
 PASOS_ES = {
     "Private NPV (after income tax, 10% real WACC)": ("VPN privado (después de renta, WACC real 10 %)",
                                                        "TEA del caso base (reglas de flujo de tea_burk)"),
@@ -160,7 +160,7 @@ def build(db, path=MGA_PATH):
     ws2["A1"] = "DNP MGA Web Fase II — Evaluación económica y social del caso base (TSD 9 % real, Res. DNP 1092 de 2022)"
     ws2["A1"].font = H1
     ws2["A2"] = ("Puente de la evaluación privada a la social, un ajuste a la vez (puente_social_acv.py; "
-                 "Tabla 5.12.14b de la tesis). Variante recomendada: impuesto al consumo como costo social.")
+                 "Tabla 5.12.13b de la tesis). Variante recomendada: impuesto al consumo como costo social.")
     rows = [("Paso del puente", "VPN (MM COP)", "Cambio (MM COP)", "TIR", "RBC", "Nota")]
     for s in m10["pasos"]:
         lab, note = PASOS_ES.get(s["step"], (s["step"], s["note"]))

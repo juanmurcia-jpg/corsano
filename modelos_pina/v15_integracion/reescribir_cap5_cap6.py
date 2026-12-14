@@ -522,8 +522,8 @@ def rewrite_chapters_5_6(doc, ins, db):
         f"because 500,000 bottles and 3,000 m³ of vinegar are the binding caps, and the market-to-supply ratio "
         f"is R_mkt = {s_mkt['R_mkt_ratio']:.2f} (Section 5.12.1). With uncapped wine and 6,000 m³ of vinegar "
         f"(R_mkt = {s_cap['R_mkt_ratio']:.2f}) the margin rises to {_f(s_cap['sim_margin_MM'])} MM COP/year and "
-        f"the NPV to {_s(s_cap['sim_NPV_MM'])} MM COP, so growth depends on demand. Numbering-up of the "
-        f"exploratory portfolio is reported in Table 5.12.12. "
+        f"the NPV to {_s(s_cap['sim_NPV_MM'])} MM COP, so growth depends on demand. The multi-scale "
+        f"numbering-up table of earlier versions is withdrawn (Section 5.12.7). "
         + pend("supply-scale sweep of the primary base case, equivalent to Figure 5.7, not yet computed"),
     )
     close_base(a, 3)
@@ -629,7 +629,7 @@ def rewrite_chapters_5_6(doc, ins, db):
         f"Financing. With the Stage-2 operability upgrades (genset, chiller and holiday dispatch; Section 5.12.4) "
         f"the FCI rises to {_f(e2['FCI_E2_MM'])} MM COP and the NPV falls to {_s(e2['NPV_E2_MM'])} MM COP. At a "
         f"12 % real rate, typical of PDET financing, it is {_s(st12['NPV_E2_MM']) if st12 else pend('NPV at 12 %')} "
-        f"MM COP, and at 15 % {_s(st15['NPV_E2_MM']) if st15 else pend('NPV at 15 %')} MM COP (Table 5.12.16).",
+        f"MM COP, and at 15 % {_s(st15['NPV_E2_MM']) if st15 else pend('NPV at 15 %')} MM COP (Table 5.12.14).",
     )
     ins.insert_p(
         a,
@@ -652,7 +652,7 @@ def rewrite_chapters_5_6(doc, ins, db):
         f"growers {_f(vb['fruit'])} MM COP/year for fruit. At the official 9 % social discount rate, with the "
         f"DNP accounting price ratios and the wine excise kept as a cost, its social NPV is "
         f"{_s(mga['vpns_MM'])} MM COP, social IRR {mga['tirs_pct']:.1f} % and benefit–cost ratio "
-        f"{mga['rbc']:.2f} (Table 5.12.14b). Treating the excise of {_f(mga['excise_transfer_MM'])} MM COP/year "
+        f"{mga['rbc']:.2f} (Table 5.12.13b). Treating the excise of {_f(mga['excise_transfer_MM'])} MM COP/year "
         f"as a transfer would raise the social NPV to {_s(mga['vpns_transfer_MM'])} MM COP, but that gain is the "
         f"tax on the wine, not a benefit of the plant (Section 5.12.8). "
         + pend("value retained in the territory for the base case, not yet computed"),
@@ -667,7 +667,7 @@ def rewrite_chapters_5_6(doc, ins, db):
         f"({_f(vb['wine_tax_pack'])} MM COP/year), fruit ({_f(vb['fruit'])}), utilities ({_f(vb['util'])}) and "
         f"chemicals and enzymes ({_f(vb['chem'])}); annualized capital takes "
         f"{_f(led['contrib_MM'] - led['margin_MM'])} MM COP/year of a {_f(led['contrib_MM'])} MM COP "
-        f"contribution. The section-level hot-spot analysis of Table 5.12.14 covers the exploratory portfolio. "
+        f"contribution. The section-level hot-spot analysis of Table 5.12.13 covers the exploratory portfolio. "
         + pend("hot spots of the base case by plant section, equivalent to Figure 5.17, not yet computed"),
     )
     close_base(a, 7)
