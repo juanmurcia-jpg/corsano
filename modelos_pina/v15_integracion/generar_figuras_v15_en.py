@@ -392,13 +392,15 @@ def fig_06_stochastic_mc_prcc_evei(db):
     """3-Panel Risk & Value: MC LHS Summary, PRCC Sensitivity, EVEI by SKU."""
     mc_v = db["I_stochastic_mc_evei"]["mc_certified_v15"]
     mc_n = db["I_stochastic_mc_evei"]["mc_no_spec"]
-    st = db["I_stochastic_mc_evei"]["two_stage_stochastic"]
+    # Two-stage program re-run on the primary base case (block U); the earlier exploratory program used the
+    # superseded excise of 5,065 COP/bottle and is no longer plotted.
+    st = db["U_hipotesis_caso_base"]["ST"]
     evei = db["I_stochastic_mc_evei"]["evei_by_sku"]
 
     fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(14.6, 4.8))
 
     # Panel A: MC Quantiles + Stochastic EEV/RP/WS
-    cats = ["Certified v15\n(MC LHS N=1000)", "No-Spec Base\n(MC LHS N=1000)", "Stoch. EEV", "Stoch. RP", "Stoch. WS"]
+    cats = ["Exploratory\n(MC LHS N=1000)", "Base case\n(MC LHS N=1000)", "Base EEV", "Base RP", "Base WS"]
     p50s = [mc_v["P50_MM"] / 1e3, mc_n["P50_MM"] / 1e3, st["EEV_NPV_MM"] / 1e3, st["RP_NPV_MM"] / 1e3, st["WS_NPV_MM"] / 1e3]
     err_lo = [max(0, (mc_v["P50_MM"] - mc_v["P5_MM"]) / 1e3), max(0, (mc_n["P50_MM"] - mc_n["P5_MM"]) / 1e3), 0, 0, 0]
     err_hi = [max(0, (mc_v["P95_MM"] - mc_v["P50_MM"]) / 1e3), max(0, (mc_n["P95_MM"] - mc_n["P50_MM"]) / 1e3), 0, 0, 0]
@@ -406,10 +408,10 @@ def fig_06_stochastic_mc_prcc_evei(db):
     bars = ax1.bar(range(len(cats)), p50s, color=cols, yerr=[err_lo, err_hi], capsize=5, width=0.55)
     ax1.axhline(0, color="black", lw=1.0)
     for i, v in enumerate(p50s):
-        ax1.text(i, v + err_hi[i] + 1.2, f"{v:.1f} B", ha="center", fontsize=8.0, fontweight="bold")
+        ax1.text(i, max(v, 0) + err_hi[i] + 1.2, f"{v:.1f} B", ha="center", fontsize=8.0, fontweight="bold")
     ax1.set_xticks(range(len(cats))); ax1.set_xticklabels(cats, fontsize=7.6)
     ax1.set_ylabel("NPV (Billion COP, P5-P95 bars)")
-    ax1.set_title(f"(A) Risk Profile: P(NPV>0) = {mc_v['P_pos']*100:.1f}% (v15) vs {mc_n['P_pos']*100:.1f}%")
+    ax1.set_title(f"(A) P(NPV>0) = {mc_v['P_pos']*100:.1f}% (exploratory) vs {mc_n['P_pos']*100:.1f}% (base)")
 
     # Panel B: PRCC Ranking
     prcc = mc_v["prcc"]
@@ -440,7 +442,7 @@ def fig_06_stochastic_mc_prcc_evei(db):
     ax3.set_xlabel("EVEI Ratio (MM COP Net Margin / t CO2e)")
     ax3.set_title("(C) Eco-Efficiency by SKU (EVEI)")
 
-    fig.suptitle("Figure 6. Correlated Monte Carlo Risk, Two-Stage Stochastic Value (VSS/EVPI), PRCC, and EVEI by SKU",
+    fig.suptitle("Correlated Monte Carlo Risk, Base-Case Two-Stage Program, PRCC and EVEI by SKU (Exploratory Portfolio)",
                  fontsize=11.0, fontweight="bold", y=1.02)
     _save(fig, "fig_v15_06_stochastic_mc_prcc_evei.png")
 
@@ -451,7 +453,8 @@ def fig_07_carr_multiscale_hub(db):
     ms_sc = db["J_carr_multiscale_social"]["multiscale_v15"]
     hub = db["J_carr_multiscale_social"]["hub_spoke_thresholds"]
 
-    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(14.6, 4.7))
+    # The multi-scale panel was withdrawn (its gaps were too large to support a conclusion); two panels remain.
+    fig, (ax1, ax3) = plt.subplots(1, 2, figsize=(11.0, 4.7))
 
     # Panel A: Carrageenan Phase Map (3 yields x 3 prices)
     ylds = sorted(set(r["yield_kg_tcc"] for r in carr))
@@ -476,20 +479,6 @@ def fig_07_carr_multiscale_hub(db):
             ax1.text(j, i, txt_mat[i][j], ha="center", va="center",
                      color="white" if mat[i, j] >= 1.5 else "black", fontsize=8.0, fontweight="bold")
 
-    # Panel B: Multi-Scale Numbering-Up & Specialty Saturation
-    labs_s = [r["label"].split(" (")[0] for r in ms_sc]
-    npv_fci = [r["npv_per_fci"] for r in ms_sc]
-    sp_rev = [r["spec_share_rev_pct"] for r in ms_sc]
-    x = np.arange(len(labs_s))
-    ax2.bar(x, npv_fci, 0.5, color=PAL["teal"], label="NPV / FCI Ratio (x)")
-    ax2_r = ax2.twinx()
-    ax2_r.plot(x, sp_rev, "o-", color=PAL["crimson"], lw=2.2, ms=6, label="Specialties Rev. Share (%)")
-    ax2_r.spines["top"].set_visible(False)
-    ax2.set_xticks(x); ax2.set_xticklabels(labs_s, fontsize=8.0)
-    ax2.set_ylabel("Capital Efficiency (NPV / FCI)", color=PAL["teal"])
-    ax2_r.set_ylabel("Specialties Share of Revenue (%)", color=PAL["crimson"])
-    ax2.set_title("(B) Multi-Scale Numbering-Up & 1,500 m3 Cap")
-
     # Panel C: Hub-and-Spoke M8/M10/M11 Scale Thresholds (F_min t/h)
     h_pairs = [
         ("T3_UF_Caliente_Liquido", "Xanthan T3\n(Hot Liq UF)"),
@@ -511,11 +500,11 @@ def fig_07_carr_multiscale_hub(db):
     ax3.set_yticks(y_h); ax3.set_yticklabels(h_labs, fontsize=7.6)
     ax3.set_xlim(0, max(h_vals) * 1.25)
     ax3.set_xlabel("Minimum Profitable Plant Scale F_min (t/h fruit)")
-    ax3.set_title("(C) Hub-and-Spoke Thresholds (MS-RO/Xan/Cit)")
+    ax3.set_title("(B) Hub-and-Spoke Thresholds (MS-RO/Xan/Cit)")
     ax3.legend(fontsize=7.6, loc="lower right")
 
-    fig.subplots_adjust(wspace=0.48)
-    fig.suptitle("Green Bromelain Phase Map (Option B), Multi-Scale Saturation, and Fluvial Hub-and-Spoke Thresholds",
+    fig.subplots_adjust(wspace=0.40)
+    fig.suptitle("Green Bromelain Phase Map (Option B) and Fluvial Hub-and-Spoke Thresholds",
                  fontsize=11.0, fontweight="bold", y=1.02)
     _save(fig, "fig_v15_07_carr_multiscale_hub.png")
 

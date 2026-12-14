@@ -54,8 +54,7 @@ El diseño anterior, re-evaluado con el modelo actual, da VPN +5 545,0 MM COP co
 
 La lista completa está en la sección 3. Lo principal:
 
-- 30 resultados marcados ⟦PENDING⟧ en la tesis: 14 son figuras o escenarios exploratorios calculados con el impuesto anterior de 5 065 COP/botella (uno de ellos, el barrido de topes gourmet, se retiró por sus brechas de optimalidad y debe volver a resolverse), y 16 son figuras y análisis del caso base que faltan (el último, el capital del grupo electrógeno mayor o la batería que pide la Sección 5.12.4);
-- el frente margen–GWP (H3) re-optimizado con la línea base corregida;
+- 3 resultados marcados ⟦PENDING⟧ en la tesis, de los 30 que había: la distribución en planta del caso base, la verificación SuperPro del caso base y los puntos intermedios óptimos del frente margen–GWP (H3), que con la línea base corregida solo quedaron acotados (brechas de 18,9 % y 33,9 %). Las otras 27 marcas se cerraron con corridas; el inventario ordenado está en `respuesta_comite/INVENTARIO_PENDING.md`;
 - las tarifas ad valorem del Decreto 1474 y del proyecto de ley de 2026 (30 % y 35 %), que la Sección 4.1.6 aún atribuye al comité;
 - el libro Excel del caso base del Apéndice D y el paquete SuperPro, que siguen con el diseño anterior;
 - trece citas secundarias («cited by …»).
@@ -115,7 +114,7 @@ El caso base es viable solo con el régimen vigente. La tesis lo trata como ries
 **Qué falta.**
 - La Sección 4.1.6 aún dice «According to the evaluation committee» para las tarifas de 750 COP/grado, 30 % y 35 %, y luego afirma que se verificaron directamente. Los 750 COP/grado están confirmados en una fuente secundaria oficial (Decreto 0041 de 2026 de San Andrés, que cita el art. 15 del Decreto 1474); las tarifas ad valorem de 30 % y 35 % no se han verificado contra el texto del decreto ni del proyecto. Hay que verificarlas y corregir la frase.
 - Las columnas exploratorias de la Tabla 5.12.3 se calcularon con el impuesto anterior.
-- El efecto de la prórroga ZOMAC sobre el caso base no se ha calculado (Sección 6.4.2).
+- Prórroga ZOMAC (Sección 6.4.2): extender el régimen reducido a 2030–2033 sube el VPN del caso base de 3 438,3 a 4 966,4 MM COP y la TIRM de 11,82 % a 12,55 %. La tarifa ZOMAC de 25 % de la tarifa general para empresa mediana extendida a 2033 es un supuesto [S] tomado del proyecto de ley 435 de 2025.
 
 ### 1.4 Crítica 4 (§3.4 / P1-9): línea base del ACV
 
@@ -132,9 +131,9 @@ El caso base es viable solo con el régimen vigente. La tesis lo trata como ries
 
 La afirmación de neutralidad se retira para el caso base.
 
-**H3 (frente margen–GWP).** No resuelta: las cotas ponen el costo del primer tramo entre 0 y 681 230 COP/t CO₂e, y el umbral de 250 000 COP/t es un supuesto [S] sin fuente oficial. Con la línea base corregida los extremos del frente anterior pasan a +633 y −5 272 t CO₂e/año.
+**H3 (frente margen–GWP).** El frente se re-optimizó con la línea base corregida (crédito solo para las 1 536,5 t de fruta de rechazo; Tabla 5.9.0a y Figura 5.9.0). Va de +633 t CO₂e/año en el óptimo económico (brecha 0,50 %) a −5 346 t en el diseño de mínimo GWP (brecha 0,012 %, VPN −57 910 MM COP). Los puntos intermedios cerraron solo a brechas de 33,9 % y 18,9 %, y el de 75 % no dio solución útil. Sigue no resuelta: las cotas ponen el costo del primer tramo entre 241 132 y 652 124 COP/t CO₂e, a ambos lados del umbral de 250 000 COP/t, que es un supuesto [S] sin fuente oficial.
 
-**Qué falta.** Re-optimizar el frente margen–GWP con la línea base corregida y descomponer los puntos calientes por sección (marcas ⟦PENDING⟧ de las secciones 5.6.0, 5.9.0 y 5.12.8). Conseguir una fuente oficial para el precio sombra del carbono o quitar el umbral.
+**Qué falta.** Cerrar los puntos intermedios del frente H3 (marca ⟦PENDING⟧ de la Sección 5.9.0); con HiGHS y SCIP en este entorno no bajaron de 18,9 %. Conseguir una fuente oficial para el precio sombra del carbono o quitar el umbral. Los puntos calientes por sección ya están (Tabla 5.7.0 y Sección 5.12.8).
 
 ### 1.5 Crítica 5 (§3.5 / P1-7): brechas, WS < RP y cota importada
 
@@ -156,7 +155,7 @@ La afirmación de neutralidad se retira para el caso base.
 - El generador viejo `generar_tesis_v3_en.py`, que escribía otra tesis con otras cifras sobre los mismos archivos, se borró (ver `VERSIONES.md`).
 
 **Qué falta.**
-- 30 marcas ⟦PENDING⟧ en la tesis (sección 3).
+- 3 marcas ⟦PENDING⟧ en la tesis (sección 3).
 - El libro `TEA_excel_v15/TEA_v15_Central_NoSpec.xlsx`, que el Apéndice D cita como libro del caso base, se generó con el caso base anterior (VPN 1 889 MM COP). Se regenera con el bloque K de `run_v15_campaign.py`, que necesita re-resolver el caso base.
 - El paquete SuperPro (`superpro/Paquete_SuperPro_v12.docx`) y el informe técnico v12 (ahora en `historico/`) describen el diseño anterior.
 - Una diferencia en el renglón mensual del caso base (3,5 t de fruta y 1,0 m³ de vino) sigue sin explicar.
@@ -184,14 +183,14 @@ Antes de esta respuesta se hizo una revisión interna de la v3 con criterio de j
 
 | # | Pendiente | Dónde | Qué hace falta |
 |---|---|---|---|
-| 1 | 14 marcas de figuras y resultados exploratorios calculados con el impuesto anterior (5 065 COP/botella), incluida la nota general de la Sección 5.12 que los lista | Fig. 3.8; 5.12.1, 5.12.3, 5.12.4, 5.12.6–5.12.9 | Re-correr con la Ec. 3.34 antes de citarlos |
-| 2 | Frente margen–GWP con la línea base corregida (H3) | 5.9.0, 5.12.5 | Re-optimizar el frente |
-| 3 | Puntos calientes por sección, puente social de las especialidades exploratorias y valor retenido en el territorio | 5.6.0, 5.7.0, 5.12.8, 6.4.1 | Calcular |
-| 4 | Figuras y barridos del caso base: equipos; balances, PFD, distribución en planta y Gantt; escala de oferta; mapa de precios | 5.1.0–5.4.0 | Dibujar y correr |
+| 1 | Escenario exploratorio con la Ec. 3.34: **cerrado** (brecha 0,50 %, VPN 38 154,8 MM COP); solo las pruebas de punto fijo y de W1 aislado de la Sección 5.12.9 siguen con el impuesto anterior y se presentan solo por la topología | 5.12 | — |
+| 2 | Frente margen–GWP con la línea base corregida (H3): extremos cerrados; puntos intermedios solo acotados | 5.9.0, 5.12.5 | Cerrar los puntos intermedios con más tiempo de cómputo |
+| 3 | Puntos calientes por sección, puente social de las especialidades exploratorias y valor retenido en el territorio | 5.6.0, 5.7.0, 5.12.8, 6.4.1 | **Cerrado** |
+| 4 | Figuras y barridos del caso base: equipos, balances y diagrama de bloques, programa mensual, escala de oferta y mapa de precios **cerrados**; falta la distribución en planta | 5.1.0–5.4.0 | Redibujar la distribución en planta para los equipos del caso base |
 | 5 | Verificación SuperPro del caso base | 5.8.0 | Rehacer el paquete SuperPro |
-| 6 | Acoples cinética–semana–territorio del caso base | 5.11.0 | Calcular |
+| 6 | Acoples cinética–semana–territorio del caso base | 5.11.0 | **Cerrado** (Tabla 5.11.0) |
 | 7 | Tarifas ad valorem de 30 % y 35 % y frase contradictoria | 4.1.6 | Verificar contra el decreto y el proyecto; corregir |
-| 8 | Efecto ZOMAC en el caso base | 6.4.2 | Calcular |
+| 8 | Efecto ZOMAC en el caso base | 6.4.2 | **Cerrado** (+1 528,1 MM COP de VPN) |
 | 9 | Renglón v2 «certified by nesting and monotonicity» | 3.10.2 | Quitar o rehacer |
 | 10 | Libro Excel del caso base | Apéndice D | Regenerar `TEA_v15_Central_NoSpec.xlsx` |
 | 11 | Fuente oficial del precio sombra del carbono (250 000 COP/t) | 5.10.0 | Conseguir fuente o retirar el umbral |
@@ -199,7 +198,7 @@ Antes de esta respuesta se hizo una revisión interna de la v3 con criterio de j
 | 13 | Diferencia del renglón mensual (3,5 t de fruta; 1,0 m³ de vino) | 5.1.0 | Explicar o corregir |
 | 14 | Paquete SuperPro v12 e informe técnico v12 con el diseño anterior | `superpro/`, `historico/` | Actualizar el paquete SuperPro; el informe v12 ya está en `historico/` |
 
-Las 29 marcas ⟦PENDING⟧ de la tesis cubren los puntos 1 a 6 y 8 (14 marcas el punto 1 y 15 los demás).
+Las 3 marcas ⟦PENDING⟧ que quedan en la tesis cubren los puntos 2, 4 (distribución en planta) y 5. El inventario de las 30 marcas originales, ordenado por cuánto pueden mover las conclusiones, está en `respuesta_comite/INVENTARIO_PENDING.md`.
 
 ---
 

@@ -339,6 +339,101 @@ def rewrite_chapters_5_6(doc, ins, db):
         pending.append(what)
         return _pend(what)
 
+    # Closures of the pending marks (run_marcas_pendientes.py, block W of cifras_v15.json)
+    WP = db.get("W_marcas_pendientes", {}).get("post", {})
+    WK = db.get("W_marcas_pendientes", {}).get("kin")
+
+    def _kin_cells(r):
+        fx, fr = r.get("fixed", {}), r.get("free", {})
+        c1 = _s(fx["NPV_MM"]) if fx.get("feasible") else "infeasible"
+        c2 = (f"{_s(fr['NPV_MM'])} (gap {fr['gap_pct']:.2f} %)") if fr.get("feasible") else "infeasible"
+        if fx.get("feasible") and fr.get("feasible"):
+            eff = f"re-design gains ≤ {_f(max(fr['dual_MM'] - fx['margin_MM'], 0.0))} MM/yr of margin"
+        else:
+            eff = "—"
+        return [c1, c2, eff]
+
+    def _kin_txt(k):
+        parts = []
+        for key, f in (("kin_fast", k["f_min"]), ("kin_slow", k["f_max"])):
+            r = k["rows"].get(key)
+            if not r:
+                continue
+            fx, fr = r.get("fixed", {}), r.get("free", {})
+            if fx.get("feasible") and fr.get("feasible"):
+                parts.append(f"at f = {f:.2f} the base design keeps NPV {_s(fx['NPV_MM'])} MM COP and the "
+                             f"re-optimized plant reaches {_s(fr['NPV_MM'])} MM COP (gap {fr['gap_pct']:.2f} %), so "
+                             f"re-designing for that kinetics gains at most "
+                             f"{_f(max(fr['dual_MM'] - fx['margin_MM'], 0.0))} MM COP/year of margin")
+            elif fr.get("feasible"):
+                parts.append(f"at f = {f:.2f} the base design cannot process the fruit and the re-optimized plant "
+                             f"reaches {_s(fr['NPV_MM'])} MM COP (gap {fr['gap_pct']:.2f} %)")
+            else:
+                parts.append(f"at f = {f:.2f} no feasible design was found within the time limit")
+        return ("Across the non-identifiable kinetic band (processing times multiplied by f), "
+                + "; ".join(parts) + " (Table 5.11.0). "
+                + ("The free solve returns the base design at both ends of the band, so the design holds across it "
+                   "and only the NPV moves with the kinetics. "
+                   if all(k["rows"][x]["free"].get("design") == k["rows"][x]["fixed"].get("design")
+                          for x in k["rows"] if k["rows"][x]["free"].get("feasible")) else ""))
+
+    def _h3c_txt(c):
+        f1 = c["first"]
+        eg = c["eps_gaps"]
+        res = (f"Its bounds place the first segment between {_f(f1['mac_lo_COP_t'], 0)} and "
+               f"{_f(f1['mac_hi_COP_t'], 0)} COP/t, so it is "
+               + ("resolved against" if f1["resolved"] else "not resolved against")
+               + " the 250,000 COP/t threshold (adopted as an assumption because no official source was found for "
+               "it). ")
+        return (f"The margin–net GWP front was re-optimized with that baseline, capping the fruit credit at the "
+                f"{_f(c['cap_t'])} t of reject fruit (Table 5.9.0a, Figure 5.9.0). The net GWP runs from "
+                f"{_s(c['g0'], 0)} t CO₂e/year at the economic optimum to {_s(c['gmin'], 0)} t at the minimum-GWP "
+                f"design, which buys only reject fruit and all the leaves and has NPV "
+                f"{_s(c['front'][-1]['NPV_MM'], 0)} MM COP. "
+                + (f"The intermediate epsilon solves kept on the front closed with gaps of {min(eg):.1f}–{max(eg):.1f} %"
+                   + (", so they bound the front rather than locate it" if c.get("loose") else "") + ". "
+                   if eg else "")
+                + (f"The epsilon point at {', '.join(f'{d['frac']*100:.0f}' for d in c['dropped'])} % of the range "
+                   f"found no usable solution within the time limit and is left off the front. " if c.get("dropped") else "")
+                + (pend("optimal intermediate points of the corrected H3 front: the epsilon solves closed only to "
+                        + " and ".join(f"{d['gap_pct']:.1f} %" for d in c.get("loose", []))
+                        + (", and one found no usable solution," if c.get("dropped") else "")
+                        + " with HiGHS and SCIP in this environment") + " "
+                   if (c.get("loose") or c.get("dropped")) else "")
+                + f"The first segment abates {_f(f1['abated_cap_t'], 0)} t CO₂e/year at an incumbent cost of "
+                f"{_f(f1['mac_margin_COP_t'], 0)} COP/t. " + res)
+    pmap = WP.get("price_map_base", [])
+    lca_c = WP.get("lca_contrib_base")
+    soc_b = WP.get("social_base")
+    hs_b = WP.get("hotspots_base")
+    zom = WP.get("zomac_base")
+    _sup = db.get("W_marcas_pendientes", {}).get("supply", {}).get("rows", [])
+    sup_r = sorted([r for r in _sup if r.get("feasible")], key=lambda r: r["supply_mult"])
+    sup_lo = sup_hi = None
+    sup_mults = ", ".join(format(r["supply_mult"], "g") for r in sup_r)
+    if sup_r:
+        _all = sorted([(r["supply_mult"], r["NPV_MM"]) for r in sup_r] + [(1.0, tea["NPV_MM"])])
+        for (x0, y0), (x1, y1) in zip(_all, _all[1:]):
+            if y0 < 0 <= y1:
+                sup_lo, sup_hi = x0, x1
+                break
+
+    def _zero_cross(pts):
+        """Value of x at which the NPV crosses zero, by linear interpolation on sorted (x, NPV) points."""
+        pts = sorted(pts)
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            if y0 == 0:
+                return x0
+            if y0 * y1 < 0:
+                return x0 + (x1 - x0) * (-y0) / (y1 - y0)
+        return None
+
+    if pmap:
+        _base_pt = min(pmap, key=lambda r: abs(r["NPV_MM"] - tea["NPV_MM"]))
+        pm_w0, pm_v0 = _base_pt["wine_pvp"], _base_pt["vin_price"]
+        pm_vin_be = _zero_cross([(r["vin_price"], r["NPV_MM"]) for r in pmap if r["wine_pvp"] == pm_w0])
+        pm_wine_be = _zero_cross([(r["wine_pvp"], r["NPV_MM"]) for r in pmap if r["vin_price"] == pm_v0])
+
     EARLIER = "earlier design"
     comp_intro = (
         "Comparison scenario: earlier design. The rest of this section documents the earlier "
@@ -467,8 +562,11 @@ def rewrite_chapters_5_6(doc, ins, db):
         f"of 4.5 kg/t (NPV {_s(core45['NPV_MM'])} MM COP) or a powder price of 80,000 COP/kg (NPV "
         f"{_s(pw2['NPV_MM'])} MM COP). The earlier design with leaf-juice vinegar would earn more (NPV "
         f"{_s(r1['NPV_MM'])} MM COP) but sells a product that has no market. "
-        + pend("figure of the base-case equipment by alternative, equivalent to Figure 5.1, not yet generated"),
+        + "Figure 5.1.0 shows the option the MILP chose in each equipment group against the catalogue alternatives.",
     )
+    ins.insert_figure(a, "fig_v15_12_base_design.png",
+                      "Figure 5.1.0. Primary base case: option chosen in each equipment group (teal) among the "
+                      "alternatives of the MILP superstructure (grey).", width_in=6.0)
     close_base(a, 1)
 
     # ---- 5.2 ----
@@ -509,9 +607,18 @@ def rewrite_chapters_5_6(doc, ins, db):
         "The dynamic and hourly checks of this schedule (thermal stability of the fermenters and the "
         "acetifier, aeration cuts, peak-May dispatch under the 95 kW genset cap) are reported in Section "
         "5.12.4. "
-        + pend("mass and energy balance diagrams, process flow diagram, layout and Gantt chart of the base case, "
-               "equivalent to Figures 5.2–5.6, not yet generated"),
+        + "Figure 5.2.0a gives the block flow diagram with the annual mass and energy balance, and Figure 5.2.0b "
+        "the monthly reception and production. "
+        + pend("plant layout of the base case: the conceptual layout was drawn by hand for an earlier design from "
+               "approximate footprints and has not been redrawn for the base-case equipment; a site layout needs "
+               "the footprint and site data of the detailed engineering (WP8)"),
     )
+    ins.insert_figure(a, "fig_v15_13_base_flows.png",
+                      "Figure 5.2.0a. Primary base case: block flow diagram with the annual mass and energy balance "
+                      "(MILP results).")
+    ins.insert_figure(a, "fig_v15_14_base_schedule.png",
+                      "Figure 5.2.0b. Primary base case: monthly fruit reception and wine and vinegar production "
+                      "(annual schedule of the MILP, Table 5.2.0).")
     close_base(a, 2)
 
     # ---- 5.3 ----
@@ -524,8 +631,17 @@ def rewrite_chapters_5_6(doc, ins, db):
         f"(R_mkt = {s_cap['R_mkt_ratio']:.2f}) the margin rises to {_f(s_cap['sim_margin_MM'])} MM COP/year and "
         f"the NPV to {_s(s_cap['sim_NPV_MM'])} MM COP, so growth depends on demand. The multi-scale "
         f"numbering-up table of earlier versions is withdrawn (Section 5.12.7). "
-        + pend("supply-scale sweep of the primary base case, equivalent to Figure 5.7, not yet computed"),
+        + (f"Re-optimizing the plant at {sup_mults} "
+           f"times the registered supply (Figure 5.3.0; gaps at most {max(r['gap_pct'] for r in sup_r):.2f} %) gives an "
+           f"NPV of {', '.join(_s(r['NPV_MM'], 0) for r in sup_r)} MM COP. The NPV turns positive between "
+           f"{_f(sup_lo, 2)} and {_f(sup_hi, 2)} times the registered supply, and above 1× it barely rises "
+           f"({_s(sup_r[-1]['NPV_MM'], 0)} MM COP at {sup_r[-1]['supply_mult']:g}×), because the markets bind first."
+           if sup_r else pend("supply-scale sweep of the primary base case, equivalent to Figure 5.7, not yet computed")),
     )
+    if sup_r:
+        ins.insert_figure(a, "fig_v15_16_supply_sweep.png",
+                          "Figure 5.3.0. Supply-scale sweep of the primary base case: NPV and fruit bought when the "
+                          "registered Chocó supply is scaled from 0.25 to 1.25 times, each point re-optimized.")
     close_base(a, 3)
 
     # ---- 5.4 ----
@@ -566,9 +682,25 @@ def rewrite_chapters_5_6(doc, ins, db):
         f"{_s(max(alt_npv), 0) if alt_npv else ''} MM COP. The base-case column of that table keeps the "
         f"primary base case without bag-in-box, so its Law 1816 row ({_s(law_bib['NPV_MM']) if law_bib else ''} "
         f"MM COP) is the base case itself; bag-in-box is a packaging sensitivity. "
-        + pend("wine-price × vinegar-price map and market-size sweep of the base case, equivalent to "
-               "Figures 5.9–5.10, not yet computed"),
+        + (f"With the design fixed, the NPV is zero at a vinegar price of {_f(pm_vin_be, 0)} COP/L when wine "
+           f"sells at {_f(pm_w0, 0)} COP/bottle, and at a wine price of {_f(pm_wine_be, 0)} COP/bottle when vinegar "
+           f"sells at {_f(pm_v0, 0)} COP/L (Table 5.4.0a); the market-size sweep of the base case is the demand map "
+           f"of Table 5.12.5 (Section 5.9)."
+           if pmap and pm_vin_be and pm_wine_be else
+           pend("wine-price × vinegar-price map and market-size sweep of the base case, equivalent to "
+                "Figures 5.9–5.10, not yet computed")),
     )
+    if pmap:
+        _wp = sorted(set(r["wine_pvp"] for r in pmap))
+        _vp = sorted(set(r["vin_price"] for r in pmap))
+        _cell = {(r["wine_pvp"], r["vin_price"]): r["NPV_MM"] for r in pmap}
+        ins.insert_table(
+            a,
+            "Table 5.4.0a. NPV of the primary base case (MM COP) against the wine selling price (rows, COP/bottle) "
+            "and the bulk vinegar price (columns, COP/L), design fixed and operation re-optimized in the MILP.",
+            ["Wine \\ vinegar"] + [_f(v, 0) for v in _vp],
+            [[_f(w, 0)] + [_s(_cell[(w, v)], 0) for v in _vp] for w in _wp],
+            right_align_cols=list(range(1, len(_vp) + 1)))
     close_base(a, 4)
 
     # ---- 5.5 ----
@@ -641,8 +773,18 @@ def rewrite_chapters_5_6(doc, ins, db):
         f"loss). The earlier baseline, which credited every tonne of fruit bought ({_f(pr['gwp_base_v3_t'])} "
         f"t), gave {_s(pr['gwp_net_v3_t'])} t, an apparent saving that came from buying fresh-market fruit "
         f"(Table 5.12.8). "
-        + pend("life-cycle inventory, contribution analysis and decomposition-factor sensitivity of the base case, "
-               "equivalent to Tables 5.6.4a–b and Figure 5.12, not yet computed")
+        + (f"By source (Table 5.6.0c), diesel electricity gives {lca_c['share_pct']['electricity']:.0f} % of the "
+           f"process GWP, glass bottles {lca_c['share_pct']['bottles']:.0f} %, the decomposition of residues the plant "
+           f"does not use {lca_c['share_pct']['residue_decomposition_rest']:.0f} % and LPG heat "
+           f"{lca_c['share_pct']['lpg_heat']:.0f} %. With the field decomposition factor between "
+           f"{_f(min(d['ef_kg_t'] for d in m9['decomp_sensibilidad']), 0)} and "
+           f"{_f(max(d['ef_kg_t'] for d in m9['decomp_sensibilidad']), 0)} kg CO₂e/t, the net balance stays between "
+           f"{_s(min(d['gwp_net_corr_t'] for d in m9['decomp_sensibilidad']), 0)} and "
+           f"{_s(max(d['gwp_net_corr_t'] for d in m9['decomp_sensibilidad']), 0)} t CO₂e/year, so no factor in the "
+           f"literature range makes the base case a net sink."
+           if lca_c else
+           pend("life-cycle inventory, contribution analysis and decomposition-factor sensitivity of the base case, "
+                "equivalent to Tables 5.6.4a–b and Figure 5.12, not yet computed"))
         + f" The two-stage stochastic program of the base case (Table 5.12.9a) gives a value of the stochastic "
         f"solution of at least {_f(HY['st']['VSS_lb_margin_MM'])} MM COP/year.",
     )
@@ -655,8 +797,35 @@ def rewrite_chapters_5_6(doc, ins, db):
         f"{mga['rbc']:.2f} (Table 5.12.13b). Treating the excise of {_f(mga['excise_transfer_MM'])} MM COP/year "
         f"as a transfer would raise the social NPV to {_s(mga['vpns_transfer_MM'])} MM COP, but that gain is the "
         f"tax on the wine, not a benefit of the plant (Section 5.12.8). "
-        + pend("value retained in the territory for the base case, not yet computed"),
+        + (f"Value retained in Riosucio and Carmen del Darién, counted as payments for fruit, local wages and "
+           f"local purchases, is {_f(soc_b['value_retained_MM'])} MM COP/year "
+           f"({_f(soc_b['value_per_t_fruit_COP'], 0)} COP per tonne of fruit): fruit {_f(soc_b['fruit_payments_MM'])}, "
+           f"wages {_f(soc_b['local_wages_MM'])} and purchases {_f(soc_b['local_purchases_MM'])} MM COP/year."
+           if soc_b else pend("value retained in the territory for the base case, not yet computed")),
     )
+    if lca_c:
+        _ef = lca_c["EF"]
+        _act = dict(electricity=("Diesel electricity", lca_c["parts_t"]["electricity"] / _ef["kWh"], "MWh",
+                                 f"{_ef['kWh']:.3f} kg/kWh"),
+                    bottles=("Glass bottles", lca_c["parts_t"]["bottles"] / _ef["bottle"] * 1000.0, "bottles",
+                             f"{_ef['bottle']:.2f} kg/bottle"),
+                    residue_decomposition_rest=("Unused residues left to decompose", None, "", "field factor"),
+                    lpg_heat=("LPG heat", lca_c["parts_t"]["lpg_heat"] / _ef["lpg_MJ"], "GJ", f"{_ef['lpg_MJ']:.4f} kg/MJ"),
+                    fruit_transport=("Fruit transport", lca_c["parts_t"]["fruit_transport"] / _ef["fruit_t"] * 1000.0,
+                                     "t fruit", f"{_ef['fruit_t']:.2f} kg/t"),
+                    biomass_boiler=("Crown biomass boiler", lca_c["parts_t"]["biomass_boiler"] / _ef["bio_MJ"], "GJ",
+                                    f"{_ef['bio_MJ']:.4f} kg/MJ"),
+                    panela=("Panela", None, "", "—"), effluent=("Effluent treatment", None, "", "—"))
+        _rows = []
+        for k, (lab, amt, un, efs) in sorted(_act.items(), key=lambda kv: -lca_c["parts_t"][kv[0]]):
+            _rows.append([lab, (f"{_f(amt, 0)} {un}" if amt is not None else "—"), efs,
+                          _f(lca_c["parts_t"][k]), f"{lca_c['share_pct'][k]:.1f} %"])
+        _rows.append(["**Total process GWP**", "", "", f"**{_f(lca_c['total_t'])}**", "**100 %**"])
+        ins.insert_table(
+            a,
+            "Table 5.6.0c. Contribution of each source to the process GWP of the primary base case (t CO₂e/year; "
+            "activity amounts are annual and the emission factors are those of Section 4.2.5).",
+            ["Source", "Activity", "Emission factor", "t CO₂e/year", "Share"], _rows, right_align_cols=[1, 3, 4])
     close_base(a, 6)
 
     # ---- 5.7 ----
@@ -668,8 +837,20 @@ def rewrite_chapters_5_6(doc, ins, db):
         f"chemicals and enzymes ({_f(vb['chem'])}); annualized capital takes "
         f"{_f(led['contrib_MM'] - led['margin_MM'])} MM COP/year of a {_f(led['contrib_MM'])} MM COP "
         f"contribution. The section-level hot-spot analysis of Table 5.12.13 covers the exploratory portfolio. "
-        + pend("hot spots of the base case by plant section, equivalent to Figure 5.17, not yet computed"),
+        + ("Table 5.7.0 gives the same decomposition for the base case. Vinegar is the largest section by every "
+           "measure, and the front end and the crown boiler use capital and power without selling anything, as "
+           "expected for shared services."
+           if hs_b else pend("hot spots of the base case by plant section, equivalent to Figure 5.17, not yet computed")),
     )
+    if hs_b:
+        ins.insert_table(
+            a,
+            "Table 5.7.0. Hot spots of the primary base case by plant section: annualized capital, electricity and "
+            "revenue, with each section's share of the plant total.",
+            ["Section", "Annualized capital (MM COP/yr)", "Electricity (MWh/yr)", "Revenue (MM COP/yr)"],
+            [[k, f"{_f(v['capex_ann_MM'])} ({v['frac_capex']*100:.0f} %)", f"{_f(v['elec_MWh'])} ({v['frac_elec']*100:.0f} %)",
+              f"{_f(v['revenue_MM'])} ({v['frac_rev']*100:.0f} %)"] for k, v in hs_b.items()],
+            right_align_cols=[1, 2, 3])
     close_base(a, 7)
 
     # ---- 5.8 ----
@@ -680,7 +861,11 @@ def rewrite_chapters_5_6(doc, ins, db):
         f"MM COP in both, and contributions of {_f(tea['reconciliation']['contrib_MILP_MM'])} MM COP/year that "
         f"agree to 10⁻¹² MM COP (Section 3.14). The SuperPro Designer package of Appendix E was generated for the "
         f"exploratory design, not for the base case. "
-        + pend("SuperPro Designer verification of the base case not yet run"),
+        + "Rebuilding that package for the base case requires SuperPro Designer, a commercial simulator that was "
+        "not available when this version was regenerated; the check of the base case therefore rests on the shared "
+        "ledger above. "
+        + pend("SuperPro Designer verification of the base case: to be run with a SuperPro licence before the "
+               "defence (the open-source models reproduce each other, but no independent simulator has checked them)"),
     )
     close_base(a, 8)
 
@@ -723,19 +908,36 @@ def rewrite_chapters_5_6(doc, ins, db):
     ins.insert_p(
         a,
         f"H3, net GWP. With the corrected baseline (reject fruit and leaves only) the economic optimum is a net "
-        f"emitter ({_s(pr['gwp_net_t'])} t CO₂e/year). The front of Table 5.12.7 was optimized with the earlier "
-        f"baseline, on which the optimum was net negative ({_s(_h3['g0'], 0)} t) and the minimum-GWP design "
-        f"reached {_s(_h3['gmin'], 0)} t CO₂e/year; re-scored with the corrected baseline its end points are "
-        f"{_s(_h3['g0_corr'], 0)} and {_s(_h3['gmin_corr'], 0)} t. "
-        + pend("margin–net GWP front re-optimized with the corrected baseline")
-        + " On the earlier front, "
-        + (f"the first segment abates {_f(_fs['abated_cap_t'], 0)} t CO₂e/year at an incumbent "
-           f"cost of {_f(_fs['mac_margin_COP_t'], 0)} COP/t, but the bounds of the solves only place it between "
-           f"{_f(_fs['mac_lo_COP_t'], 0)} and {_f(_fs['mac_hi_COP_t'], 0)} COP/t, so the comparison with "
-           f"250,000 COP/t (a threshold adopted as an assumption because no official source was found for it) is "
-           f"not resolved. " if _fs else "")
+        f"emitter ({_s(pr['gwp_net_t'])} t CO₂e/year). "
+        + (_h3c_txt(_h3["corr"]) if _h3.get("corr") else
+           f"The front of Table 5.12.7 was optimized with the earlier "
+           f"baseline, on which the optimum was net negative ({_s(_h3['g0'], 0)} t) and the minimum-GWP design "
+           f"reached {_s(_h3['gmin'], 0)} t CO₂e/year; re-scored with the corrected baseline its end points are "
+           f"{_s(_h3['g0_corr'], 0)} and {_s(_h3['gmin_corr'], 0)} t. "
+           + pend("margin–net GWP front re-optimized with the corrected baseline"))
         + f"Verdict: {HT.lc(_h3['verdict'])}.",
     )
+    if _h3.get("corr"):
+        _c = _h3["corr"]
+        _sb = {sg["to"]: sg for sg in _c["segs"]}
+        _lab = lambda f: "Maximum margin" if f <= 0 else ("Minimum GWP" if f >= 1 else f"ε = {f*100:.0f} %")
+        _rows = []
+        for r in _c["front"]:
+            sg = _sb.get(r["frac"])
+            _rows.append([_lab(r["frac"]), _s(r["gwp_net_t"], 0), _f(r["ledger_margin_MM"]),
+                          (_f(r["dual_MM"]) if r["frac"] < 1 else "—"), f"{r['gap_pct']:.2f} %",
+                          _s(r["NPV_MM"], 0), _f(r["fruit_t"], 0), _f(r["leaves_t"], 0),
+                          (f"{_f(sg['mac_lo_COP_t'], 0)}–{_f(sg['mac_hi_COP_t'], 0)}" if sg else "—")])
+        ins.insert_table(a, "Table 5.9.0a. H3 on the primary base case: margin–net GWP front re-optimized with the "
+                         "corrected baseline (fruit credit capped at the reject fruit). The last column bounds the "
+                         "marginal abatement cost of the segment that ends at each point.",
+                         ["Point", "Net GWP (t CO₂e/yr)", "Margin (MM/yr)", "Dual bound (MM/yr)", "MIP gap",
+                          "NPV (MM)", "Fruit (t/yr)", "Leaves (t/yr)", "Segment cost (COP/t)"],
+                         _rows, right_align_cols=[1, 2, 3, 4, 5, 6, 7, 8])
+        ins.insert_figure(a, "fig_v15_15_h3_front.png",
+                          "Figure 5.9.0. H3 on the primary base case: margin–net GWP front with the corrected "
+                          "baseline; vertical bars run from the incumbent margin to the dual bound of each "
+                          "epsilon solve.", width_in=6.0)
     _h4 = HY["h4"]
     ins.insert_p(
         a,
@@ -773,8 +975,11 @@ def rewrite_chapters_5_6(doc, ins, db):
          + f"F = {_h2['Fd']:.2f} (diesel) and {_h2['Fa']:.2f} (autonomy)"],
         ["H3. The front abates GHG below 250,000 COP/t CO₂e [S]",
          _h3["verdict"],
-         f"Earlier front: first-segment cost {_f(_h3['first']['mac_margin_COP_t'], 0)} COP/t at the incumbent, bounds {_f(_h3['first']['mac_lo_COP_t'], 0)} to {_f(_h3['first']['mac_hi_COP_t'], 0)}; optimum {_s(_h3['g0'], 0)}, minimum "
-         f"{_s(_h3['gmin'], 0)} t CO₂e/year; corrected baseline {_s(_h3['g0_corr'], 0)} and {_s(_h3['gmin_corr'], 0)} t (front to be re-optimized)"],
+         (f"Front with the corrected baseline: first-segment cost {_f(_h3['corr']['first']['mac_lo_COP_t'], 0)} "
+          f"to {_f(_h3['corr']['first']['mac_hi_COP_t'], 0)} COP/t; optimum {_s(_h3['corr']['g0'], 0)}, minimum "
+          f"{_s(_h3['corr']['gmin'], 0)} t CO₂e/year" if _h3.get("corr") else
+          f"Earlier front: first-segment cost {_f(_h3['first']['mac_margin_COP_t'], 0)} COP/t at the incumbent, bounds {_f(_h3['first']['mac_lo_COP_t'], 0)} to {_f(_h3['first']['mac_hi_COP_t'], 0)}; optimum {_s(_h3['g0'], 0)}, minimum "
+          f"{_s(_h3['gmin'], 0)} t CO₂e/year; corrected baseline {_s(_h3['g0_corr'], 0)} and {_s(_h3['gmin_corr'], 0)} t (front to be re-optimized)")],
         ["H4. Demand and excise govern bankability more than technology",
          _h4["verdict"],
          f"Demand map span {_f(_h4['span_dem'], 0)}, excise span {_f(_h4['span_fis'], 0)} MM COP; "
@@ -788,16 +993,32 @@ def rewrite_chapters_5_6(doc, ins, db):
     a = open_section(11, "Primary base case: multiscale couplings")
     ins.insert_p(
         a,
-        f"Two couplings were re-measured on the base case. Seasonal against flat sizing costs "
+        f"The multiscale couplings were re-measured on the base case. Seasonal against flat sizing costs "
         f"{s_mkt['loss_pct']:.2f} % of the margin (NPV {_s(s_mkt['flat_eval_NPV_MM'])} against "
         f"{_s(s_mkt['sim_NPV_MM'])} MM COP). In the hourly simulation of the peak month, off-peak dispatch with "
         f"holiday shifting cuts fruit spoilage from {_f(des_u['spoilage_t'])} to {_f(des_h['spoilage_t'])} "
         f"± {_f(des_h['spoilage_ci95'])} t, with a 95th-percentile power peak of {_f(des_h['peak_kw_p95'])} kW "
         f"and {des_h['hours_above_95']:.2f} h above the 95 kW genset cap (Section 5.12.4). The kinetics–train coupling is a property of the fermentation train and "
         f"carries over (Section 5.11.3). "
-        + pend("kinetic band, plant–week and plant–territory couplings of the base case, equivalent to "
-               "Table 5.1 and Figure 5.20, not yet computed"),
+        + (_kin_txt(WK) if WK else
+           pend("kinetic band, plant–week and plant–territory couplings of the base case, equivalent to "
+                "Table 5.1 and Figure 5.20, not yet computed"))
+        + f"The plant–territory coupling of the exploratory scenario, leaf collection, does not arise: the base "
+        f"case buys {_f(pr.get('hojas_t', 0.0), 0)} t of leaves. The coupling between fractions is H1 (Section 5.9).",
     )
+    if WK:
+        _kr = [WK["rows"][k] for k in ("kin_fast", "kin_slow") if k in WK["rows"]]
+        _rows = [["Kinetics → plant (fast end)", f"f = {WK['f_min']:.2f}"] + _kin_cells(_kr[0])] if _kr else []
+        if len(_kr) > 1:
+            _rows.append(["Kinetics → plant (slow end)", f"f = {WK['f_max']:.2f}"] + _kin_cells(_kr[1]))
+        _rows.append(["Plant ↔ harvest season", "flat sizing", f"{_s(s_mkt['flat_eval_NPV_MM'])}", "—",
+                      f"{s_mkt['loss_pct']:.2f} % of margin"])
+        _rows.append(["Plant → peak week (hourly DES)", "off-peak + holiday shift",
+                      f"{_f(des_h['spoilage_t'])} t spoiled", "—",
+                      f"P95 {_f(des_h['peak_kw_p95'])} kW, {des_h['hours_above_95']:.2f} h > 95 kW"])
+        ins.insert_table(a, "Table 5.11.0. Multiscale couplings measured on the primary base case.",
+                         ["Coupling", "Test", "NPV fixed design (MM) / result", "NPV re-optimized (MM)",
+                          "Effect"], _rows, right_align_cols=[2, 3])
     close_base(a, 11)
 
     # Subtítulos y leyendas del diseño anterior dentro de 5.1–5.11
@@ -954,7 +1175,9 @@ def rewrite_chapters_5_6(doc, ins, db):
             f"{_f(vb['fruit'])} MM COP/year for {_f(pr['fruta_t'], 0)} t of fruit, {fruit_share:.0f} % of the "
             f"department's harvest, most of it fruit that could be sold fresh; its social NPV at the official 9 % "
             f"rate, with DNP accounting prices and the wine excise kept as a cost, is {_s(mga['vpns_MM'])} MM COP. "
-            + pend("value retained in the territory for the base case not yet computed"),
+            + (f"It would retain {_f(soc_b['value_retained_MM'])} MM COP/year in the territory through fruit "
+               f"payments, local wages and local purchases (Section 5.6)." if soc_b else
+               pend("value retained in the territory for the base case not yet computed")),
         )
     # 6.4.2: viñetas con cifras del diseño anterior
     p = _find_para(doc, "**Excise on fruit wines.**", ch6) or _find_para(doc, "Excise on fruit wines.", ch6)
@@ -972,7 +1195,13 @@ def rewrite_chapters_5_6(doc, ins, db):
             p,
             p.text.replace("would add about 1,600 MM COP of NPV",
                            "added about 1,600 MM COP of NPV to the earlier design "
-                           + pend("effect on the base case not yet computed"))
+                           + (f"and would add {_s(zom['dNPV_MM'])} MM COP to the base case (NPV {_s(zom['NPV_law_MM'])} to "
+                              f"{_s(zom['NPV_extension_MM'])} MM COP, MIRR {zom['MIRR_law_pct']:.2f} % to "
+                              f"{zom['MIRR_extension_pct']:.2f} %), if the ZOMAC rate of {zom['rate_extension']*100:.0f} % of "
+                              f"the general rate for a {dict(mediana='medium', pequena='small', micro='micro').get(zom['size_class'], zom['size_class'])}-sized firm were extended to "
+                              f"{zom['years_reduced'][-1]}, as bill PL 435/2025 proposes [S]; under the law in force the "
+                              f"reduced rate ends before the plant would start in {zom['start_year']}"
+                              if zom else pend("effect on the base case not yet computed")))
             .replace("such as roads for leaf collection", "such as the river pier and roads for fruit collection"),
         )
 
