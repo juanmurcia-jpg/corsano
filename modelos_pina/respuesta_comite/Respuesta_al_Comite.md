@@ -153,12 +153,12 @@ La afirmación de neutralidad se retira para el caso base.
 - Las Tablas 5.1.0a (equipos) y 5.1.0b (libro anual) son la referencia del caso base. Los capítulos 5 y 6 y los resúmenes en inglés y español usan las mismas cifras.
 - El almacenamiento ya no está fuera del MILP: el modelo elige tanques de 100 m³ de vino y 300 m³ de vinagre, y el MILP y el TEA cierran (Sección 3.14). La revisión tipo jurado de la v3 anotó que ese cierre es una prueba de consistencia por construcción, no una verificación independiente; la tesis debe decirlo así.
 - `Tesis_v3_Unificada_EN.md` ya no se edita a mano: se regenera desde el Word con `exportar_md.py`, y el generador corre el Gate 4 de consistencia.
-- El generador viejo `generar_tesis_v3_en.py`, que escribía otra tesis con otras cifras sobre los mismos archivos, queda bloqueado (ver `VERSIONES.md`).
+- El generador viejo `generar_tesis_v3_en.py`, que escribía otra tesis con otras cifras sobre los mismos archivos, se borró (ver `VERSIONES.md`).
 
 **Qué falta.**
 - 29 marcas ⟦PENDING⟧ en la tesis (sección 3).
 - El libro `TEA_excel_v15/TEA_v15_Central_NoSpec.xlsx`, que el Apéndice D cita como libro del caso base, se generó con el caso base anterior (VPN 1 889 MM COP). Se regenera con el bloque K de `run_v15_campaign.py`, que necesita re-resolver el caso base.
-- El paquete SuperPro (`superpro/Paquete_SuperPro_v12.docx`) y el informe técnico v12 describen el diseño anterior.
+- El paquete SuperPro (`superpro/Paquete_SuperPro_v12.docx`) y el informe técnico v12 (ahora en `historico/`) describen el diseño anterior.
 - Una diferencia en el renglón mensual del caso base (3,5 t de fruta y 1,0 m³ de vino) sigue sin explicar.
 
 ### 1.7 Crítica 7 (P0-5): referencias marcadas
@@ -197,7 +197,7 @@ Antes de esta respuesta se hizo una revisión interna de la v3 con criterio de j
 | 11 | Fuente oficial del precio sombra del carbono (250 000 COP/t) | 5.10.0 | Conseguir fuente o retirar el umbral |
 | 12 | 13 citas secundarias | Referencias | Sustituir por la fuente original |
 | 13 | Diferencia del renglón mensual (3,5 t de fruta; 1,0 m³ de vino) | 5.1.0 | Explicar o corregir |
-| 14 | Paquete SuperPro v12 e informe técnico v12 con el diseño anterior | `superpro/`, `Informe_Corsano_Moresi_TEA_pina_v12.docx` | Actualizar o marcar como históricos |
+| 14 | Paquete SuperPro v12 e informe técnico v12 con el diseño anterior | `superpro/`, `historico/` | Actualizar el paquete SuperPro; el informe v12 ya está en `historico/` |
 
 Las 29 marcas ⟦PENDING⟧ de la tesis cubren los puntos 1 a 6 y 8 (14 marcas el punto 1 y 15 los demás).
 
