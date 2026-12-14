@@ -53,6 +53,6 @@ Hecho en el PR #6:
 
 Pendiente:
 
-- **Ramas `tesis-v3-unificada` (v16) y `modelos-corsano-pina`.** El plan era dejar una etiqueta en cada una antes de borrarla, para poder recuperarla. El servidor rechazó la subida de etiquetas, así que las ramas siguen sin borrar. Sus cabezas son `9d3e0de` y `0086243`.
+- **Ramas `tesis-v3-unificada` (v16) y `modelos-corsano-pina`.** Copiadas el 14 de diciembre a `archivo/tesis-v3-unificada` (`9d3e0de`) y `archivo/modelos-corsano-pina` (`0086243`), en los mismos commits. El servidor no permitió borrar las originales desde aquí; se pueden borrar desde la página de ramas de GitHub.
 - **`superpro/Paquete_SuperPro_v12.docx`.** No se movió: el Apéndice E de la tesis vigente lo cita como entregable.
 - Después de fusionar la cadena de PR, cerrar las ramas intermedias (#1 a #6).
