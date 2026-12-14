@@ -12,9 +12,9 @@ Inventario del 13 de diciembre de 2026. Hasta hoy convivían cinco juegos de cif
 | `respuesta_comite/Respuesta_Revisor2_80_puntos.docx` | Respuesta a los 80 puntos del revisor 2. |
 | `results/v15/cifras_v15.json` | Fuente de todas las cifras. |
 
-**Cifras de cabecera:** 5 629,4 t/año de fruta y 0 t de hojas; VPN +3 436,3 MM COP; TIRM 11,82 %; P(VPN > 0) = 0,615; impuesto al vino 4 220,4 COP/botella; GWP neto +632,7 t CO₂e/año con la línea base corregida; VPN social 18 634,9 MM COP; 29 marcas ⟦PENDING⟧.
+**Cifras de cabecera:** 5 629,4 t/año de fruta y 0 t de hojas; VPN +3 436,3 MM COP; TIRM 11,82 %; P(VPN > 0) = 0,615; impuesto al vino 4 220,4 COP/botella; GWP neto +632,7 t CO₂e/año con la línea base corregida; VPN social 18 634,9 MM COP; 30 marcas ⟦PENDING⟧.
 
-**Rama:** la cadena de PR en borrador, cada uno sobre el anterior: `reformulacion-superestructura` ← `alinear-cap5-cap6-caso-base` (#1) ← `corregir-impuesto-vino-ec334` (#2) ← `tornado-caso-base` (#3) ← `rehacer-h1-h4-caso-base` (#4) ← `alcance-acv-social-caso-base` (#5) ← `actualizar-respuesta-comite-v3` (#6). Ninguna rama de la tesis está fusionada en `main`; `main` solo tiene archivos subidos de otros proyectos (coco, açaí, libros).
+**Rama:** la cadena de PR en borrador, cada uno sobre el anterior: `reformulacion-superestructura` ← `alinear-cap5-cap6-caso-base` (#1) ← `corregir-impuesto-vino-ec334` (#2) ← `tornado-caso-base` (#3) ← `rehacer-h1-h4-caso-base` (#4) ← `alcance-acv-social-caso-base` (#5) ← `actualizar-respuesta-comite-v3` (#6) ← `correcciones-menores-editoriales` (observaciones menores y editoriales del jurado). Ninguna rama de la tesis está fusionada en `main`; `main` solo tiene archivos subidos de otros proyectos (coco, açaí, libros).
 
 **Cómo se regenera** (desde `modelos_pina/`):
 
@@ -55,4 +55,4 @@ Pendiente:
 
 - **Ramas `tesis-v3-unificada` (v16) y `modelos-corsano-pina`.** Copiadas el 14 de diciembre a `archivo/tesis-v3-unificada` (`9d3e0de`) y `archivo/modelos-corsano-pina` (`0086243`), en los mismos commits. El servidor no permitió borrar las originales desde aquí; se pueden borrar desde la página de ramas de GitHub.
 - **`superpro/Paquete_SuperPro_v12.docx`.** No se movió: el Apéndice E de la tesis vigente lo cita como entregable.
-- Después de fusionar la cadena de PR, cerrar las ramas intermedias (#1 a #6).
+- Después de fusionar la cadena de PR, cerrar las ramas intermedias (#1 a #6 y `correcciones-menores-editoriales`).

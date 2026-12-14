@@ -18,6 +18,8 @@ from matplotlib.path import Path
 HERE = os.path.dirname(os.path.abspath(__file__))
 PARENT = os.path.dirname(HERE)
 OUT_PNG = os.path.join(PARENT, "figs", "en", "fig_v15_00b_traceability_roadmap.png")
+import csv
+N_PARAMS = sum(1 for _ in csv.DictReader(open(os.path.join(PARENT, "datos", "parametros.csv"), encoding="utf-8")))
 
 # Publication color palette (harmonized with fig_v15_01..08 and Fig 1.1)
 NAVY = "#1B365D"
@@ -86,7 +88,7 @@ def build_figure():
     ax.text(0.5, 0.968, "Dissertation Structural Traceability: Hypotheses, Objectives, Chapters, and Contributions",
             ha="center", va="center", fontsize=14.5, fontweight="bold", color=NAVY, family="DejaVu Sans")
     ax.text(0.5, 0.938,
-            "Unified Reconciled Base Case + Exploratory Scenarios  ·  4 Hypotheses (H1–H4)  ·  6 Objectives (O1–O6)  ·  6 Chapters + 6 Appendices  ·  13 Contributions (C1–C13)",
+            "Unified Primary Base Case + Exploratory Scenarios  ·  4 Hypotheses (H1–H4)  ·  6 Objectives (O1–O6)  ·  6 Chapters + 6 Appendices  ·  13 Contributions (C1–C13)",
             ha="center", va="center", fontsize=8.8, style="italic", color=SLATE, family="DejaVu Sans")
 
     # Column geometry (generous Col 4 width so no text nears right border)
@@ -110,16 +112,16 @@ def build_figure():
     H_nodes = [
         ("H1", "Simultaneous vs. Sequential", "Whole-plant MILP > 6 orders, 2-pass & expert; regime rule", CRIMSON, "#FFF7F7"),
         ("H2", "Off-Grid Autonomy & Flex.", "Fossil cut 0–100% cost + Swaney–Grossmann flex. index", CRIMSON, "#FFF7F7"),
-        ("H3", "Margin–Net GWP Pareto", "Non-dominated front; abatement <= 250k COP/t CO2e", CRIMSON, "#FFF7F7"),
+        ("H3", "Margin–Net GWP Pareto", "Non-dominated front; abatement ≤ 250k COP/t CO2e", CRIMSON, "#FFF7F7"),
         ("H4", "Demand & Fiscal Regime", "Markets & Law 1816 govern base; exploratory pivot", CRIMSON, "#FFF7F7"),
     ]
 
     O_nodes = [
-        ("O1", "Feedstocks & Registry", "6,146 t fruit + leaves; 193 audited params & provenance", BLUE, "#F8FAFC"),
+        ("O1", "Feedstocks & Registry", f"6,146 t fruit + leaves; {N_PARAMS} audited params & provenance", BLUE, "#F8FAFC"),
         ("O2", "Kinetics & Unit Models", "M1–M4 trains, 4/7/6-ODE operability, MS-RO/Xan/Cit", BLUE, "#F8FAFC"),
-        ("O3", "Exact GDP->MILP Core", "24-period MILP, endogenous tanks, 0.0000% closure", BLUE, "#F8FAFC"),
+        ("O3", "Exact GDP→MILP Core", "24-period MILP, endogenous tanks, < 0.01 % closure", BLUE, "#F8FAFC"),
         ("O4", "TEA, LCA, Risk & MGA", "Burk Excel, AR6 LCA, 2-stage stoch, LHS-PRCC, MGA 9%", BLUE, "#F8FAFC"),
-        ("O5", "Bajo Atrato & Scenarios", "Reconciled Base Optimum, H1–H4, Sec. 5.12 ZNI/Spec.", BLUE, "#F8FAFC"),
+        ("O5", "Bajo Atrato & Scenarios", "Primary Base Case, H1–H4, Sec. 5.12 ZNI/Spec.", BLUE, "#F8FAFC"),
         ("O6", "Design Rules & Roadmap", "Regime rule, ZOMAC/PDET policy, phased WP1–WP8", BLUE, "#F8FAFC"),
     ]
 
@@ -142,9 +144,9 @@ def build_figure():
         ("C6 ★", "Central: Exact MILP + regime seasonality rule", TEAL, "#CCFBF1"),
         ("C7", "Hierarchical design cost & kinetic coupling", TEAL, "#F0FDFA"),
         ("C8", "Audited parameter registry & auto-checks", TEAL, "#F0FDFA"),
-        ("C9", "0.0000% MILP–TEA internal closure & HiGHS/SCIP", PURPLE, "#F5F3FF"),
+        ("C9", "< 0.01 % MILP–TEA internal closure & HiGHS/SCIP", PURPLE, "#F5F3FF"),
         ("C10", "Exploratory legal specialties (W1/V1/V2-V3)", PURPLE, "#F5F3FF"),
-        ("C11", "Stage 1<->2 ZNI operability (ODEs + Python DES)", PURPLE, "#F5F3FF"),
+        ("C11", "Stage 1↔2 ZNI operability (ODEs + Python DES)", PURPLE, "#F5F3FF"),
         ("C12", "Green carrageenan I3cCarr & Hub MS-RO/Xan/Cit", PURPLE, "#F5F3FF"),
         ("C13", "DNP MGA Phase II (9% SDR) + SuperPro + WP1–WP8", PURPLE, "#F5F3FF"),
     ]
@@ -231,13 +233,13 @@ def build_figure():
     papers = [
         ("Paper 1 · Fermentation Trains, ODE Operability & Green Bromelain",
          "Scope: Ch. 2 (Secs. 2.5.6, 2.6.8, 2.8) + App. B–C   |   H1 · O1–O2 · C1, C3, C7, C11–C12",
-         "Hierarchical cost (M1–M4), 6-ODE aeration sensitivity, 7-ODE HL/HG>=1.25, I3cCarr vs UF.", TEAL),
+         "Hierarchical cost (M1–M4), 6-ODE aeration sensitivity, 7-ODE HL/HG ≥ 1.25, I3cCarr vs UF.", TEAL),
         ("Paper 2 · Market-Governed Seasonal MILP & Stage-2 ZNI Coupling",
          "Scope: Ch. 3 (Sec. 3.14) + Sec. 5.11 + App. A & F   |   H1–H2 · O3, O5 · C2, C6★, C9, C11",
-         "Exact S×h & Moresi MILP, 0.0000% tank closure, 6-order H1, regime rule, Python DES 16 h.", BLUE),
+         "Exact S×h & Moresi MILP, < 0.01 % tank closure, 6-order H1, regime rule, Python DES 16 h.", BLUE),
         ("Paper 3 · Risk, Net-Zero LCA, Exploratory Specialties & MGA (9%)",
          "Scope: Ch. 4 + Ch. 5 (Sec. 5.12) + Ch. 6 + App. D–E   |   H2–H4 · O4–O6 · C4–C5, C10, C12–C13",
-         "Reconciled Base Case + legal specialty scenarios, net-zero LCA, Hub F_min, DNP MGA (9% SDR).", PURPLE),
+         "Primary Base Case + legal specialty scenarios, net-zero LCA, Hub F_min, DNP MGA (9% SDR).", PURPLE),
     ]
     pw = 0.305
     for idx, (ptitle, pscope, pdesc, pcol) in enumerate(papers):

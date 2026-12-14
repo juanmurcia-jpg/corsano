@@ -190,7 +190,7 @@ carr_recup_azucar,bromelaina,0.96,,,,,fracción azúcares,L,Supernatant fermenta
 carr_ppt_pec_ref_MM,bromelaina,320.0,,,,,MM COP,S,4 C precipitation tank and centrifuge PEC (no ceramic UF),v15
 carr_sd_pec_ref_MM,bromelaina,520.0,,,,,MM COP,S,Spray dryer reference PEC (3 t/h basis),v15
 carr_lyo_pec_ref_MM,bromelaina,1050.0,,,,,MM COP,S,Compact freeze-dryer (lyophilizer) reference PEC,v15
-t_anoxia_crit_s,dinamica_zni,30.0,,,,,s,S,"6-ODE parametric aeration-cut sensitivity threshold (Acetobacter, cf. Emde 2017)",v15: exige UPS/ATS rápido
+t_anoxia_crit_s,dinamica_zni,10.0,,,,,s,S,"6-ODE aeration-cut sweep: longest cut with >= 95 % survival (run_barrido_apagon.py; k_d,anox and C_crit are [S])","v15, corregido tras el jurado (m10): antes 30 s; exige UPS/ATS rápido"
 hl_hg_min,dinamica_zni,1.25,,,,,—,S,Minimum cooling-to-heat stability ratio (4-ODE/7-ODE at 32 C),v15
 ms_gasif_min,reformulacion,0.85,0.80,0.85,0.90,,t MS/t,S,materia seca mínima a la entrada de un gasificador de corriente descendente (humedad ≤ 15–20 %),reformulación 2026-12: secado del bagazo de hojas
 eta_el_gasif,reformulacion,0.20,0.15,0.20,0.25,PERT,fracción del PCI,S,eficiencia eléctrica global gasificador + motor (gas frío × motor); dato de hoja de piña por medir,reformulación 2026-12
