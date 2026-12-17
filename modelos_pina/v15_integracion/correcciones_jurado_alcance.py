@@ -166,6 +166,18 @@ def aplicar(doc, ins, db):
                 "would otherwise decompose in the field, and adds the emissions of what the plant returns to the "
                 "field (Section 4.2.5). Fruit of fresh-market grade carries no baseline credit:")
         hits.append("3.12.3")
+    try:
+        h4 = ins.find_heading("3.12.4")
+    except ValueError:
+        h4 = None
+    if h4 is not None:
+        ins.insert_p(h4, "H3 is judged on the NPV of the TEA, the same basis as H4. The cost of abating with a design of "
+                         "the front is its loss of NPV against the economic optimum, annualized with the capital recovery "
+                         "factor, per tonne of net GWP abated per year; the cost on the MILP margin, on which the front "
+                         "is built, is reported alongside. This basis was fixed after the corrected front showed that "
+                         "the margin and the NPV give opposite verdicts, and it is declared here rather than presented "
+                         "as ex ante.")
+        hits.append("3.12.3 H3 basis")
     p = _find(doc, "Biogenic CO₂ from short-cycle biomass")
     if p is not None:
         _set(p, p.text.replace(

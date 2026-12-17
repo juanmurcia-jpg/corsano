@@ -429,6 +429,11 @@ def rewrite_chapters_5_6(doc, ins, db):
                 f"it). On the NPV of the TEA the same segment costs {_f(c['npv_first'], 0)} COP/t, because the "
                 f"NPV is after income tax and working capital, which the MILP margin leaves out: the extra revenue "
                 f"of the segment is taxed, while its equipment is paid up front. "
+                + (f"H3 is judged on the NPV (Section 3.12.3). Measured against the economic optimum, the cheapest "
+                   f"design of the front on the NPV is the point at {_s(c['npv_min_gwp_t'], 0)} t CO₂e/year, at "
+                   f"{_f(c['npv_min_COP_t'], 0)} COP/t, so no design of the front abates below the threshold. The front "
+                   f"is built on the margin, so a design chosen for its NPV could abate more cheaply; the verdict "
+                   f"holds for the designs of the front. " if c.get("npv_min_COP_t") is not None else "")
                 + (f"The next segment, to {_s(mid[1]['gwp_net_t'] if len(mid) > 1 else fr[-1]['gwp_net_t'], 0)} t, "
                    f"costs {_f(segs[1]['mac_margin_COP_t'], 0)} COP/t on the margin. " if len(segs) > 1 else ""))
 

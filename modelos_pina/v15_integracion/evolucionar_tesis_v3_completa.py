@@ -1953,7 +1953,7 @@ def evolve_thesis():
                 + ". The first segment is "
                 + ("resolved" if c["first"]["resolved"] else "not resolved")
                 + " against 250,000 COP/t"
-                + (f" on the margin; on the NPV of the TEA it costs {fmt_num(c['npv_first'], 0)} COP/t"
+                + (f" on the margin; on the NPV of the TEA, the basis of H3, it costs {fmt_num(c['npv_first'], 0)} COP/t"
                    if c.get("method") == "weighted_sum" and c.get("npv_first") else "")
                 + ". The earlier front and its segment costs are superseded. "))(_h3["corr"])
             if _h3.get("corr") else

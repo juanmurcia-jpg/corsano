@@ -161,14 +161,25 @@ def build(db):
                            prices=WH.get("prices_COP_t", []),
                            eps_old_gaps=[r["gap_pct"] for r in WH.get("eps_superseded", []) if r.get("feasible")],
                            npv_first=segs_c[0].get("mac_npv_COP_t"), nise_first=WH.get("nise_first_COP_t"))
-                # La NPV de cada punto se calcula después con la TEA (Sección 3.12.3); si el primer tramo cumple el
-                # umbral sobre el margen pero no sobre la NPV, el veredicto lo dice en vez de elegir una de las dos.
+                # La NPV de cada punto se calcula después con la TEA (Sección 3.12.3). H3 se juzga sobre la NPV
+                # (decisión de Juan, 17 dic 2026): el costo de cada diseño del frente se mide contra el óptimo
+                # económico, con la NPV anualizada por el factor de recuperación de capital.
                 f1c = segs_c[0]
-                if (h3c["verdict"] == "Supported" and h3c["npv_first"] is not None
-                        and h3c["npv_first"] > CO2_THRESHOLD):
-                    h3c["verdict"] = (f"Supported on the annual margin the front is built on (first segment "
-                                      f"{f1c['mac_lo_COP_t']:,.0f}–{f1c['mac_hi_COP_t']:,.0f} COP/t), not on the NPV "
-                                      f"of the TEA ({h3c['npv_first']:,.0f} COP/t)")
+                crf = WH.get("crf")
+                p0 = fr_c[0]
+                npv_pts = [(r["gwp_net_t"], (p0["NPV_MM"] - r["NPV_MM"]) * crf * 1e6 / (p0["gwp_net_t"] - r["gwp_net_t"]))
+                           for r in fr_c[1:] if crf and p0["gwp_net_t"] - r["gwp_net_t"] > 0]
+                if npv_pts:
+                    g_min, c_min = min(npv_pts, key=lambda t: t[1])
+                    h3c.update(npv_min_COP_t=c_min, npv_min_gwp_t=g_min)
+                    marg = (f"on the margin the first segment would cost {f1c['mac_lo_COP_t']:,.0f}–"
+                            f"{f1c['mac_hi_COP_t']:,.0f} COP/t")
+                    if c_min > CO2_THRESHOLD:
+                        h3c["verdict"] = (f"Not supported on the NPV of the TEA, the basis adopted for H3 (the cheapest "
+                                          f"design of the front costs {c_min:,.0f} COP/t; {marg})")
+                    else:
+                        h3c["verdict"] = (f"Supported on the NPV of the TEA, the basis adopted for H3 (the cheapest "
+                                          f"design of the front costs {c_min:,.0f} COP/t; {marg})")
                 v = h3c["verdict"]
         decomp = H3["decomp_sensitivity"]
         g0_corr = gmin_corr = None
