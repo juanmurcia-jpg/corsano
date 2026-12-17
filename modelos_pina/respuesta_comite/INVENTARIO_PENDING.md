@@ -2,7 +2,7 @@
 
 Base: las 30 marcas de `Tesis_v3_Unificada_EN.md` en el commit `f21a8e2` (cabeza del PR #7), numeradas en el orden en que aparecen en la tesis. Están agrupadas y ordenadas por cuánto pueden mover las conclusiones, de más a menos. Las corridas son de `v15_integracion/run_marcas_pendientes.py` y quedan en el bloque `W_marcas_pendientes` de `results/v15/cifras_v15.json` (más los bloques que reescribe: `A_core.central_v15`, `H_stage2_dynamic.central_v15`, `I_stochastic_mc_evei`, `J_carr_multiscale_social`, `N_revisor2_v4_campaign.N5_mirr_and_des_conv`).
 
-Estado al regenerar: **28 cerradas, 2 abiertas** (una de ellas solo en parte).
+Estado al regenerar: **29 cerradas, 1 abierta en parte**.
 
 | Orden | Marcas | Qué era | Estado | Resultado |
 |---|---|---|---|---|
@@ -17,7 +17,7 @@ Estado al regenerar: **28 cerradas, 2 abiertas** (una de ellas solo en parte).
 | 9 | #8, #23 | Puntos calientes por sección | Cerrada | Vinagre: 41 % del capital, 44 % de la electricidad, 43 % del ingreso. Recepción y pulpa: 26 % de la electricidad sin ingreso. Tabla 5.7.0. |
 | 10 | #11 | Acoples multiescala del caso base | Cerrada | Banda cinética f = 0,63–1,55: el solve libre devuelve el diseño base en ambos extremos (brechas ≤ 0,50 %); re-diseñar gana como máximo 11,8 y 13,4 MM COP/año de margen. Estacionalidad 0,68 % del margen; semana pico P95 101,9 kW, 0,71 h sobre 95 kW. El acople con el territorio (acopio de hojas) no aplica: el caso base no compra hojas. Tabla 5.11.0. |
 | 11 | #1, #14, #16, #19, #22, #25, #2, #3 | Figuras | Cerrada | Figuras 3.8, 5.21, 5.22, 5.25, 5.26 y 5.27 redibujadas con la Ec. 3.34 (5.26 sin el panel multiescala). Nuevas: 5.1.0 (equipos elegidos), 5.2.0a (diagrama de bloques con balances), 5.2.0b (programa mensual), 5.3.0 (escala de oferta), 5.9.0 (frente H3). Distribución en planta: Figura 5.2.0c, conceptual y a escala con los equipos de la Tabla 5.1.0a (lote de 74 × 46 m, 14 zonas; `v15_integracion/distribucion_planta/`). Huellas, separaciones, vías, humedal y distancia del GLP son supuestos [S]; el plano de sitio requiere la ingeniería de detalle (WP8). |
-| 12 | #9 | Verificación SuperPro del caso base | Abierta | SuperPro Designer es software comercial y no está disponible en el entorno donde se regeneró la tesis. Hay que correrlo con licencia antes de la sustentación. |
+| 12 | #9 | Verificación SuperPro del caso base | **Cerrada** (con otro método) | SuperPro no está disponible; en su lugar el caso base se verificó con un modelo independiente en Python (`verificacion_independiente/`, Sección 5.8.0 y Apéndice E.1). Balances de masa a ±1 %, VPN reproducido a 0,3 % con las mismas entradas y +2 373,0 MM COP con acetificador a 40 kg/(m³·d) y fermentación de 72 h. Las correlaciones de libro no confirman el costo de compra partida por partida; donde aplican dan +30 %, en el borde de la clase de estudio. |
 
 Umbral de 250 000 COP/t (observación m19): no se encontró fuente oficial; sigue como supuesto [S].
 

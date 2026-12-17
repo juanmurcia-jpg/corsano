@@ -81,7 +81,7 @@ The author gratefully acknowledges the pineapple farming cooperatives of Riosuci
 | ε                           | Bound of the ε-constraint (GWP or fossil utilities)                    | t CO₂e/year; MWh/year |
 | λ, β                        | CVaR weight; CVaR confidence level                                     | —                     |
 
-All 56 figures across Chapters 1–5 are embedded inline at publication resolution (300 DPI) alongside 88 sequentially numbered editable OMML equations, formatted data tables, and 197 verified unique bibliographic and statutory references.
+All 56 figures across Chapters 1–5 are embedded inline at publication resolution (300 DPI) alongside 88 sequentially numbered editable OMML equations, formatted data tables, and 200 verified unique bibliographic and statutory references.
 
 ## Chapter 1. Introduction
 
@@ -2596,7 +2596,27 @@ Figure 5.17. Hot spots of the optimum by section.
 
 #### 5.8.0 Primary base case: verification
 
-For the base case, the MILP and the TEA share one ledger: FCI 21,036.2 MM COP in both, and contributions of 7,955.2 MM COP/year that agree to 10⁻¹² MM COP (Section 3.14). The SuperPro Designer package of Appendix E was generated for the exploratory design, not for the base case. Rebuilding that package for the base case requires SuperPro Designer, a commercial simulator that was not available when this version was regenerated; the check of the base case therefore rests on the shared ledger above. ⟦PENDING: SuperPro Designer verification of the base case: to be run with a SuperPro licence before the defence (the open-source models reproduce each other, but no independent simulator has checked them)⟧
+For the base case, the MILP and the TEA share one ledger: FCI 21,036.2 MM COP in both, and contributions of 7,955.2 MM COP/year that agree to 10⁻¹² MM COP (Section 3.14). The SuperPro Designer package of Appendix E.2 was generated for the exploratory design, not for the base case. In its place, the base case was checked with an independent model written for that purpose in Python (modelos_pina/verificacion_independiente/, Appendix E.1). The code imports nothing from the main model; it takes the same design basis (the parameter registry, the selected capacities and the prices) and recomputes the mass and energy balances from stoichiometry and heats of formation, the peak-month load on each unit, purchase costs with textbook correlations (Turton et al., 2018; Seider et al., 2017; Towler and Sinnott, 2022) and the discounted cash flow. It is an in-house cross-check, not a commercial simulator: it carries no third-party property data or unit models, and it repeats the quantities and prices marked \[S\] instead of testing them.
+
+Table 5.8.0 gives the result. Mass flows and products agree within 0.9 %. Electricity is 14 % lower, inside a ±25 % tolerance for consumptions taken from the literature. Heat demand is 31 % higher because the thesis's 3.2 MJ per kg of water evaporated implies a dryer efficiency of 76 %, against 60 % assumed in the check (at 76 % the difference is +4 %); the extra LPG costs about 140 MM COP/year and moves NPV by less than 1 %. With the thesis's quantities, purchase costs and conventions the independent cash flow gives an NPV of +3,446.7 MM COP against +3,436.3, and +3,423.9 MM COP with its own balances. Two slower technology assumptions lower it but keep it positive: the acetifier at 40 kg/(m³·day), the low end of the range of Emde (2017), needs 12.5 m³ instead of 10 m³ (+2,536.8 MM COP), and a 72-h fermentation needs a third fermenter (+2,373.0 MM COP).
+
+The textbook correlations do not confirm the purchase cost item by item. They are fitted to industrial chemical equipment, and at the sizes of this plant their ratio to the thesis's quotes runs from 0.3 to 7 depending on the item. Where the size lies inside a correlation's range, Turton and Seider put the purchase cost at 8,732.2 MM COP against 6,700.5, 30 % more, at the upper edge of the study class (±30 %) of Section 4.1; at that cost the NPV is −4,537.3 MM COP, in line with the tornado of Section 5.6.0, where 30 % more capital gives −3,392.2 MM COP and the NPV is zero at 15 % more. With the slower acetifier and fermentation the NPV of the check is zero with purchase costs 10 % above the thesis's. The timing convention also matters: the thesis spends 70 % of the capital in Year 1 while the plant already runs at 50 %; with two construction years before any output (Peters et al., 2003) the NPV of the thesis's own figures is +856.5 MM COP. The check therefore supports the balances, the sizing and the cash-flow arithmetic of the base case and the sign of its deterministic NPV under the thesis's capital estimate; it does not narrow the capital uncertainty, which needs vendor quotations (WP8).
+
+**Table 5.8.0. Independent Python check of the primary base case against the thesis model (verificacion_independiente/verificar.py; full comparison in VERIFICACION.md of that folder).**
+
+| **Quantity**                                               | **Thesis model** | **Independent check**        | **Difference** |
+|------------------------------------------------------------|------------------|------------------------------|----------------|
+| Must (m³/year)                                             | 1,704.9          | 1,690.2                      | −0.9 %         |
+| Acetic acid in vinegar (t/year)                            | 150.0            | 150.0                        | +0.0 %         |
+| Peel flour (t/year)                                        | 161.9            | 162.0                        | +0.0 %         |
+| Bromelain (kg/year)                                        | 4,787            | 4,787                        | −0.0 %         |
+| Heat demand (GJ/year)                                      | 2,747            | 3,586                        | +30.5 %        |
+| Crown boiler heat (GJ/year)                                | 1,717            | 1,677                        | −2.3 %         |
+| Electricity (MWh/year)                                     | 425.4            | 365.6                        | −14.1 %        |
+| Purchased equipment (MM COP)                               | 6,700.5          | 8,732.2 (textbook, in range) | +30 %          |
+| NPV, same inputs (MM COP)                                  | +3,436.3         | +3,446.7                     | +0.3 %         |
+| NPV, own balances (MM COP)                                 | +3,436.3         | +3,423.9                     | −0.4 %         |
+| NPV, acetifier 40 kg/(m³·d) and 72-h fermentation (MM COP) | +3,436.3         | +2,373.0                     | −31 %          |
 
 *Comparison scenario: earlier design. The rest of this section documents the earlier superstructure, which still converted leaf juice into vinegar with panela and bought about a fifth of the fruit (in its original evaluation 1,276 t/year of fruit, 3,746 t/year of leaves, an NPV of 5,273 MM COP and an MIRR of 13.4 %). Re-evaluated with the current model (endogenous storage and the exact statutory excise), that design is variant R1 of Table 5.12.2, with 1,255 t/year of fruit, 4,026 t/year of leaves and an NPV of +5,545.0 MM COP; it is no longer a candidate because pineapple-leaf vinegar has no market (Section 5.12.2). Its figures are kept for comparison and for the structural lessons on the pulp, peel and wine lines; they do not describe the primary base case.*
 
@@ -3501,7 +3521,7 @@ A single unified three-phase engineering and validation roadmap bridges the curr
 
 - **Fruit price and supply.** All fruit is priced at 400 COP/kg, a reject-fruit price, although the plant buys 92 % of the harvest; buying that share needs purchase agreements whose price is not yet known; the NPV is zero at 565 COP/kg, against regional production costs of 548 to 1,084 COP/kg (UPRA, 2023).
 
-- **Base-case checks still open.** Two results are still marked in Chapter 5: the SuperPro verification of the base case and the intermediate optimal points of the margin–GWP front (H3), which with the corrected baseline are only bounded. The plant layout of Figure 5.2.0c is conceptual: footprints, separations and site data are assumptions until the detailed engineering (WP8).
+- **Base-case checks still open.** One result is still marked in Chapter 5: the intermediate optimal points of the margin–GWP front (H3), which with the corrected baseline are only bounded. The base case was verified with an independent Python model, not a commercial simulator (Section 5.8.0); it confirms the balances and the cash flow but cannot confirm purchase costs item by item. The plant layout of Figure 5.2.0c is conceptual: footprints, separations and site data are assumptions until the detailed engineering (WP8).
 
 ### 6.7 Future Work
 
@@ -3525,7 +3545,7 @@ A single unified three-phase engineering and validation roadmap bridges the curr
 
 ## References
 
-All 197 unique bibliographic and statutory references cited across Chapters 1–6 and Appendices A–F have been deduplicated and checked against original publications and DOIs; Colombian laws, decrees, rulings and DIAN opinions carry a link to their official text, and the 2026 bill is cited from the press (zero duplicate DOIs and zero unresolved placeholders). Where secondary review chapters (e.g., Ebrahimi, 2026; Iakovchenko, 2026) summarize process parameters, their secondary provenance is explicitly noted alongside primary literature.
+All 200 unique bibliographic and statutory references cited across Chapters 1–6 and Appendices A–F have been deduplicated and checked against original publications and DOIs; Colombian laws, decrees, rulings and DIAN opinions carry a link to their official text, and the 2026 bill is cited from the press (zero duplicate DOIs and zero unresolved placeholders). Where secondary review chapters (e.g., Ebrahimi, 2026; Iakovchenko, 2026) summarize process parameters, their secondary provenance is explicitly noted alongside primary literature.
 
 Abdoulmoumine, N., Adhikari, S., Kulkarni, A., & Chattanathan, S. (2015). A review on biomass gasification syngas cleanup. Applied Energy, 155, 294–307. https://doi.org/10.1016/j.apenergy.2015.05.095
 
@@ -3827,6 +3847,8 @@ Papaioannou, E. H., Mazzei, R., Bazzarelli, F., Piacentini, E., Giannakopoulos, 
 
 Patel, R., et al. (2025). A review on techno-economic analysis of lignocellulosic biorefinery producing biofuels and high-value products. Results in Chemistry. https://doi.org/10.1016/j.rechem.2025.102052
 
+Peters, M. S., Timmerhaus, K. D., & West, R. E. (2003). Plant Design and Economics for Chemical Engineers (5th ed.). McGraw-Hill.
+
 Pistikopoulos, E. N., Barbosa-Póvoa, A., Lee, J. H., et al. (2021). Process systems engineering – The generation next? Computers & Chemical Engineering, 147, 107252. https://doi.org/10.1016/j.compchemeng.2021.107252
 
 Quesada Salas, M. C. (2013). Determinación de las condiciones óptimas del tratamiento enzimático acoplado a un proceso de microfiltración tangencial … para la obtención de jugo clarificado de piña (Ananas comosus). Undergraduate thesis, Universidad de Costa Rica.
@@ -3879,6 +3901,8 @@ Scown, C. D., Baral, N. R., Yang, M., Vora, N., & Huntington, T. (2021). Technoe
 
 Seguí Gil, L., & Fito Maupoey, P. (2018). An integrated approach for pineapple waste valorisation: Bioethanol production and bromelain extraction from pineapple residues. Journal of Cleaner Production, 172, 1224–1231. https://doi.org/10.1016/j.jclepro.2017.10.284 (cited as Seguí and Fito, 2018)
 
+Seider, W. D., Lewin, D. R., Seader, J. D., Widagdo, S., Gani, R., & Ng, K. M. (2017). Product and Process Design Principles: Synthesis, Analysis, and Evaluation (4th ed.). Wiley.
+
 Simões, A., et al. (2021). Bromelain recovery from pineapple subproducts by ultrafiltration and aqueous biphasic systems: Processes comparison and integration. Brazilian Journal of Chemical Engineering, 38, 741–752. https://doi.org/10.1007/s43153-021-00179-2
 
 Sreemahadevan, S., et al. (2024). Evaluation of the open source process simulator DWSIM for bioprocess simulation. Periodica Polytechnica Chemical Engineering. https://doi.org/10.3311/ppch.23166
@@ -3894,6 +3918,8 @@ Tax Code (Estatuto Tributario, Colombia), arts. 137, 240 and 468-1.
 Towler, G., & Sinnott, R. (2022). Chemical Engineering Design: Principles, Practice and Economics of Plant and Process Design (3rd ed., ISBN 978-0-12-821179-3). Butterworth-Heinemann.
 
 Tsagkari, M., Couturier, J. L., Kokossis, A., & Dubois, J. L. (2016). Early-stage capital cost estimation of biorefinery processes: A comparative study of heuristic techniques. ChemSusChem, 9(17), 2284–2297. https://doi.org/10.1002/cssc.201600309
+
+Turton, R., Shaeiwitz, J. A., Bhattacharyya, D., & Whiting, W. B. (2018). Analysis, Synthesis, and Design of Chemical Processes (5th ed.). Prentice Hall.
 
 UPRA (2022). Evaluaciones Agropecuarias Municipales (EVA): Chocó. Unidad de Planificación Rural Agropecuaria.
 
@@ -3923,7 +3949,7 @@ Zondervan, E., Nawaz, M., de Haan, A. B., Woodley, J. M., & Gani, R. (2011). Opt
 
 ## Appendices
 
-The appendices give what the chapters summarize: the complete formulation of the sizing and scheduling MILP (Appendix A), the parameter registry (Appendix B), the extended literature review from the earlier manuscript (Appendix C), the techno-economic workbooks (Appendix D), the SuperPro Designer verification package (Appendix E), and the code with its execution order (Appendix F).
+The appendices give what the chapters summarize: the complete formulation of the sizing and scheduling MILP (Appendix A), the parameter registry (Appendix B), the extended literature review from the earlier manuscript (Appendix C), the techno-economic workbooks (Appendix D), the independent verification of the base case and the SuperPro Designer package of the earlier design (Appendix E), and the code with its execution order (Appendix F).
 
 ### Appendix A. Complete Formulation of the Sizing and Scheduling MILP
 
@@ -4546,7 +4572,27 @@ During the export one defect was found and corrected: a waste other than wastewa
 
 **Unified Live-Formula TEA & DNP MGA Phase II (9% SDR) Workbooks.** Three live-formula Burk TEA workbooks are exported under modelos_pina/TEA_excel_v15/ (TEA_v15_Central_NoSpec.xlsx for the Primary Base Case, TEA_v15_Central_Certified.xlsx for Exploratory Specialties, and TEA_v15_ScaleB_Full.xlsx; all TRM = 4,150, 0 formula errors via LibreOffice headless recalculation) alongside the DNP MGA Web Phase II workbook (results/v15/MGA_FaseII_v15.xlsx, built by v15_integracion/generar_mga_caso_base.py). The MGA workbook covers the base case only: its financial sheet repeats the private TEA (NPV = +3,436.3 MM COP), and its economic and social sheet holds the private-to-social bridge of Table 5.12.13b with the DNP accounting price ratios and sources of Table 5.12.13c, at the official 9.0% real SDR (VPNS = +18,634.9 MM COP, TIRS = 30.77%, RBC = 2.18 with the excise kept as a social cost; +30,461.0 MM COP with the excise as a transfer). Its territorial sheet reports the regional fruit purchase of Section 2.1.2. The earlier version of the workbook (uniform ratios, Base Case VPNS = +30,998.3 MM COP, Exploratory Scenario VPNS = +86,683.7 MM COP) is superseded; the social appraisal of the exploratory scenario remains pending (Section 5.12.8).
 
-### Appendix E. SuperPro Designer Verification Package
+### Appendix E. Independent Verification of the Base Case and SuperPro Designer Package
+
+#### E.1 Independent Python verification of the base case
+
+The folder modelos_pina/verificacion_independiente/ holds a second model of the base case, written to check the first. Only extraer_referencia.py reads the main model, to collect its figures for the comparison; test_independencia.py checks that no other file imports it. base_de_diseno.py reads the parameter registry with its own reader and fixes what the thesis decided (fruit purchased, selected capacities, bottles, vinegar). balances.py recomputes juice density from °Brix, the fermentation and acetification stoichiometry and heats from heats of formation, drying, the heating value of the crown and electricity by service from literature consumptions. equipos.py computes the peak-month load on each unit and prices it with the correlations of Turton et al. (2018), Seider et al. (2017) and Towler and Sinnott (2022), brought to 2026 with the CEPCI. economia.py computes the wine excise (Law 1816, arts. 19–20), payroll, variable and fixed costs and the discounted cash flow, with the thesis's timing and with two construction years before output (Peters et al., 2003). verificar.py runs it all and writes results/v15/verificacion_independiente.json and VERIFICACION.md. Table E.0 sums up the cash-flow scenarios; Table 5.8.0 gives the balances.
+
+The check uses the thesis's design basis, so the quantities and prices marked \[S\] and the author's measured yields (fermentation in 12.5 h, bromelain) are repeated, not tested. It carries no third-party property data or unit models, which is what a commercial simulator would add. The textbook cost correlations are fitted to industrial chemical equipment and at these sizes serve as a band, not as an item-by-item check.
+
+**Table E.0. Discounted cash flow of the base case in the independent check (MM COP; thesis: NPV +3,436.3, MIRR 11.82 %).**
+
+| **Scenario**                                                      | **FCI**  | **NPV, thesis timing** | **MIRR** | **NPV, 2-year construction** |
+|-------------------------------------------------------------------|----------|------------------------|----------|------------------------------|
+| Thesis quantities, purchase costs and Lang factor; own arithmetic | 21,036.2 | +3,446.7               | 11.83 %  | +856.5                       |
+| Own balances, electricity and LPG (dryer at 60 %)                 | 21,036.2 | +3,423.9               | 11.81 %  | +836.7                       |
+| 1 + acetifier at 40 kg/(m³·d) (12.5 m³)                           | 21,856.1 | +2,536.8               | 11.32 %  | −15.8                        |
+| 2 + 72-h fermentation (third fermenter)                           | 22,007.4 | +2,373.0               | 11.23 %  | −173.2                       |
+| 3 + Turton/Seider purchase costs where in range                   | 28,386.1 | −4,537.3               | 7.97 %   | −6,814.0                     |
+| 4 + Lang factor 3.63 (solid–fluid plant)                          | 32,821.0 | −9,394.4               | 6.13 %   | −11,483.8                    |
+| 3 + Towler purchase costs where in range and Lang 3.63            | 59,755.1 | −46,958.6              | −6.43 %  | −47,863.1                    |
+
+#### E.2 SuperPro Designer package of the earlier design
 
 The package in modelos_pina/superpro/ (also delivered as Paquete_SuperPro_v12.docx) lets a licensed user rebuild the optimal design in SuperPro Designer and check it against the Python model, the stage-2 verification of Bertran, Tula and Gani (2022). It is generated by superpro_paquete.py from the optimum (E1, economic optimum) and holds three tables.
 
@@ -4613,7 +4659,7 @@ The package in modelos_pina/superpro/ (also delivered as Paquete_SuperPro_v12.do
 
 Heat and electricity are compared because the Python model uses coefficients per unit of flow while SuperPro computes enthalpies; cycles because the filling of the fermenters and the peel-juice cycle come from Moresi's procedure and the calibrated kinetics; production because wine, vinegar and flour must agree within a few percent if the balances close. SuperPro is not available where the models run; this step is left to a licensed user.
 
-**SuperPro Designer Transfer and Verification Package (Ready for Licensed Execution).** Consistent with Sections 3.11 and 5.8, no licensed execution of commercial SuperPro Designer was run inside this computational environment. Instead, modelos_pina/superpro_v15/ provides a complete, ready-to-build verification and transfer package (procedimientos.csv covering 13 unit procedures P-101 to P-702 using FSC/FDA toasted oak for V2/V3; corrientes.csv with 18 mass-balanced streams; verificacion.csv with 10 tolerance checks; and LEEME_SuperPro_v15.md) so a licensed engineer can independently rebuild and cross-check the plant during WP8.
+**SuperPro Designer Transfer and Verification Package (Ready for Licensed Execution).** Consistent with Sections 3.11 and 5.8, no licensed execution of commercial SuperPro Designer was run inside this computational environment; the base case was checked instead with the independent Python model of Appendix E.1. For a later licensed run, modelos_pina/superpro_v15/ provides a complete, ready-to-build verification and transfer package (procedimientos.csv covering 13 unit procedures P-101 to P-702 using FSC/FDA toasted oak for V2/V3; corrientes.csv with 18 mass-balanced streams; verificacion.csv with 10 tolerance checks; and LEEME_SuperPro_v15.md) so a licensed engineer can independently rebuild and cross-check the plant during WP8.
 
 ### Appendix F. Code, Data and Execution Order
 

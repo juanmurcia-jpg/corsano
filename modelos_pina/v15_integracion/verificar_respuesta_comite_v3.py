@@ -154,7 +154,7 @@ def main() -> int:
 
     pendientes = len(re.findall("⟦PENDING", tesis))
     citas = len(re.findall(r"cited by (Ebrahimi|Iakovchenko|Murcia Palacios|Quesada Salas)", tesis))
-    for etiqueta, n, texto in [("Marcas PENDING en la tesis", pendientes, f"{pendientes} marcas"),
+    for etiqueta, n, texto in [("Marcas PENDING en la tesis", pendientes, f"{pendientes} marca{'' if pendientes == 1 else 's'}"),
                                 ("Citas secundarias", citas, f"{citas} citas secundarias")]:
         revisar(f"{etiqueta} ({n})", texto)
 

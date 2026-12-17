@@ -2496,11 +2496,75 @@ def evolve_thesis():
         bold_prefix="Unified Live-Formula TEA & DNP MGA Phase II (9% SDR) Workbooks. ",
     )
 
+    # Appendix E.1: independent Python verification of the base case (verificacion_independiente/verificar.py),
+    # which replaces the licensed SuperPro run; the SuperPro package of the earlier design becomes E.2.
+    _vi_path = os.path.join(HERE, "..", "results", "v15", "verificacion_independiente.json")
+    if os.path.exists(_vi_path):
+        with open(_vi_path, encoding="utf-8") as fh:
+            _vi = json.load(fh)
+        p_appE_h = ins.find_heading("Appendix E.")
+        for r in p_appE_h.runs[1:]:
+            r.text = ""
+        p_appE_h.runs[0].text = "Appendix E. Independent Verification of the Base Case and SuperPro Designer Package"
+        _after = p_appE_h._p.getnext()
+        p_after = next(x for x in doc.paragraphs if x._p is _after)
+        p_e1 = ins.insert_p(p_after, "E.1 Independent Python verification of the base case", style="Heading 4")
+        ins.insert_p(
+            p_after,
+            "The folder modelos_pina/verificacion_independiente/ holds a second model of the base case, written to "
+            "check the first. Only extraer_referencia.py reads the main model, to collect its figures for the "
+            "comparison; test_independencia.py checks that no other file imports it. base_de_diseno.py reads the "
+            "parameter registry with its own reader and fixes what the thesis decided (fruit purchased, selected "
+            "capacities, bottles, vinegar). balances.py recomputes juice density from °Brix, the fermentation and "
+            "acetification stoichiometry and heats from heats of formation, drying, the heating value of the crown "
+            "and electricity by service from literature consumptions. equipos.py computes the peak-month load on "
+            "each unit and prices it with the correlations of Turton et al. (2018), Seider et al. (2017) and Towler "
+            "and Sinnott (2022), brought to 2026 with the CEPCI. economia.py computes the wine excise (Law 1816, "
+            "arts. 19–20), payroll, variable and fixed costs and the discounted cash flow, with the thesis's timing "
+            "and with two construction years before output (Peters et al., 2003). verificar.py runs it all and "
+            "writes results/v15/verificacion_independiente.json and VERIFICACION.md. Table E.0 sums up the cash-flow "
+            "scenarios; Table 5.8.0 gives the balances.",
+        )
+        ins.insert_p(
+            p_after,
+            "The check uses the thesis's design basis, so the quantities and prices marked [S] and the author's "
+            "measured yields (fermentation in 12.5 h, bromelain) are repeated, not tested. It carries no third-party "
+            "property data or unit models, which is what a commercial simulator would add. The textbook cost "
+            "correlations are fitted to industrial chemical equipment and at these sizes serve as a band, not as an "
+            "item-by-item check.",
+        )
+        _esc = _vi["economia"]["escenarios"]
+        _lab = {
+            "0_reproduccion": "Thesis quantities, purchase costs and Lang factor; own arithmetic",
+            "1_balances_propios": "Own balances, electricity and LPG (dryer at 60 %)",
+            "2_acetificador_40": "1 + acetifier at 40 kg/(m³·d) (12.5 m³)",
+            "3_fermentacion_72h": "2 + 72-h fermentation (third fermenter)",
+            "4_compras_turton": "3 + Turton/Seider purchase costs where in range",
+            "5_lang_363": "4 + Lang factor 3.63 (solid–fluid plant)",
+            "6_compras_towler_lang_363": "3 + Towler purchase costs where in range and Lang 3.63",
+        }
+        ins.insert_table(
+            p_after,
+            "Table E.0. Discounted cash flow of the base case in the independent check (MM COP; thesis: NPV "
+            f"{sgn(c_ns['tea']['NPV_MM'])}, MIRR {c_ns['tea']['MIRR_pct']:.2f} %).",
+            ["Scenario", "FCI", "NPV, thesis timing", "MIRR", "NPV, 2-year construction"],
+            [[_lab.get(k, k), f"{v['FCI_MM']:,.1f}", sgn(v["VPN_MM"]), f"{v['TIRM'] * 100:.2f} %",
+              sgn(v["VPN_libro_MM"])] for k, v in _esc.items()],
+            right_align_cols={1, 2, 3, 4},
+        )
+        ins.insert_p(p_after, "E.2 SuperPro Designer package of the earlier design", style="Heading 4")
+        for p in doc.paragraphs:
+            if "the SuperPro Designer verification package (Appendix E)" in p.text:
+                p.text = p.text.replace("the SuperPro Designer verification package (Appendix E)",
+                                        "the independent verification of the base case and the SuperPro Designer "
+                                        "package of the earlier design (Appendix E)")
+
     p_appF = ins.find_heading("Appendix F.")
     ins.insert_p(
         p_appF,
         "Consistent with Sections 3.11 and 5.8, no licensed execution of commercial SuperPro Designer "
-        "was run inside this computational environment. Instead, modelos_pina/superpro_v15/ provides a "
+        "was run inside this computational environment; the base case was checked instead with the independent "
+        "Python model of Appendix E.1. For a later licensed run, modelos_pina/superpro_v15/ provides a "
         "complete, ready-to-build verification and transfer package (procedimientos.csv covering 13 unit "
         "procedures P-101 to P-702 using FSC/FDA toasted oak for V2/V3; corrientes.csv with 18 mass-balanced "
         "streams; verificacion.csv with 10 tolerance checks; and LEEME_SuperPro_v15.md) so a licensed "

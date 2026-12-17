@@ -1,0 +1,907 @@
+{
+ "fecha": "2026-12-17",
+ "tolerancias": {
+  "masa": 0.03,
+  "energia": 0.15,
+  "electricidad": 0.25,
+  "compra_total": 0.3,
+  "vpn_signo": 0.0
+ },
+ "balances": [
+  {
+   "variable": "Mosto (m3/año)",
+   "independiente": 1690.1799505933288,
+   "tesis": 1704.9085644598422,
+   "diferencia": -0.008638946494576227,
+   "tolerancia": 0.03,
+   "dentro": true
+  },
+  {
+   "variable": "Vino total (m3/año)",
+   "independiente": 1639.474552075529,
+   "tesis": 1653.761307526047,
+   "diferencia": -0.008638946494576298,
+   "tolerancia": 0.03,
+   "dentro": true
+  },
+  {
+   "variable": "Vino a vinagre (m3/año)",
+   "independiente": 1270.7880520755289,
+   "tesis": 1285.0744388391781,
+   "diferencia": -0.01111716670401935,
+   "tolerancia": 0.03,
+   "dentro": true
+  },
+  {
+   "variable": "Ácido acético (kg/año)",
+   "independiente": 150000.0,
+   "tesis": 149999.99999999994,
+   "diferencia": 3.8805107275644953e-16,
+   "tolerancia": 0.03,
+   "dentro": true
+  },
+  {
+   "variable": "Jugo de cáscara a vinagre (t/año)",
+   "independiente": 976.136226,
+   "tesis": 976.136229579718,
+   "diferencia": -3.6672320378542872e-09,
+   "tolerancia": 0.03,
+   "dentro": true
+  },
+  {
+   "variable": "Harina (t/año)",
+   "independiente": 161.99863368164793,
+   "tesis": 161.9318923451111,
+   "diferencia": 0.00041215683686692315,
+   "tolerancia": 0.03,
+   "dentro": true
+  },
+  {
+   "variable": "Bromelaína (kg/año)",
+   "independiente": 4786.8218775,
+   "tesis": 4786.821895054384,
+   "diferencia": -3.667231619946305e-09,
+   "tolerancia": 0.03,
+   "dentro": true
+  },
+  {
+   "variable": "Corona a caldera (t/año)",
+   "independiente": 844.4085,
+   "tesis": 844.4085030966417,
+   "diferencia": -3.6672317219980636e-09,
+   "tolerancia": 0.03,
+   "dentro": true
+  },
+  {
+   "variable": "Panela (t/año)",
+   "independiente": 12.15124464378271,
+   "tesis": 4.902007832963571,
+   "diferencia": 1.4788301157072044,
+   "tolerancia": 0.03,
+   "dentro": false
+  },
+  {
+   "variable": "Agua evaporada en secador (t/año)",
+   "independiente": 788.94,
+   "tesis": 788.4,
+   "diferencia": 0.0006849315068494132,
+   "tolerancia": 0.03,
+   "dentro": true
+  },
+  {
+   "variable": "Demanda de calor (GJ/año)",
+   "independiente": 3585.712565460001,
+   "tesis": 2746.715806000858,
+   "diferencia": 0.30545452049540545,
+   "tolerancia": 0.15,
+   "dentro": false
+  },
+  {
+   "variable": "Calor de la caldera de corona (GJ/año)",
+   "independiente": 1676.909151333,
+   "tesis": 1717.1046910470209,
+   "diferencia": -0.02340890449114743,
+   "tolerancia": 0.15,
+   "dentro": true
+  },
+  {
+   "variable": "GLP (GJ/año)",
+   "independiente": 1908.8034141270007,
+   "tesis": 1029.6111149538367,
+   "diferencia": 0.853907156210705,
+   "tolerancia": 0.15,
+   "dentro": false
+  },
+  {
+   "variable": "Demanda de calor, secador al 76 % (GJ/año)",
+   "independiente": 2866.3097095228272,
+   "tesis": 2746.715806000858,
+   "diferencia": 0.04354069076265114,
+   "tolerancia": 0.15,
+   "dentro": true
+  },
+  {
+   "variable": "Electricidad (MWh/año)",
+   "independiente": 365.6301508182226,
+   "tesis": 425.4123514455243,
+   "diferencia": -0.14052765610628262,
+   "tolerancia": 0.25,
+   "dentro": true
+  }
+ ],
+ "energia": {
+  "q_acet_MJ": 1230258.7757277025,
+  "q_ferm_MJ": 116210.55698631704,
+  "q_mac_MJ": 106699.45806,
+  "q_sec_MJ": 3351364.5240000007,
+  "q_sd_MJ": 127648.58339999999,
+  "q_esp_secador": 4.247933333333334,
+  "demanda_MJ": 3585712.5654600007,
+  "caldera_MJ": 1676909.151333,
+  "glp_MJ": 1908803.4141270006,
+  "lhv_corona_MJ_t": 2647.864,
+  "calor_acet_MJ_kg": 8.201725171518017,
+  "electricidad_por_servicio": {
+   "frente": 45035.12,
+   "prensado": 14354.944499999998,
+   "clarificacion": 2061.195061699181,
+   "frio_fermentacion": 9223.06007827913,
+   "frio_mosto": 12338.3136393313,
+   "centrifuga_bombas": 9836.847312453174,
+   "embotellado": 5898.984,
+   "aireacion": 85027.37343947303,
+   "frio_acetificacion": 85434.63720331267,
+   "ventiladores_secador": 39447.0,
+   "molienda_harina": 7289.938515674157,
+   "caldera_astillado": 8444.085,
+   "enzima": 17570.452068,
+   "nitrogeno_frio": 23668.2
+  },
+  "o2_kg": 85027.37343947303
+ },
+ "secado": {
+  "cap_agua_t": 788.94,
+  "agua_t": 788.94,
+  "lodos_secados_t": 238.25785968164794,
+  "harina_t": 161.99863368164793,
+  "utilizacion": 1.0
+ },
+ "dimensionamiento": {
+  "base": [
+   {
+    "unidad": "Frente",
+    "carga": 1.8205208628873915,
+    "capacidad": 2.0,
+    "unidad_medida": "t/h fruit, May",
+    "utilizacion": 0.9102604314436957,
+    "nota": ""
+   },
+   {
+    "unidad": "Prensa",
+    "carga": 1.3653906471655435,
+    "capacidad": 2.0,
+    "unidad_medida": "t/h pulp + peel, May",
+    "utilizacion": 0.6826953235827717,
+    "nota": "pulp and peel share the press in campaigns"
+   },
+   {
+    "unidad": "Clarificación",
+    "carga": 0.6665817455006358,
+    "capacidad": 1.0,
+    "unidad_medida": "m3/h juice, May",
+    "utilizacion": 0.6665817455006358,
+    "nota": ""
+   },
+   {
+    "unidad": "Bodega",
+    "carga": 2,
+    "capacidad": 2,
+    "unidad_medida": "fermenters of 10 m3",
+    "utilizacion": 1.0,
+    "nota": "15.0 h per batch; one tank always filling"
+   },
+   {
+    "unidad": "Bodega cáscara",
+    "carga": 2,
+    "capacidad": 2,
+    "unidad_medida": "fermenters of 10 m3",
+    "utilizacion": 1.0,
+    "nota": ""
+   },
+   {
+    "unidad": "Embotelladora",
+    "carga": 154.25706267875236,
+    "capacidad": 500.0,
+    "unidad_medida": "bottles/h, year average",
+    "utilizacion": 0.3085141253575047,
+    "nota": ""
+   },
+   {
+    "unidad": "Acetificador",
+    "carga": 450.0,
+    "capacidad": 450.0,
+    "unidad_medida": "kg acetic acid/day, 31-day month",
+    "utilizacion": 1.0,
+    "nota": "productivity 50 kg/(m3 d) at 90% availability"
+   },
+   {
+    "unidad": "Secador",
+    "carga": 788.94,
+    "capacidad": 788.94,
+    "unidad_medida": "t water/yr",
+    "utilizacion": 1.0,
+    "nota": "peel cake first; float and lees fill the remaining capacity"
+   },
+   {
+    "unidad": "Tanques vino",
+    "carga": 90.84677618069816,
+    "capacidad": 100.0,
+    "unidad_medida": "m3, 90-day ageing of bottled wine",
+    "utilizacion": 0.9084677618069815,
+    "nota": ""
+   },
+   {
+    "unidad": "Tanques vinagre",
+    "carga": 246.4065708418891,
+    "capacidad": 300.0,
+    "unidad_medida": "m3, 30-day vinegar buffer",
+    "utilizacion": 0.8213552361396304,
+    "nota": ""
+   },
+   {
+    "unidad": "Enzima cáscara",
+    "carga": 976.136226,
+    "capacidad": 1200.0,
+    "unidad_medida": "t peel juice/yr",
+    "utilizacion": 0.813446855,
+    "nota": ""
+   }
+  ],
+  "acetificador_40": [
+   {
+    "unidad": "Frente",
+    "carga": 1.8205208628873915,
+    "capacidad": 2.0,
+    "unidad_medida": "t/h fruit, May",
+    "utilizacion": 0.9102604314436957,
+    "nota": ""
+   },
+   {
+    "unidad": "Prensa",
+    "carga": 1.3653906471655435,
+    "capacidad": 2.0,
+    "unidad_medida": "t/h pulp + peel, May",
+    "utilizacion": 0.6826953235827717,
+    "nota": "pulp and peel share the press in campaigns"
+   },
+   {
+    "unidad": "Clarificación",
+    "carga": 0.6665817455006358,
+    "capacidad": 1.0,
+    "unidad_medida": "m3/h juice, May",
+    "utilizacion": 0.6665817455006358,
+    "nota": ""
+   },
+   {
+    "unidad": "Bodega",
+    "carga": 2,
+    "capacidad": 2,
+    "unidad_medida": "fermenters of 10 m3",
+    "utilizacion": 1.0,
+    "nota": "15.0 h per batch; one tank always filling"
+   },
+   {
+    "unidad": "Bodega cáscara",
+    "carga": 2,
+    "capacidad": 2,
+    "unidad_medida": "fermenters of 10 m3",
+    "utilizacion": 1.0,
+    "nota": ""
+   },
+   {
+    "unidad": "Embotelladora",
+    "carga": 154.25706267875236,
+    "capacidad": 500.0,
+    "unidad_medida": "bottles/h, year average",
+    "utilizacion": 0.3085141253575047,
+    "nota": ""
+   },
+   {
+    "unidad": "Acetificador",
+    "carga": 450.0,
+    "capacidad": 360.0,
+    "unidad_medida": "kg acetic acid/day, 31-day month",
+    "utilizacion": 1.25,
+    "nota": "productivity 40 kg/(m3 d) at 90% availability"
+   },
+   {
+    "unidad": "Secador",
+    "carga": 788.94,
+    "capacidad": 788.94,
+    "unidad_medida": "t water/yr",
+    "utilizacion": 1.0,
+    "nota": "peel cake first; float and lees fill the remaining capacity"
+   },
+   {
+    "unidad": "Tanques vino",
+    "carga": 90.84677618069816,
+    "capacidad": 100.0,
+    "unidad_medida": "m3, 90-day ageing of bottled wine",
+    "utilizacion": 0.9084677618069815,
+    "nota": ""
+   },
+   {
+    "unidad": "Tanques vinagre",
+    "carga": 246.4065708418891,
+    "capacidad": 300.0,
+    "unidad_medida": "m3, 30-day vinegar buffer",
+    "utilizacion": 0.8213552361396304,
+    "nota": ""
+   },
+   {
+    "unidad": "Enzima cáscara",
+    "carga": 976.136226,
+    "capacidad": 1200.0,
+    "unidad_medida": "t peel juice/yr",
+    "utilizacion": 0.813446855,
+    "nota": ""
+   }
+  ],
+  "fermentacion_72h": [
+   {
+    "unidad": "Frente",
+    "carga": 1.8205208628873915,
+    "capacidad": 2.0,
+    "unidad_medida": "t/h fruit, May",
+    "utilizacion": 0.9102604314436957,
+    "nota": ""
+   },
+   {
+    "unidad": "Prensa",
+    "carga": 1.3653906471655435,
+    "capacidad": 2.0,
+    "unidad_medida": "t/h pulp + peel, May",
+    "utilizacion": 0.6826953235827717,
+    "nota": "pulp and peel share the press in campaigns"
+   },
+   {
+    "unidad": "Clarificación",
+    "carga": 0.6665817455006358,
+    "capacidad": 1.0,
+    "unidad_medida": "m3/h juice, May",
+    "utilizacion": 0.6665817455006358,
+    "nota": ""
+   },
+   {
+    "unidad": "Bodega",
+    "carga": 3,
+    "capacidad": 2,
+    "unidad_medida": "fermenters of 10 m3",
+    "utilizacion": 1.5,
+    "nota": "72.0 h per batch; one tank always filling"
+   },
+   {
+    "unidad": "Bodega cáscara",
+    "carga": 2,
+    "capacidad": 2,
+    "unidad_medida": "fermenters of 10 m3",
+    "utilizacion": 1.0,
+    "nota": ""
+   },
+   {
+    "unidad": "Embotelladora",
+    "carga": 154.25706267875236,
+    "capacidad": 500.0,
+    "unidad_medida": "bottles/h, year average",
+    "utilizacion": 0.3085141253575047,
+    "nota": ""
+   },
+   {
+    "unidad": "Acetificador",
+    "carga": 450.0,
+    "capacidad": 450.0,
+    "unidad_medida": "kg acetic acid/day, 31-day month",
+    "utilizacion": 1.0,
+    "nota": "productivity 50 kg/(m3 d) at 90% availability"
+   },
+   {
+    "unidad": "Secador",
+    "carga": 788.94,
+    "capacidad": 788.94,
+    "unidad_medida": "t water/yr",
+    "utilizacion": 1.0,
+    "nota": "peel cake first; float and lees fill the remaining capacity"
+   },
+   {
+    "unidad": "Tanques vino",
+    "carga": 90.84677618069816,
+    "capacidad": 100.0,
+    "unidad_medida": "m3, 90-day ageing of bottled wine",
+    "utilizacion": 0.9084677618069815,
+    "nota": ""
+   },
+   {
+    "unidad": "Tanques vinagre",
+    "carga": 246.4065708418891,
+    "capacidad": 300.0,
+    "unidad_medida": "m3, 30-day vinegar buffer",
+    "utilizacion": 0.8213552361396304,
+    "nota": ""
+   },
+   {
+    "unidad": "Enzima cáscara",
+    "carga": 976.136226,
+    "capacidad": 1200.0,
+    "unidad_medida": "t peel juice/yr",
+    "utilizacion": 0.813446855,
+    "nota": ""
+   }
+  ]
+ },
+ "compras": {
+  "filas": [
+   {
+    "unidad": "Frente",
+    "componente": "lavado_seleccion",
+    "principal": 103.76654618434964,
+    "turton": 103.76654618434964,
+    "towler": 103.76654618434964,
+    "clase": "sin correlación (valor del modelo principal)",
+    "extrapolado": false
+   },
+   {
+    "unidad": "Frente",
+    "componente": "peladora_descorazonadora",
+    "principal": 220.57732558139534,
+    "turton": 220.57732558139534,
+    "towler": 220.57732558139534,
+    "clase": "sin correlación (valor del modelo principal)",
+    "extrapolado": false
+   },
+   {
+    "unidad": "Prensa",
+    "componente": "prensa_banda",
+    "principal": 259.4163654608741,
+    "turton": 1257.8534565896493,
+    "towler": 1257.8534565896493,
+    "clase": "dentro del rango del libro",
+    "extrapolado": false
+   },
+   {
+    "unidad": "Prensa",
+    "componente": "trituradora",
+    "principal": 51.88327309217482,
+    "turton": 64.61282542051705,
+    "towler": 64.61282542051705,
+    "clase": "dentro del rango del libro",
+    "extrapolado": false
+   },
+   {
+    "unidad": "Prensa",
+    "componente": "macerador_camisa",
+    "principal": 90.91585849048295,
+    "turton": 227.39471998004407,
+    "towler": 1067.4897135077385,
+    "clase": "dentro del rango del libro",
+    "extrapolado": false
+   },
+   {
+    "unidad": "Clarificación",
+    "componente": "flotador_mosto",
+    "principal": 116.4214104167118,
+    "turton": 116.4214104167118,
+    "towler": 116.4214104167118,
+    "clase": "sin correlación (valor del modelo principal)",
+    "extrapolado": false
+   },
+   {
+    "unidad": "Estabilización",
+    "componente": "dosificador_SO2",
+    "principal": 26.469279069767442,
+    "turton": 26.469279069767442,
+    "towler": 26.469279069767442,
+    "clase": "sin correlación (valor del modelo principal)",
+    "extrapolado": false
+   },
+   {
+    "unidad": "Bodega",
+    "componente": "fermentadores_2x10",
+    "principal": 96.40746838274126,
+    "turton": 261.3146093843478,
+    "towler": 1136.7825301680782,
+    "clase": "dentro del rango del libro",
+    "extrapolado": false
+   },
+   {
+    "unidad": "Bodega",
+    "componente": "chiller",
+    "principal": 123.5233023255814,
+    "turton": 714.4919614747988,
+    "towler": 714.4919614747988,
+    "clase": "extrapolada bajo el rango",
+    "extrapolado": true
+   },
+   {
+    "unidad": "Bodega",
+    "componente": "centrifuga_discos",
+    "principal": 247.39549713551256,
+    "turton": 1794.3661957341685,
+    "towler": 1794.3661957341685,
+    "clase": "extrapolada bajo el rango",
+    "extrapolado": true
+   },
+   {
+    "unidad": "Bodega",
+    "componente": "filtro_cartuchos",
+    "principal": 52.3896346875203,
+    "turton": 52.3896346875203,
+    "towler": 52.3896346875203,
+    "clase": "sin correlación (valor del modelo principal)",
+    "extrapolado": false
+   },
+   {
+    "unidad": "Bodega",
+    "componente": "propagador",
+    "principal": 34.56426870634253,
+    "turton": 101.82171970743286,
+    "towler": 690.1930512608914,
+    "clase": "dentro del rango del libro",
+    "extrapolado": false
+   },
+   {
+    "unidad": "Secador",
+    "componente": "secador_banda",
+    "principal": 410.76233569149076,
+    "turton": 960.5965900834908,
+    "towler": 911.5288919508666,
+    "clase": "extrapolada bajo el rango",
+    "extrapolado": true
+   },
+   {
+    "unidad": "Secador",
+    "componente": "quemador",
+    "principal": 136.92077856383025,
+    "turton": 49.65651363997742,
+    "towler": 49.65651363997742,
+    "clase": "extrapolada bajo el rango",
+    "extrapolado": true
+   },
+   {
+    "unidad": "Secador",
+    "componente": "molino_tamiz",
+    "principal": 28.803557255285444,
+    "turton": 28.803557255285444,
+    "towler": 28.803557255285444,
+    "clase": "sin correlación (valor del modelo principal)",
+    "extrapolado": false
+   },
+   {
+    "unidad": "Secador",
+    "componente": "empacadora",
+    "principal": 88.23093023255814,
+    "turton": 88.23093023255814,
+    "towler": 88.23093023255814,
+    "clase": "sin correlación (valor del modelo principal)",
+    "extrapolado": false
+   },
+   {
+    "unidad": "Almacén de mosto",
+    "componente": "tanque_pulmon",
+    "principal": 57.05032440159593,
+    "turton": 130.6573046921739,
+    "towler": 568.3912650840391,
+    "clase": "dentro del rango del libro",
+    "extrapolado": false
+   },
+   {
+    "unidad": "Embotelladora",
+    "componente": "embotelladora",
+    "principal": 349.26423125013537,
+    "turton": 349.26423125013537,
+    "towler": 349.26423125013537,
+    "clase": "sin correlación (valor del modelo principal)",
+    "extrapolado": false
+   },
+   {
+    "unidad": "Bodega cáscara",
+    "componente": "fermentadores_2x10",
+    "principal": 96.40746838274126,
+    "turton": 261.3146093843478,
+    "towler": 1136.7825301680782,
+    "clase": "dentro del rango del libro",
+    "extrapolado": false
+   },
+   {
+    "unidad": "Bodega cáscara",
+    "componente": "chiller",
+    "principal": 123.5233023255814,
+    "turton": 714.4919614747988,
+    "towler": 714.4919614747988,
+    "clase": "extrapolada bajo el rango",
+    "extrapolado": true
+   },
+   {
+    "unidad": "Acetificador",
+    "componente": "acetador",
+    "principal": 1147.0020930232558,
+    "turton": 500.6493941590297,
+    "towler": 2294.96102088394,
+    "clase": "dentro del rango del libro",
+    "extrapolado": false
+   },
+   {
+    "unidad": "Acetificador",
+    "componente": "chiller",
+    "principal": 171.64568162117826,
+    "turton": 973.6485251610692,
+    "towler": 973.6485251610692,
+    "clase": "dentro del rango del libro",
+    "extrapolado": false
+   },
+   {
+    "unidad": "Acetificador",
+    "componente": "grupo_electrogeno",
+    "principal": 107.24402933530071,
+    "turton": 107.24402933530071,
+    "towler": 107.24402933530071,
+    "clase": "sin correlación (valor del modelo principal)",
+    "extrapolado": false
+   },
+   {
+    "unidad": "Acetificador",
+    "componente": "centrifuga_espuma",
+    "principal": 154.40412790697673,
+    "turton": 154.40412790697673,
+    "towler": 154.40412790697673,
+    "clase": "sin correlación (valor del modelo principal)",
+    "extrapolado": false
+   },
+   {
+    "unidad": "Acetificador",
+    "componente": "lavador_gases",
+    "principal": 66.1731976744186,
+    "turton": 66.1731976744186,
+    "towler": 66.1731976744186,
+    "clase": "sin correlación (valor del modelo principal)",
+    "extrapolado": false
+   },
+   {
+    "unidad": "Acetificador",
+    "componente": "MF_vinagre",
+    "principal": 176.46186046511627,
+    "turton": 176.46186046511627,
+    "towler": 176.46186046511627,
+    "clase": "sin correlación (valor del modelo principal)",
+    "extrapolado": false
+   },
+   {
+    "unidad": "Caldera de corona",
+    "componente": "caldera",
+    "principal": 177.99701213297934,
+    "turton": 50.3306022396423,
+    "towler": 50.3306022396423,
+    "clase": "extrapolada bajo el rango",
+    "extrapolado": true
+   },
+   {
+    "unidad": "Caldera de corona",
+    "componente": "astilladora",
+    "principal": 76.37445284677054,
+    "turton": 76.37445284677054,
+    "towler": 76.37445284677054,
+    "clase": "sin correlación (valor del modelo principal)",
+    "extrapolado": false
+   },
+   {
+    "unidad": "Tanques vino",
+    "componente": "tanque_guarda",
+    "principal": 242.6350581395349,
+    "turton": 497.8903339493438,
+    "towler": 845.3694524706332,
+    "clase": "dentro del rango del libro",
+    "extrapolado": false
+   },
+   {
+    "unidad": "Tanques vinagre",
+    "componente": "tanque_guarda",
+    "principal": 643.3621945584821,
+    "turton": 655.0043189442181,
+    "towler": 1245.943651622869,
+    "clase": "dentro del rango del libro",
+    "extrapolado": false
+   },
+   {
+    "unidad": "Enzima cáscara",
+    "componente": "precipitacion_carragenina",
+    "principal": 316.84205947523753,
+    "turton": 307.714791100701,
+    "towler": 1377.7075139430624,
+    "clase": "dentro del rango del libro",
+    "extrapolado": false
+   },
+   {
+    "unidad": "Enzima cáscara",
+    "componente": "secado_aspersion",
+    "principal": 514.868346647261,
+    "turton": 335.73569167746314,
+    "towler": 335.73569167746314,
+    "clase": "extrapolada bajo el rango",
+    "extrapolado": true
+   },
+   {
+    "unidad": "Auxiliares fijos",
+    "componente": "Cold room (yeasts, enzymes)",
+    "principal": 36.38169075522242,
+    "turton": 36.38169075522242,
+    "towler": 36.38169075522242,
+    "clase": "sin correlación (valor del modelo principal)",
+    "extrapolado": false
+   },
+   {
+    "unidad": "Auxiliares fijos",
+    "componente": "PSA N2 generator (tank inerting)",
+    "principal": 132.3463953488372,
+    "turton": 132.3463953488372,
+    "towler": 132.3463953488372,
+    "clase": "sin correlación (valor del modelo principal)",
+    "extrapolado": false
+   },
+   {
+    "unidad": "Auxiliares fijos",
+    "componente": "Nutrient doser (DAP)",
+    "principal": 22.057732558139534,
+    "turton": 22.057732558139534,
+    "towler": 22.057732558139534,
+    "clase": "sin correlación (valor del modelo principal)",
+    "extrapolado": false
+   }
+  ],
+  "cargas": {
+   "q_acet_kw": 52.19907407407407,
+   "q_ferm_kw": 31.502785616091458,
+   "sd_lbh": 17.661550333496113
+  },
+  "resumen": {
+   "principal_total": 6700.489090125384,
+   "en_rango": {
+    "principal": 3208.1321137346413,
+    "turton": 5239.876608472875,
+    "towler": 12659.735536280565
+   },
+   "extrapolado": {
+    "principal": 1734.9905748222368,
+    "turton": 4619.669516324339,
+    "towler": 4570.601818191715
+   },
+   "sin_correlacion": 1757.3664015685056,
+   "pec_turton_rango": 8732.233584863618,
+   "pec_towler_rango": 16152.092512671308
+  },
+  "extra_acetificador_40_MM": 261.15788760846635,
+  "extra_fermentadores_72h_MM": 48.20373419137063
+ },
+ "economia": {
+  "escenarios": {
+   "0_reproduccion": {
+    "nota": "Cantidades, compras y Lang de la tesis; aritmética propia",
+    "VPN_MM": 3446.6643916731355,
+    "TIRM": 0.11825375511450265,
+    "VPN_libro_MM": 856.5308406453539,
+    "FCI_MM": 21036.185498448638,
+    "ingresos_MM": 14751.55275109637,
+    "variables_MM": 6796.3332256693075,
+    "fijos_MM": 2710.6060326542224,
+    "trabajadores": 17
+   },
+   "1_balances_propios": {
+    "nota": "Balances, electricidad y GLP propios (secador al 60 %), panela física sin doble cargo",
+    "VPN_MM": 3423.9227947709446,
+    "TIRM": 0.11813899869382949,
+    "VPN_libro_MM": 836.6925723988873,
+    "FCI_MM": 21036.185498448638,
+    "ingresos_MM": 14752.31359732989,
+    "variables_MM": 6802.881023333627,
+    "fijos_MM": 2710.6060326542224,
+    "trabajadores": 17
+   },
+   "2_acetificador_40": {
+    "nota": "1 + acetificador a 40 kg/(m3 d), extremo bajo del rango 40-60 que cita la tesis (Emde 2017; Bekatorou 2019)",
+    "VPN_MM": 2536.7621140010015,
+    "TIRM": 0.11315124727461034,
+    "VPN_libro_MM": -15.830404777386548,
+    "FCI_MM": 21856.09068659542,
+    "ingresos_MM": 14752.31359732989,
+    "variables_MM": 6802.881023333627,
+    "fijos_MM": 2776.198447705965,
+    "trabajadores": 17
+   },
+   "3_fermentacion_72h": {
+    "nota": "2 + fermentación de 72 h (bodega con más tanques)",
+    "VPN_MM": 2373.012674792086,
+    "TIRM": 0.11225431941450048,
+    "VPN_libro_MM": -173.18652126372183,
+    "FCI_MM": 22007.42631008923,
+    "ingresos_MM": 14752.31359732989,
+    "variables_MM": 6802.881023333627,
+    "fijos_MM": 2788.3052975854703,
+    "trabajadores": 17
+   },
+   "4_compras_turton": {
+    "nota": "3 + compras con Turton/Seider donde la talla está en rango",
+    "VPN_MM": -4537.253706477592,
+    "TIRM": 0.07972708946709117,
+    "VPN_libro_MM": -6813.980039847689,
+    "FCI_MM": 28386.088151319917,
+    "ingresos_MM": 14752.31359732989,
+    "variables_MM": 6802.881023333627,
+    "fijos_MM": 3298.5982448839245,
+    "trabajadores": 17
+   },
+   "5_lang_363": {
+    "nota": "4 + Lang 3,63 (planta sólido-fluido, Lang 1948)",
+    "VPN_MM": -9394.38437631659,
+    "TIRM": 0.061337409388701136,
+    "VPN_libro_MM": -11483.753880248958,
+    "FCI_MM": 32820.990600188336,
+    "ingresos_MM": 14752.31359732989,
+    "variables_MM": 6802.881023333627,
+    "fijos_MM": 3653.3904407933983,
+    "trabajadores": 17
+   },
+   "6_compras_towler_lang_363": {
+    "nota": "3 + compras con Towler donde la talla está en rango y Lang 3,63 (extremo alto)",
+    "VPN_MM": -46958.611569608256,
+    "TIRM": -0.06432001854521596,
+    "VPN_libro_MM": -47863.088815740644,
+    "FCI_MM": 59755.07850813026,
+    "ingresos_MM": 14752.31359732989,
+    "variables_MM": 6802.881023333627,
+    "fijos_MM": 5808.117473428752,
+    "trabajadores": 17
+   }
+  },
+  "tesis": {
+   "VPN_MM": 3436.324065063356,
+   "TIRM": 0.118200726935094
+  },
+  "reproduccion_detalle": {
+   "ingresos": {
+    "vino": 5271.284938271604,
+    "vinagre": 6270.0,
+    "harina": 1846.0235727342665,
+    "bromelaina": 1364.2442400904997
+   },
+   "variables": {
+    "fruta": 2251.756,
+    "panela": 17.157027415372504,
+    "impuesto_empaque_vino": 3091.7611952861107,
+    "quimicos": 521.558,
+    "residuos": 20.986,
+    "electricidad": 595.577292023734,
+    "calor_glp": 163.70816727766004,
+    "agua": 133.82954366643
+   },
+   "WC": 792.2449381936275,
+   "fijos": 2710.6060326542224,
+   "flujo": [
+    -6310.855649534591,
+    -14250.571057048364,
+    5244.61349277284,
+    4438.0804496729925,
+    4145.265262748048,
+    4145.265262748048,
+    4145.265262748048,
+    4145.265262748048,
+    4145.265262748048,
+    4145.265262748048,
+    3838.1619709168845
+   ]
+  },
+  "fiscal": {
+   "impuesto_bot": 4220.43253968254,
+   "fabrica_bot": 11287.477954144619,
+   "neto_bot": 4667.045414462079
+  },
+  "factor_compras_vpn_cero": 1.099653406863975
+ }
+}
