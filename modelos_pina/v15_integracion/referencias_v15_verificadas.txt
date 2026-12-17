@@ -148,6 +148,7 @@ Ortiz Jara, R. P. (2019). Recomendación para la reforma institucional del secto
 Owsianiak, M., et al. (2014). IMPACT 2002+, ReCiPe 2008 and ILCD's recommended practice for characterization modelling in life cycle impact assessment: A case study-based comparison. The International Journal of Life Cycle Assessment. https://doi.org/10.1007/s11367-014-0708-3
 Papaioannou, E. H., Mazzei, R., Bazzarelli, F., Piacentini, E., Giannakopoulos, V., Roberts, M. R., & Giorno, L. (2022). Agri-food industry waste as resource of chemicals: The role of membrane technology in their sustainable recycling. Sustainability, 14(3), 1483. https://doi.org/10.3390/su14031483
 Patel, R., et al. (2025). A review on techno-economic analysis of lignocellulosic biorefinery producing biofuels and high-value products. Results in Chemistry. https://doi.org/10.1016/j.rechem.2025.102052
+Peters, M. S., Timmerhaus, K. D., & West, R. E. (2003). Plant Design and Economics for Chemical Engineers (5th ed.). McGraw-Hill.
 Pistikopoulos, E. N., Barbosa-Póvoa, A., Lee, J. H., et al. (2021). Process systems engineering – The generation next? Computers & Chemical Engineering, 147, 107252. https://doi.org/10.1016/j.compchemeng.2021.107252
 Quesada Salas, M. C. (2013). Determinación de las condiciones óptimas del tratamiento enzimático acoplado a un proceso de microfiltración tangencial … para la obtención de jugo clarificado de piña (Ananas comosus). Undergraduate thesis, Universidad de Costa Rica.
 Quesada, I., & Grossmann, I. E. (1995). Global optimization of bilinear process networks with multicomponent flows. Computers & Chemical Engineering, 19(12), 1219–1242. https://doi.org/10.1016/0098-1354(94)00123-5
@@ -174,6 +175,7 @@ Schrijvers, D., et al. (2016). Developing a systematic framework for consistent 
 Schrijvers, D., et al. (2020). Archetypes of goal and scope definitions for consistent allocation in LCA. Sustainability. https://doi.org/10.3390/su12145587
 Scown, C. D., Baral, N. R., Yang, M., Vora, N., & Huntington, T. (2021). Technoeconomic analysis for biofuels and bioproducts. Current Opinion in Biotechnology, 67, 58–66. https://doi.org/10.1016/j.copbio.2021.01.002
 Seguí Gil, L., & Fito Maupoey, P. (2018). An integrated approach for pineapple waste valorisation: Bioethanol production and bromelain extraction from pineapple residues. Journal of Cleaner Production, 172, 1224–1231. https://doi.org/10.1016/j.jclepro.2017.10.284 (cited as Seguí and Fito, 2018)
+Seider, W. D., Lewin, D. R., Seader, J. D., Widagdo, S., Gani, R., & Ng, K. M. (2017). Product and Process Design Principles: Synthesis, Analysis, and Evaluation (4th ed.). Wiley.
 Simões, A., et al. (2021). Bromelain recovery from pineapple subproducts by ultrafiltration and aqueous biphasic systems: Processes comparison and integration. Brazilian Journal of Chemical Engineering, 38, 741–752. https://doi.org/10.1007/s43153-021-00179-2
 Sreemahadevan, S., et al. (2024). Evaluation of the open source process simulator DWSIM for bioprocess simulation. Periodica Polytechnica Chemical Engineering. https://doi.org/10.3311/ppch.23166
 Steingass, C. B., Glock, M. P., Schweiggert, R. M., & Carle, R. (2015). Studies into the phenolic patterns of different tissues of pineapple (Ananas comosus [L.] Merr.) infructescence by HPLC-DAD-ESI-MSn and GC-MS analysis. Analytical and Bioanalytical Chemistry, 407(21), 6463–6479. https://doi.org/10.1007/s00216-015-8811-2
@@ -182,6 +184,7 @@ Sánchez-Lozano, D., et al. (2023). Techno-economic assessment of an off-grid bi
 Tax Code (Estatuto Tributario, Colombia), arts. 137, 240 and 468-1.
 Towler, G., & Sinnott, R. (2022). Chemical Engineering Design: Principles, Practice and Economics of Plant and Process Design (3rd ed., ISBN 978-0-12-821179-3). Butterworth-Heinemann.
 Tsagkari, M., Couturier, J. L., Kokossis, A., & Dubois, J. L. (2016). Early-stage capital cost estimation of biorefinery processes: A comparative study of heuristic techniques. ChemSusChem, 9(17), 2284–2297. https://doi.org/10.1002/cssc.201600309
+Turton, R., Shaeiwitz, J. A., Bhattacharyya, D., & Whiting, W. B. (2018). Analysis, Synthesis, and Design of Chemical Processes (5th ed.). Prentice Hall.
 UPRA (2022). Evaluaciones Agropecuarias Municipales (EVA): Chocó. Unidad de Planificación Rural Agropecuaria.
 UPRA (2023). Boletín de la cadena productiva de la piña. Unidad de Planificación Rural Agropecuaria. https://upra.gov.co/en/Evas_Documentos/20231220_BOLETIN_PINA.pdf
 Uslu, N., Özcan, M. M., & Al Juhaimi, F. (2024). Determination of bioactive properties and phenolic components of different layers of pineapple fruit (Ananas comosus). Journal of Food Safety and Food Quality, 75(3), 86–93. https://doi.org/10.31083/0003-925x-75-86

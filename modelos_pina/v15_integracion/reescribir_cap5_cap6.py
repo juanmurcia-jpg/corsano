@@ -20,6 +20,18 @@ import hipotesis_textos as HT
 PENDING_MARK = "⟦PENDING"
 
 
+def _verificacion_independiente():
+    """Verificación independiente del caso base (verificacion_independiente/verificar.py), o None si falta."""
+    import json
+    import os
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results", "v15",
+                        "verificacion_independiente.json")
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
 def _layout_caso_base():
     """Distribución en planta del caso base (distribucion_planta/layout_caso_base_spec.py), o None si falta."""
     import json
@@ -900,18 +912,103 @@ def rewrite_chapters_5_6(doc, ins, db):
 
     # ---- 5.8 ----
     a = open_section(8, "Primary base case: verification")
-    ins.insert_p(
-        a,
-        f"For the base case, the MILP and the TEA share one ledger: FCI {_f(tea['reconciliation']['FCI_MILP_MM'])} "
-        f"MM COP in both, and contributions of {_f(tea['reconciliation']['contrib_MILP_MM'])} MM COP/year that "
-        f"agree to 10⁻¹² MM COP (Section 3.14). The SuperPro Designer package of Appendix E was generated for the "
-        f"exploratory design, not for the base case. "
-        + "Rebuilding that package for the base case requires SuperPro Designer, a commercial simulator that was "
-        "not available when this version was regenerated; the check of the base case therefore rests on the shared "
-        "ledger above. "
-        + pend("SuperPro Designer verification of the base case: to be run with a SuperPro licence before the "
-               "defence (the open-source models reproduce each other, but no independent simulator has checked them)"),
-    )
+    vi = _verificacion_independiente()
+    _ledger = (f"For the base case, the MILP and the TEA share one ledger: FCI {_f(tea['reconciliation']['FCI_MILP_MM'])} "
+               f"MM COP in both, and contributions of {_f(tea['reconciliation']['contrib_MILP_MM'])} MM COP/year that "
+               f"agree to 10⁻¹² MM COP (Section 3.14). The SuperPro Designer package of Appendix E.2 was generated for "
+               f"the exploratory design, not for the base case. ")
+    if vi is None:
+        ins.insert_p(a, _ledger + pend("independent verification of the base case (verificacion_independiente/verificar.py "
+                                       "not yet run)"))
+    else:
+        bal = {r["variable"]: r for r in vi["balances"]}
+        esc = vi["economia"]["escenarios"]
+        cr = vi["compras"]["resumen"]
+        ratios = [f["turton"] / f["principal"] for f in vi["compras"]["filas"] if not f["clase"].startswith("sin")]
+        mass_keys = ["Mosto (m3/año)", "Vino total (m3/año)", "Ácido acético (kg/año)", "Harina (t/año)",
+                     "Bromelaína (kg/año)", "Corona a caldera (t/año)", "Agua evaporada en secador (t/año)"]
+        mass_dev = max(abs(bal[k]["diferencia"]) for k in mass_keys) * 100
+        el = bal["Electricidad (MWh/año)"]["diferencia"] * 100
+        heat = bal["Demanda de calor (GJ/año)"]["diferencia"] * 100
+        heat76 = bal["Demanda de calor, secador al 76 % (GJ/año)"]["diferencia"] * 100
+        fac0 = vi["economia"]["factor_compras_vpn_cero"]
+        ins.insert_p(
+            a,
+            _ledger
+            + "In its place, the base case was checked with an independent model written for that purpose in Python "
+            "(modelos_pina/verificacion_independiente/, Appendix E.1). The code imports nothing from the main model; "
+            "it takes the same design basis (the parameter registry, the selected capacities and the prices) and "
+            "recomputes the mass and energy balances from stoichiometry and heats of formation, the peak-month load "
+            "on each unit, purchase costs with textbook correlations (Turton et al., 2018; Seider et al., 2017; "
+            "Towler and Sinnott, 2022) and the discounted cash flow. It is an in-house cross-check, not a commercial "
+            "simulator: it carries no third-party property data or unit models, and it repeats the quantities and "
+            "prices marked [S] instead of testing them.",
+        )
+        ins.insert_p(
+            a,
+            f"Table 5.8.0 gives the result. Mass flows and products agree within {mass_dev:.1f} %. Electricity is "
+            f"{abs(el):.0f} % {'lower' if el < 0 else 'higher'}, inside a ±25 % tolerance for consumptions taken from "
+            f"the literature. Heat demand is {heat:.0f} % higher because the thesis's 3.2 MJ per kg of water "
+            f"evaporated implies a dryer efficiency of 76 %, against 60 % assumed in the check (at 76 % the "
+            f"difference is {heat76:+.0f} %); the extra LPG costs about 140 MM COP/year and moves NPV by less than "
+            f"1 %. With the thesis's quantities, purchase costs and conventions the independent cash flow gives an "
+            f"NPV of {_s(esc['0_reproduccion']['VPN_MM'])} MM COP against {_s(tea['NPV_MM'])}, and "
+            f"{_s(esc['1_balances_propios']['VPN_MM'])} MM COP with its own balances. Two slower technology "
+            f"assumptions lower it but keep it positive: the acetifier at 40 kg/(m³·day), the low end of the range "
+            f"of Emde (2017), needs 12.5 m³ instead of 10 m³ ({_s(esc['2_acetificador_40']['VPN_MM'])} MM COP), and "
+            f"a 72-h fermentation needs a third fermenter ({_s(esc['3_fermentacion_72h']['VPN_MM'])} MM COP).",
+        )
+        ins.insert_p(
+            a,
+            f"The textbook correlations do not confirm the purchase cost item by item. They are fitted to industrial "
+            f"chemical equipment, and at the sizes of this plant their ratio to the thesis's quotes runs from "
+            f"{min(ratios):.1f} to {max(ratios):.0f} depending on the item. Where the size lies inside a "
+            f"correlation's range, Turton and Seider put the purchase cost at {_f(cr['pec_turton_rango'])} MM COP "
+            f"against {_f(cr['principal_total'])}, "
+            f"{(cr['pec_turton_rango'] / cr['principal_total'] - 1) * 100:.0f} % more, at the upper edge of the "
+            f"study class (±30 %) of Section 4.1; at that cost the NPV is "
+            f"{_s(esc['4_compras_turton']['VPN_MM'])} MM COP, in line with the tornado of Section 5.6.0"
+            + (f", where 30 % more capital gives {_s(ttr['CAPEX / FCI (mult)']['NPV_high_MM'])} MM COP and the NPV "
+               f"is zero at {(ttr['CAPEX / FCI (mult)']['zero_NPV_threshold'] - 1) * 100:.0f} % more"
+               if 'CAPEX / FCI (mult)' in ttr else "")
+            + f". With the slower acetifier and fermentation the NPV of the check is zero with purchase costs "
+            f"{(fac0 - 1) * 100:.0f} % above the thesis's. The timing convention also matters: the thesis spends 70 % of the capital in Year 1 while the "
+            f"plant already runs at 50 %; with two construction years before any output (Peters et al., 2003) the NPV "
+            f"of the thesis's own figures is {_s(esc['0_reproduccion']['VPN_libro_MM'])} MM COP. The check therefore "
+            f"supports the balances, the sizing and the cash-flow arithmetic of the base case and the sign of its "
+            f"deterministic NPV under the thesis's capital estimate; it does not narrow the capital uncertainty, "
+            f"which needs vendor quotations (WP8).",
+        )
+        _rows = [
+            ["Must (m³/year)", _f(bal["Mosto (m3/año)"]["tesis"]), _f(bal["Mosto (m3/año)"]["independiente"]),
+             f"{bal['Mosto (m3/año)']['diferencia'] * 100:+.1f} %"],
+            ["Acetic acid in vinegar (t/year)", _f(bal["Ácido acético (kg/año)"]["tesis"] / 1e3),
+             _f(bal["Ácido acético (kg/año)"]["independiente"] / 1e3), f"{bal['Ácido acético (kg/año)']['diferencia'] * 100:+.1f} %"],
+            ["Peel flour (t/year)", _f(bal["Harina (t/año)"]["tesis"]), _f(bal["Harina (t/año)"]["independiente"]),
+             f"{bal['Harina (t/año)']['diferencia'] * 100:+.1f} %"],
+            ["Bromelain (kg/year)", _f(bal["Bromelaína (kg/año)"]["tesis"], 0), _f(bal["Bromelaína (kg/año)"]["independiente"], 0),
+             f"{bal['Bromelaína (kg/año)']['diferencia'] * 100:+.1f} %"],
+            ["Heat demand (GJ/year)", _f(bal["Demanda de calor (GJ/año)"]["tesis"], 0),
+             _f(bal["Demanda de calor (GJ/año)"]["independiente"], 0), f"{heat:+.1f} %"],
+            ["Crown boiler heat (GJ/year)", _f(bal["Calor de la caldera de corona (GJ/año)"]["tesis"], 0),
+             _f(bal["Calor de la caldera de corona (GJ/año)"]["independiente"], 0),
+             f"{bal['Calor de la caldera de corona (GJ/año)']['diferencia'] * 100:+.1f} %"],
+            ["Electricity (MWh/year)", _f(bal["Electricidad (MWh/año)"]["tesis"]), _f(bal["Electricidad (MWh/año)"]["independiente"]),
+             f"{el:+.1f} %"],
+            ["Purchased equipment (MM COP)", _f(cr["principal_total"]), f"{_f(cr['pec_turton_rango'])} (textbook, in range)",
+             f"{(cr['pec_turton_rango'] / cr['principal_total'] - 1) * 100:+.0f} %"],
+            ["NPV, same inputs (MM COP)", _s(tea["NPV_MM"]), _s(esc["0_reproduccion"]["VPN_MM"]),
+             f"{(esc['0_reproduccion']['VPN_MM'] / tea['NPV_MM'] - 1) * 100:+.1f} %"],
+            ["NPV, own balances (MM COP)", _s(tea["NPV_MM"]), _s(esc["1_balances_propios"]["VPN_MM"]),
+             f"{(esc['1_balances_propios']['VPN_MM'] / tea['NPV_MM'] - 1) * 100:+.1f} %"],
+            ["NPV, acetifier 40 kg/(m³·d) and 72-h fermentation (MM COP)", _s(tea["NPV_MM"]),
+             _s(esc["3_fermentacion_72h"]["VPN_MM"]), f"{(esc['3_fermentacion_72h']['VPN_MM'] / tea['NPV_MM'] - 1) * 100:+.0f} %"],
+        ]
+        ins.insert_table(
+            a,
+            "Table 5.8.0. Independent Python check of the primary base case against the thesis model "
+            "(verificacion_independiente/verificar.py; full comparison in VERIFICACION.md of that folder).",
+            ["Quantity", "Thesis model", "Independent check", "Difference"], _rows, right_align_cols=[1, 2, 3])
     close_base(a, 8)
 
     # ---- 5.9 ----
@@ -1382,10 +1479,17 @@ def rewrite_chapters_5_6(doc, ins, db):
                                      + (f"; the NPV is zero at {_f(ttr['fruit']['zero_NPV_threshold'], 0)} COP/kg, "
                                         "against regional production costs of 548 to 1,084 COP/kg (UPRA, 2023)."
                                         if ttr else ".")),
-        ("Base-case checks still open. ", "Two results are still marked in Chapter 5: the SuperPro "
-                                          "verification of the base case and the intermediate optimal points of "
-                                          "the margin–GWP front (H3), which with the corrected baseline are only "
-                                          "bounded. The plant layout of Figure 5.2.0c is conceptual: footprints, "
+        ("Base-case checks still open. ", ("One result is still marked in Chapter 5: the intermediate optimal "
+                                           "points of the margin–GWP front (H3), which with the corrected baseline "
+                                           "are only bounded. The base case was verified with an independent Python "
+                                           "model, not a commercial simulator (Section 5.8.0); it confirms the "
+                                           "balances and the cash flow but cannot confirm purchase costs item by "
+                                           "item. "
+                                           if _verificacion_independiente() is not None else
+                                           "Two results are still marked in Chapter 5: the verification of the base "
+                                           "case and the intermediate optimal points of the margin–GWP front (H3), "
+                                           "which with the corrected baseline are only bounded. ")
+                                          + "The plant layout of Figure 5.2.0c is conceptual: footprints, "
                                           "separations and site data are assumptions until the detailed "
                                           "engineering (WP8)."),
     ):

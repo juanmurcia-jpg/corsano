@@ -54,9 +54,9 @@ El diseño anterior, re-evaluado con el modelo actual, da VPN +5 545,0 MM COP co
 
 La lista completa está en la sección 3. Lo principal:
 
-- 2 resultados marcados ⟦PENDING⟧ en la tesis, de los 30 que había: la verificación SuperPro del caso base y los puntos intermedios óptimos del frente margen–GWP (H3), que con la línea base corregida solo quedaron acotados (brechas de 18,9 % y 33,9 %). Las otras 28 marcas se cerraron con corridas y con la distribución en planta conceptual del caso base (Figura 5.2.0c, con huellas y separaciones supuestas); el inventario ordenado está en `respuesta_comite/INVENTARIO_PENDING.md`;
+- 1 resultado marcado ⟦PENDING⟧ en la tesis, de los 30 que había: los puntos intermedios óptimos del frente margen–GWP (H3), que con la línea base corregida solo quedaron acotados (brechas de 18,9 % y 33,9 %). Las otras 29 marcas se cerraron con corridas, con la distribución en planta conceptual del caso base (Figura 5.2.0c, con huellas y separaciones supuestas) y con la verificación independiente del caso base en Python, que reemplaza la de SuperPro (Sección 5.8.0 y Apéndice E.1); el inventario ordenado está en `respuesta_comite/INVENTARIO_PENDING.md`;
 - las tarifas ad valorem del Decreto 1474 y del proyecto de ley de 2026 (30 % y 35 %), que la Sección 4.1.6 aún atribuye al comité;
-- el libro Excel del caso base del Apéndice D y el paquete SuperPro, que siguen con el diseño anterior;
+- el libro Excel del caso base del Apéndice D, que sigue con el diseño anterior, y el paquete SuperPro, que ahora es el Apéndice E.2 y describe el diseño anterior;
 - trece citas secundarias («cited by …»).
 
 ---
@@ -155,7 +155,7 @@ La afirmación de neutralidad se retira para el caso base.
 - El generador viejo `generar_tesis_v3_en.py`, que escribía otra tesis con otras cifras sobre los mismos archivos, se borró (ver `VERSIONES.md`).
 
 **Qué falta.**
-- 2 marcas ⟦PENDING⟧ en la tesis (sección 3).
+- 1 marca ⟦PENDING⟧ en la tesis (sección 3).
 - El libro `TEA_excel_v15/TEA_v15_Central_NoSpec.xlsx`, que el Apéndice D cita como libro del caso base, se generó con el caso base anterior (VPN 1 889 MM COP). Se regenera con el bloque K de `run_v15_campaign.py`, que necesita re-resolver el caso base.
 - El paquete SuperPro (`superpro/Paquete_SuperPro_v12.docx`) y el informe técnico v12 (ahora en `historico/`) describen el diseño anterior.
 - Una diferencia en el renglón mensual del caso base (3,5 t de fruta y 1,0 m³ de vino) sigue sin explicar.
@@ -187,7 +187,7 @@ Antes de esta respuesta se hizo una revisión interna de la v3 con criterio de j
 | 2 | Frente margen–GWP con la línea base corregida (H3): extremos cerrados; puntos intermedios solo acotados | 5.9.0, 5.12.5 | Cerrar los puntos intermedios con más tiempo de cómputo |
 | 3 | Puntos calientes por sección, puente social de las especialidades exploratorias y valor retenido en el territorio | 5.6.0, 5.7.0, 5.12.8, 6.4.1 | **Cerrado** |
 | 4 | Figuras y barridos del caso base: equipos, balances y diagrama de bloques, programa mensual, escala de oferta, mapa de precios y distribución en planta conceptual (Figura 5.2.0c) | 5.1.0–5.4.0 | **Cerrado**; el plano de sitio requiere la ingeniería de detalle (WP8) |
-| 5 | Verificación SuperPro del caso base | 5.8.0 | Rehacer el paquete SuperPro |
+| 5 | Verificación del caso base | 5.8.0, Apéndice E.1 | **Cerrado** con un modelo independiente en Python (`verificacion_independiente/`), no con SuperPro: balances a ±1 %, VPN reproducido a 0,3 %, VPN positivo con acetificador a 40 kg/(m³·d) y fermentación de 72 h (+2 373,0 MM COP); no confirma el costo de compra partida por partida |
 | 6 | Acoples cinética–semana–territorio del caso base | 5.11.0 | **Cerrado** (Tabla 5.11.0) |
 | 7 | Tarifas ad valorem de 30 % y 35 % y frase contradictoria | 4.1.6 | Verificar contra el decreto y el proyecto; corregir |
 | 8 | Efecto ZOMAC en el caso base | 6.4.2 | **Cerrado** (+1 528,1 MM COP de VPN) |
@@ -196,9 +196,9 @@ Antes de esta respuesta se hizo una revisión interna de la v3 con criterio de j
 | 11 | Fuente oficial del precio sombra del carbono (250 000 COP/t) | 5.10.0 | Conseguir fuente o retirar el umbral |
 | 12 | 13 citas secundarias | Referencias | Sustituir por la fuente original |
 | 13 | Diferencia del renglón mensual (3,5 t de fruta; 1,0 m³ de vino) | 5.1.0 | Explicar o corregir |
-| 14 | Paquete SuperPro v12 e informe técnico v12 con el diseño anterior | `superpro/`, `historico/` | Actualizar el paquete SuperPro; el informe v12 ya está en `historico/` |
+| 14 | Paquete SuperPro v12 e informe técnico v12 con el diseño anterior | `superpro/`, `historico/` | El paquete queda como Apéndice E.2, rotulado como diseño anterior, para una corrida con licencia si se consigue; el informe v12 ya está en `historico/` |
 
-Las 2 marcas ⟦PENDING⟧ que quedan en la tesis cubren los puntos 2 y 5. El inventario de las 30 marcas originales, ordenado por cuánto pueden mover las conclusiones, está en `respuesta_comite/INVENTARIO_PENDING.md`.
+La marca ⟦PENDING⟧ que queda en la tesis cubre el punto 2. El inventario de las 30 marcas originales, ordenado por cuánto pueden mover las conclusiones, está en `respuesta_comite/INVENTARIO_PENDING.md`.
 
 ---
 
