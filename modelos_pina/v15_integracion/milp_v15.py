@@ -284,7 +284,8 @@ class V15Config:
     gwp_max_t: Optional[float] = None             # H3 epsilon cap (t CO2e/yr)
     gwp_net_mode: bool = True                     # True = net GWP vs decomposing baseline; False = process GWP
     fossil_max_gj: Optional[float] = None         # H2 fossil energy cap (GJ/yr)
-    objective: str = "margin"                     # 'margin', 'gwp', 'mcda'
+    objective: str = "margin"                     # 'margin', 'gwp', 'mcda', 'carbon'
+    carbon_price_cop_t: float = 0.0               # objective='carbon': max margin − precio·GWP (COP/t CO2e); suma ponderada
     mcda: Optional[dict] = None
     decomp_factor: float = 189.9                  # kg CO2e/t wet (sensitivity 90 / 190 / 290)
     credit_fruit_cap_t: Optional[float] = None    # M9: crédito de descomposición evitada solo hasta esta fruta (t/a,
@@ -1132,6 +1133,11 @@ def build_and_solve_v15(cfg: V15Config, hint: Optional[dict] = None, _return_raw
         (mb, mw), (gb, gw), w_mc = cfg.mcda["m"], cfg.mcda["g"], cfg.mcda["w"]
         target_g = (gwp_net_kg if cfg.gwp_net_mode else gwp_proc_kg) / 1000.0
         m.setObjective(w_mc * (margin_mm - mw) / (mb - mw) + (1.0 - w_mc) * (gw - target_g) / (gw - gb), "maximize")
+    elif cfg.objective == "carbon":
+        # Suma ponderada margen–GWP: cada solución óptima es un punto soportado (Pareto-óptimo) del frente de H3, y el
+        # precio es la pendiente del frente en ese punto (costo marginal de abatimiento, COP/t CO2e).
+        target_g = (gwp_net_kg if cfg.gwp_net_mode else gwp_proc_kg) / 1000.0
+        m.setObjective(margin_mm - cfg.carbon_price_cop_t / 1e6 * target_g, "maximize")
     else:
         m.setObjective(margin_mm, "maximize")
 

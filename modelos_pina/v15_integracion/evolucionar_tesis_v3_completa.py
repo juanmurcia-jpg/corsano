@@ -1938,16 +1938,24 @@ def evolve_thesis():
                 f"{sgn(c['g0'], 0)} t CO2e/yr at the economic optimum to {sgn(c['gmin'], 0)} t at the minimum-GWP "
                 f"design. "
                 + (f"The intermediate epsilon solves kept on the front closed with gaps of {min(c['eps_gaps']):.1f}–"
-                   f"{max(c['eps_gaps']):.1f}%. " if c["eps_gaps"] else "")
+                   f"{max(c['eps_gaps']):.1f}%. " if c["eps_gaps"] and c.get("method") != "weighted_sum" else "")
                 + ("Those gaps are large, so the intermediate points bound the front rather than locate it "
                    "(Section 5.9). " if c.get("loose") else "")
+                + (f"The intermediate points are supported points, found by maximizing the margin minus a carbon "
+                   f"price times the net GWP at {len(c['prices'])} prices from {fmt_num(min(c['prices']), 0)} to "
+                   f"{fmt_num(max(c['prices']), 0)} COP/t, each closed with a gap of 0.5% or less (Section 5.9); "
+                   f"they replace the epsilon solves, which did not close. "
+                   if c.get("method") == "weighted_sum" else "")
                 + f"Bounded by the incumbents and dual bounds of the solves, the marginal "
                 f"abatement cost of the segments is "
                 + "; ".join(f"{fmt_num(sg['mac_lo_COP_t'], 0)}–{fmt_num(sg['mac_hi_COP_t'], 0)} COP/t over "
                             f"{fmt_num(sg['abated_cap_t'], 0)} t" for sg in c["segs"])
                 + ". The first segment is "
                 + ("resolved" if c["first"]["resolved"] else "not resolved")
-                + " against 250,000 COP/t. The earlier front and its segment costs are superseded. "))(_h3["corr"])
+                + " against 250,000 COP/t"
+                + (f" on the margin; on the NPV of the TEA, the basis of H3, it costs {fmt_num(c['npv_first'], 0)} COP/t"
+                   if c.get("method") == "weighted_sum" and c.get("npv_first") else "")
+                + ". The earlier front and its segment costs are superseded. "))(_h3["corr"])
             if _h3.get("corr") else
             (f"{PENDING_MARK}: margin–net GWP front re-optimized with the corrected baseline; the segment costs below "
              f"come from the earlier front⟧ The marginal abatement cost of each segment of the earlier front, "

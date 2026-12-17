@@ -152,24 +152,59 @@ def fig_15_h3_front(db):
     if not h:
         return
     pts = [p for p in h["front"] if p.get("feasible", True)]
-    fig, ax = plt.subplots(figsize=(7.2, 4.4))
-    def _lab(p):
-        f = p.get("frac", 0.0)
-        return "Max. margin" if f <= 0 else ("Min. GWP" if f >= 1 else f"ε {f*100:.0f} %")
+    if h.get("method") != "weighted_sum":
+        fig, ax = plt.subplots(figsize=(7.2, 4.4))
+        ax.plot([p["gwp_net_t"] for p in pts], [p["ledger_margin_MM"] for p in pts], "o-", color=PAL["teal"], lw=1.8)
+        for p in pts:
+            f = p.get("frac", 0.0)
+            if 0 < f < 1:
+                ax.plot([p["gwp_net_t"]] * 2, [p["ledger_margin_MM"], p["dual_MM"]], color=PAL["teal"], lw=0.9)
+            lab = "Max. margin" if f <= 0 else ("Min. GWP" if f >= 1 else f"ε {f*100:.0f} %")
+            ax.annotate(f"{lab}\nNPV {p['NPV_MM']:+,.0f}\ngap {p['gap_pct']:.2f} %",
+                        (p["gwp_net_t"], p["ledger_margin_MM"]), xytext=(6, -34 if 0 < f < 1 else -4),
+                        textcoords="offset points", fontsize=7.0)
+        ax.set_xlabel("Net GWP with the corrected baseline (t CO₂e/yr)")
+        ax.set_ylabel("Annual margin (MM COP/yr)")
+        _save(fig, "fig_v15_15_h3_front.png")
+        return
+    # Puntos soportados: (a) frente completo con los puntos numerados como en la Tabla 5.9.0a; (b) primer tramo.
+    fig, (ax, bx) = plt.subplots(1, 2, figsize=(9.6, 4.3), gridspec_kw=dict(width_ratios=[1.7, 1.0]))
     xs = [p["gwp_net_t"] for p in pts]
     ys = [p["ledger_margin_MM"] for p in pts]
-    ax.plot(xs, ys, "o-", color=PAL["teal"], lw=1.8)
-    for p in pts:
-        if 0 < p.get("frac", 0) < 1:
-            ax.plot([p["gwp_net_t"]] * 2, [p["ledger_margin_MM"], p["dual_MM"]], color=PAL["teal"], lw=0.9, alpha=0.6)
-        g = f"gap {p['gap_pct']:.2f} %" + (" (on GWP)" if p.get("frac", 0) >= 1 else "")
-        ax.annotate(f"{_lab(p)}\nNPV {p['NPV_MM']:+,.0f}\n{g}", (p["gwp_net_t"], p["ledger_margin_MM"]),
-                    xytext=((6, -34) if 0 < p.get("frac", 0) < 1 else (6, -4)), textcoords="offset points",
-                    fontsize=7.0, bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="none", alpha=0.85))
+    ax.plot(xs, ys, "o-", color=PAL["teal"], lw=1.8, ms=5)
+    for k, p in enumerate(pts, 1):
+        if p.get("frac", 0) < 1:
+            ax.plot([p["gwp_net_t"]] * 2, [p["ledger_margin_MM"], p["dual_MM"]], color=PAL["teal"], lw=0.9,
+                    alpha=0.6)
+        dy = 10 if k % 2 else -16
+        ax.annotate(str(k), (p["gwp_net_t"], p["ledger_margin_MM"]), xytext=(5, dy), textcoords="offset points",
+                    fontsize=8.5, fontweight="bold")
     ax.axvline(0, color="black", lw=0.8)
     ax.set_xlabel("Net GWP with the corrected baseline (t CO₂e/yr)")
     ax.set_ylabel("Annual margin (MM COP/yr)")
-    ax.set_title("H3: margin–net GWP front of the base-case superstructure\n(vertical bars: incumbent to dual bound)", fontsize=10)
+    ax.set_title("(a) Front: 1 = max. margin, " + str(len(pts)) + " = min. GWP\n(numbers as in Table 5.9.0a)",
+                 fontsize=9.5)
+    a0, a1 = pts[0], pts[1]
+    bx.plot([a1["gwp_net_t"], a0["gwp_net_t"]], [a1["ledger_margin_MM"], a0["ledger_margin_MM"]], "o-",
+            color=PAL["teal"], lw=1.8, ms=6)
+    for p in (a0, a1):
+        bx.plot([p["gwp_net_t"]] * 2, [p["ledger_margin_MM"], p["dual_MM"]], color=PAL["teal"], lw=1.0, alpha=0.6)
+    g0 = a0["gwp_net_t"]
+    xx = [a1["gwp_net_t"] - 15, g0 + 10]
+    bx.plot(xx, [a0["ledger_margin_MM"] - 0.25 * (g0 - x) for x in xx], "--", color=PAL["amber"], lw=1.2,
+            label="slope 250,000 COP/t")
+    bx.annotate(f"1: NPV {a0['NPV_MM']:+,.0f}", (g0, a0["ledger_margin_MM"]), xytext=(-62, -24),
+                textcoords="offset points", fontsize=8)
+    bx.annotate(f"2: NPV {a1['NPV_MM']:+,.0f}", (a1["gwp_net_t"], a1["ledger_margin_MM"]), xytext=(6, -22),
+                textcoords="offset points", fontsize=8)
+    sg = h["segments"][0]
+    bx.text(0.04, 0.95, f"{sg['abated_t']:,.0f} t at {sg['mac_lo_COP_t']:,.0f}–{sg['mac_hi_COP_t']:,.0f} COP/t\n"
+                        f"on the margin; {sg['mac_npv_COP_t']:,.0f} COP/t on the NPV",
+            transform=bx.transAxes, fontsize=7.8, va="top")
+    bx.legend(fontsize=7.5, loc="lower right")
+    bx.set_xlabel("Net GWP (t CO₂e/yr)")
+    bx.set_title("(b) First segment", fontsize=9.5)
+    fig.tight_layout()
     _save(fig, "fig_v15_15_h3_front.png")
 
 

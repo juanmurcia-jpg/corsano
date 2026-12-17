@@ -54,7 +54,7 @@ El diseño anterior, re-evaluado con el modelo actual, da VPN +5 545,0 MM COP co
 
 La lista completa está en la sección 3. Lo principal:
 
-- 2 resultados marcados ⟦PENDING⟧ en la tesis, de los 30 que había: la verificación SuperPro del caso base y los puntos intermedios óptimos del frente margen–GWP (H3), que con la línea base corregida solo quedaron acotados (brechas de 18,9 % y 33,9 %). Las otras 28 marcas se cerraron con corridas y con la distribución en planta conceptual del caso base (Figura 5.2.0c, con huellas y separaciones supuestas); el inventario ordenado está en `respuesta_comite/INVENTARIO_PENDING.md`;
+- 1 resultado marcado ⟦PENDING⟧ en la tesis, de los 30 que había: la verificación SuperPro del caso base. Los puntos intermedios del frente margen–GWP (H3) se calcularon como puntos soportados con un precio de carbono (brechas ≤ 0,50 %); el frente entre ellos queda acotado, no localizado. Las otras 29 marcas se cerraron con corridas y con la distribución en planta conceptual del caso base (Figura 5.2.0c, con huellas y separaciones supuestas); el inventario ordenado está en `respuesta_comite/INVENTARIO_PENDING.md`;
 - las tarifas ad valorem del Decreto 1474 y del proyecto de ley de 2026 (30 % y 35 %), que la Sección 4.1.6 aún atribuye al comité;
 - el libro Excel del caso base del Apéndice D y el paquete SuperPro, que siguen con el diseño anterior;
 - trece citas secundarias («cited by …»).
@@ -131,9 +131,9 @@ El caso base es viable solo con el régimen vigente. La tesis lo trata como ries
 
 La afirmación de neutralidad se retira para el caso base.
 
-**H3 (frente margen–GWP).** El frente se re-optimizó con la línea base corregida (crédito solo para las 1 536,5 t de fruta de rechazo; Tabla 5.9.0a y Figura 5.9.0). Va de +633 t CO₂e/año en el óptimo económico (brecha 0,50 %) a −5 346 t en el diseño de mínimo GWP (brecha 0,012 %, VPN −57 910 MM COP). Los puntos intermedios cerraron solo a brechas de 33,9 % y 18,9 %, y el de 75 % no dio solución útil. Sigue no resuelta: las cotas ponen el costo del primer tramo entre 241 132 y 652 124 COP/t CO₂e, a ambos lados del umbral de 250 000 COP/t, que es un supuesto [S] sin fuente oficial.
+**H3 (frente margen–GWP).** El frente se re-optimizó con la línea base corregida (crédito solo para las 1 536,5 t de fruta de rechazo; Tabla 5.9.0a y Figura 5.9.0). Va de +633 t CO₂e/año en el óptimo económico (brecha 0,50 %) a −5 346 t en el diseño de mínimo GWP (brecha 0,012 %, VPN −57 910 MM COP). Los solves ε intermedios no cerraron (brechas de 18,9 % y 33,9 %), así que los puntos intermedios se calcularon maximizando el margen menos un precio de carbono por el GWP neto: cada solución es un punto soportado del frente y todas cerraron con brecha ≤ 0,50 %. Hasta 146 000 COP/t el óptimo económico no se mueve. El primer tramo abate 167 t CO₂e/año (de +633 a +466 t) agregando una extractora de hojas de 2 t/h y el módulo de bromelina de corazón; con las cotas duales cuesta entre 68 945 y 227 158 COP/t sobre el margen anual, por debajo del umbral de 250 000 COP/t, que es un supuesto [S] sin fuente oficial. Sobre el VPN de la TEA el mismo tramo cuesta 673 539 COP/t, por encima del umbral, porque el VPN es después de impuesto de renta y capital de trabajo, que el margen del MILP no incluye. H3 se juzga sobre el VPN, la misma base de H4 (Sección 3.12.3, donde se declara que el criterio se fijó después de ver que margen y VPN dan veredictos opuestos). Medido contra el óptimo económico, el diseño más barato del frente sobre el VPN es el de −4 607 t, a 393 903 COP/t. Veredicto: **no sustentada sobre el VPN**; sobre el margen el primer tramo sí cumpliría. Antes era «no resuelta». El frente se construye sobre el margen, así que un diseño elegido por su VPN podría abatir más barato; el veredicto vale para los diseños del frente. El tramo siguiente, hasta −2 890 t, cuesta 421 170 COP/t.
 
-**Qué falta.** Cerrar los puntos intermedios del frente H3 (marca ⟦PENDING⟧ de la Sección 5.9.0); con HiGHS y SCIP en este entorno no bajaron de 18,9 %. Conseguir una fuente oficial para el precio sombra del carbono o quitar el umbral. Los puntos calientes por sección ya están (Tabla 5.7.0 y Sección 5.12.8).
+**Qué falta.** Conseguir una fuente oficial para el precio sombra del carbono o quitar el umbral. Los puntos calientes por sección ya están (Tabla 5.7.0 y Sección 5.12.8).
 
 ### 1.5 Crítica 5 (§3.5 / P1-7): brechas, WS < RP y cota importada
 
@@ -155,7 +155,7 @@ La afirmación de neutralidad se retira para el caso base.
 - El generador viejo `generar_tesis_v3_en.py`, que escribía otra tesis con otras cifras sobre los mismos archivos, se borró (ver `VERSIONES.md`).
 
 **Qué falta.**
-- 2 marcas ⟦PENDING⟧ en la tesis (sección 3).
+- 1 marca ⟦PENDING⟧ en la tesis (sección 3).
 - El libro `TEA_excel_v15/TEA_v15_Central_NoSpec.xlsx`, que el Apéndice D cita como libro del caso base, se generó con el caso base anterior (VPN 1 889 MM COP). Se regenera con el bloque K de `run_v15_campaign.py`, que necesita re-resolver el caso base.
 - El paquete SuperPro (`superpro/Paquete_SuperPro_v12.docx`) y el informe técnico v12 (ahora en `historico/`) describen el diseño anterior.
 - Una diferencia en el renglón mensual del caso base (3,5 t de fruta y 1,0 m³ de vino) sigue sin explicar.
@@ -184,7 +184,7 @@ Antes de esta respuesta se hizo una revisión interna de la v3 con criterio de j
 | # | Pendiente | Dónde | Qué hace falta |
 |---|---|---|---|
 | 1 | Escenario exploratorio con la Ec. 3.34: **cerrado** (brecha 0,50 %, VPN 38 154,8 MM COP); solo las pruebas de punto fijo y de W1 aislado de la Sección 5.12.9 siguen con el impuesto anterior y se presentan solo por la topología | 5.12 | — |
-| 2 | Frente margen–GWP con la línea base corregida (H3): extremos cerrados; puntos intermedios solo acotados | 5.9.0, 5.12.5 | Cerrar los puntos intermedios con más tiempo de cómputo |
+| 2 | Frente margen–GWP con la línea base corregida (H3): **cerrado** con puntos soportados (brechas ≤ 0,50 %); juzgada sobre el VPN, no sustentada (el diseño más barato cuesta 393 903 COP/t) | 3.12.3, 5.9.0, 5.12.5 | — |
 | 3 | Puntos calientes por sección, puente social de las especialidades exploratorias y valor retenido en el territorio | 5.6.0, 5.7.0, 5.12.8, 6.4.1 | **Cerrado** |
 | 4 | Figuras y barridos del caso base: equipos, balances y diagrama de bloques, programa mensual, escala de oferta, mapa de precios y distribución en planta conceptual (Figura 5.2.0c) | 5.1.0–5.4.0 | **Cerrado**; el plano de sitio requiere la ingeniería de detalle (WP8) |
 | 5 | Verificación SuperPro del caso base | 5.8.0 | Rehacer el paquete SuperPro |
@@ -198,7 +198,7 @@ Antes de esta respuesta se hizo una revisión interna de la v3 con criterio de j
 | 13 | Diferencia del renglón mensual (3,5 t de fruta; 1,0 m³ de vino) | 5.1.0 | Explicar o corregir |
 | 14 | Paquete SuperPro v12 e informe técnico v12 con el diseño anterior | `superpro/`, `historico/` | Actualizar el paquete SuperPro; el informe v12 ya está en `historico/` |
 
-Las 2 marcas ⟦PENDING⟧ que quedan en la tesis cubren los puntos 2 y 5. El inventario de las 30 marcas originales, ordenado por cuánto pueden mover las conclusiones, está en `respuesta_comite/INVENTARIO_PENDING.md`.
+La marca ⟦PENDING⟧ que queda en la tesis cubre el punto 5. El inventario de las 30 marcas originales, ordenado por cuánto pueden mover las conclusiones, está en `respuesta_comite/INVENTARIO_PENDING.md`.
 
 ---
 
