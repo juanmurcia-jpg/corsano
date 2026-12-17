@@ -20,6 +20,17 @@ import hipotesis_textos as HT
 PENDING_MARK = "⟦PENDING"
 
 
+def _layout_caso_base():
+    """Distribución en planta del caso base (distribucion_planta/layout_caso_base_spec.py), o None si falta."""
+    import json
+    import os
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results", "v15", "layout_caso_base.json")
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
 def _f(x, d=1):
     s = f"{abs(x):,.{d}f}"
     return ("−" if x < 0 and float(s.replace(",", "")) != 0 else "") + s
@@ -608,10 +619,7 @@ def rewrite_chapters_5_6(doc, ins, db):
         "acetifier, aeration cuts, peak-May dispatch under the 95 kW genset cap) are reported in Section "
         "5.12.4. "
         + "Figure 5.2.0a gives the block flow diagram with the annual mass and energy balance, and Figure 5.2.0b "
-        "the monthly reception and production. "
-        + pend("plant layout of the base case: the conceptual layout was drawn by hand for an earlier design from "
-               "approximate footprints and has not been redrawn for the base-case equipment; a site layout needs "
-               "the footprint and site data of the detailed engineering (WP8)"),
+        "the monthly reception and production.",
     )
     ins.insert_figure(a, "fig_v15_13_base_flows.png",
                       "Figure 5.2.0a. Primary base case: block flow diagram with the annual mass and energy balance "
@@ -619,6 +627,43 @@ def rewrite_chapters_5_6(doc, ins, db):
     ins.insert_figure(a, "fig_v15_14_base_schedule.png",
                       "Figure 5.2.0b. Primary base case: monthly fruit reception and wine and vinegar production "
                       "(annual schedule of the MILP, Table 5.2.0).")
+    # Distribución en planta: v15_integracion/distribucion_planta/ (layout_caso_base.json, mismo caso base)
+    lay = _layout_caso_base()
+    if lay:
+        lm, ll = lay["meta"], lay["lot"]
+        z_area = sum(z["w"] * z["h"] for z in lay["zones"])
+        wet = next((e for e in lay["equipment"] if e["kind"] == "wetland"), None)
+        ins.insert_p(
+            a,
+            f"Figure 5.2.0c gives the conceptual plant layout of the base case, drawn to scale from the equipment "
+            f"of Table 5.1.0a on a {ll['w']:g} × {ll['h']:g} m site ({_f(ll['w'] * ll['h'], 0)} m², of which "
+            f"{_f(z_area, 0)} m² in {len(lay['zones'])} zones between two internal truck roads). Wet material "
+            f"moves west to east without crossings (fruit reception, wet processing hall, wine cellar and "
+            f"bottling, peel juice and vinegar); the peel juice passes the cold bromelain module before its "
+            f"fermenters; the crown boiler sits next to the peel-cake dryer, its largest heat user; and the "
+            f"acetifier, the cellar chillers and the genset with its UPS are close together, so that aeration and "
+            f"cooling ride through a power cut. Storage follows the tank-size rule of the model: wine "
+            f"{lm['guarda_vino']} and vinegar {lm['guarda_vinagre']}. Reception holds one peak day "
+            f"({_f(lm['pico_fruta_t_dia'])} t/day) in crates and the finished-goods store one month of output. "
+            f"The equipment footprints, separations, stores, roads, offices and parking are assumptions [S]"
+            + (f"; the constructed wetland (about {_f(wet['w'] * wet['h'], 0)} m²) still has to be sized with "
+               f"measured COD" if wet else "")
+            + ", the LPG separation (at least 7.6 m under NFPA 58 [S]) checked against Colombian rules and the "
+            "supplier, and the orientation set from the prevailing wind, so a site plan still needs the site and "
+            "footprint data of the detailed engineering (WP8). It replaces, for the base case, the hand-drawn "
+            "layout of the earlier design (Figure 5.5).",
+        )
+        ins.insert_figure(a, "fig_v15_17_base_layout.png",
+                          "Figure 5.2.0c. Primary base case: conceptual plant layout (plan view, to scale). Numbers "
+                          "identify the equipment listed below the plan; grey numbers and [S] mark assumed items or "
+                          "footprints.")
+    else:
+        ins.insert_p(
+            a,
+            pend("plant layout of the base case: the conceptual layout was drawn by hand for an earlier design from "
+                 "approximate footprints and has not been redrawn for the base-case equipment; a site layout needs "
+                 "the footprint and site data of the detailed engineering (WP8)"),
+        )
     close_base(a, 2)
 
     # ---- 5.3 ----
@@ -1337,11 +1382,12 @@ def rewrite_chapters_5_6(doc, ins, db):
                                      + (f"; the NPV is zero at {_f(ttr['fruit']['zero_NPV_threshold'], 0)} COP/kg, "
                                         "against regional production costs of 548 to 1,084 COP/kg (UPRA, 2023)."
                                         if ttr else ".")),
-        ("Base-case analyses not yet run. ", "Several analyses exist only for the comparison or exploratory "
-                                             "designs and are marked in Sections 5.1–5.11: balance and layout "
-                                             "figures, the scale sweep, the demand map, the margin–GWP front, the "
-                                             "life-cycle inventory, the hot spots by section, the value retained "
-                                             "in the territory and the SuperPro verification."),
+        ("Base-case checks still open. ", "Two results are still marked in Chapter 5: the SuperPro "
+                                          "verification of the base case and the intermediate optimal points of "
+                                          "the margin–GWP front (H3), which with the corrected baseline are only "
+                                          "bounded. The plant layout of Figure 5.2.0c is conceptual: footprints, "
+                                          "separations and site data are assumptions until the detailed "
+                                          "engineering (WP8)."),
     ):
         if lim_tpl is not None:
             new_el = copy.deepcopy(lim_tpl._p)
