@@ -1,0 +1,2800 @@
+{
+ "meta": {
+  "fuente": "Tesis v3, rama cerrar-marcas-pendientes (c7d88fb): Tabla 5.1.0a y results/v15/cifras_v15.json (A_core.central_no_spec)",
+  "fruta_t": 5629.4,
+  "botellas": 491582,
+  "vinagre_m3": 2999.9999999999995,
+  "harina_t": 161.9,
+  "bromelaina_kg": 4787,
+  "corona_t": 844.4,
+  "jugo_cascara_t": 976.1,
+  "pico_fruta_t_dia": 20.5,
+  "estibas_fruta": 42,
+  "estibas_vino": 29,
+  "estibas_harina": 14,
+  "guarda_vino": "1×100 m³",
+  "guarda_vinagre": "2×160 m³",
+  "supuestos_es": [
+   "Huellas de equipos, separaciones, bodegas y vías: supuestos [S] de distribución conceptual.",
+   "Tanques con H = 1,5·D (tanques de vinagre H = 1,2·D); número de tanques de guarda con la regla pick() del repo (n·s^0,6 mínimo).",
+   "Recepción: 1 día del mes pico (24 días de recepción por mes), 0,5 t por estiba.",
+   "Producto terminado: 1 mes de vino (60 cajas de 12 por estiba, 2 alturas) y de harina (1 t por estiba).",
+   "Efluentes como en el diseño anterior (electrocoagulación y humedal); humedal de ~106 m² supuesto, a verificar con la carga de DQO (WP8).",
+   "GLP a ≥ 7,6 m de edificaciones (NFPA 58 para 500–2 000 gal) [S]."
+  ]
+ },
+ "lot": {
+  "w": 74.0,
+  "h": 46.0,
+  "roads": [
+   {
+    "y": 14.0,
+    "h": 4.0,
+    "en": "internal road (trucks)",
+    "es": "vía interna (camiones)"
+   },
+   {
+    "y": 30.0,
+    "h": 4.0,
+    "en": "internal road",
+    "es": "vía interna"
+   }
+  ]
+ },
+ "zones": [
+  {
+   "id": "Z1",
+   "x": 0,
+   "y": 0,
+   "w": 12,
+   "h": 14,
+   "name_en": "Fruit reception",
+   "name_es": "Recepción de fruta",
+   "color": "fruit",
+   "note_en": "covered yard, 1 peak day in crates",
+   "note_es": "patio cubierto, 1 día pico en canastillas"
+  },
+  {
+   "id": "Z2",
+   "x": 12,
+   "y": 0,
+   "w": 22,
+   "h": 14,
+   "name_en": "Wet processing hall",
+   "name_es": "Nave de proceso húmedo",
+   "color": "pulp",
+   "note_en": "sanitary floor and drains",
+   "note_es": "piso sanitario y drenajes"
+  },
+  {
+   "id": "Z3",
+   "x": 34,
+   "y": 0,
+   "w": 22,
+   "h": 14,
+   "name_en": "Wine cellar and bottling",
+   "name_es": "Bodega de vino y embotellado",
+   "color": "wine",
+   "note_en": "sloped floor with gutters",
+   "note_es": "piso con pendiente y canaletas"
+  },
+  {
+   "id": "Z4",
+   "x": 56,
+   "y": 0,
+   "w": 18,
+   "h": 14,
+   "name_en": "Peel juice and vinegar",
+   "name_es": "Jugo de cáscara y vinagre",
+   "color": "vinegar",
+   "note_en": "acetifier aeration on firm power",
+   "note_es": "aireación del acetificador con energía firme"
+  },
+  {
+   "id": "Z5",
+   "x": 0,
+   "y": 18,
+   "w": 12,
+   "h": 12,
+   "name_en": "Biomass and boiler",
+   "name_es": "Biomasa y caldera",
+   "color": "crown",
+   "note_en": "crown chopped and dried",
+   "note_es": "corona picada y secada"
+  },
+  {
+   "id": "Z6",
+   "x": 12,
+   "y": 18,
+   "w": 18,
+   "h": 12,
+   "name_en": "Peel-cake drying and flour",
+   "name_es": "Secado de torta y harina",
+   "color": "flour",
+   "note_en": "dust controlled",
+   "note_es": "polvo controlado"
+  },
+  {
+   "id": "Z7",
+   "x": 30,
+   "y": 18,
+   "w": 12,
+   "h": 12,
+   "name_en": "Bromelain (cold)",
+   "name_es": "Bromelaína (módulo frío)",
+   "color": "enzyme",
+   "note_en": "carrageenan precipitation at 4 °C",
+   "note_es": "precipitación con carragenina a 4 °C"
+  },
+  {
+   "id": "Z8",
+   "x": 42,
+   "y": 18,
+   "w": 14,
+   "h": 12,
+   "name_en": "Utilities",
+   "name_es": "Servicios",
+   "color": "util",
+   "note_en": "power, cold and water",
+   "note_es": "energía, frío y agua"
+  },
+  {
+   "id": "Z9",
+   "x": 56,
+   "y": 18,
+   "w": 18,
+   "h": 12,
+   "name_en": "Finished goods and dispatch",
+   "name_es": "Producto terminado y despacho",
+   "color": "store",
+   "note_en": "wine in cases, flour in bags, bromelain cold",
+   "note_es": "vino en cajas, harina en sacos, bromelaína en frío"
+  },
+  {
+   "id": "Z10",
+   "x": 0,
+   "y": 34,
+   "w": 14,
+   "h": 12,
+   "name_en": "Composting",
+   "name_es": "Compostaje",
+   "color": "compost",
+   "note_en": "downwind; core, rejects, lees",
+   "note_es": "a sotavento; corazón, rechazo, lías"
+  },
+  {
+   "id": "Z11",
+   "x": 14,
+   "y": 34,
+   "w": 20,
+   "h": 12,
+   "name_en": "Offices, laboratory and lockers",
+   "name_es": "Oficinas, laboratorio y vestidores",
+   "color": "neutral",
+   "note_en": "17 workers",
+   "note_es": "17 trabajadores"
+  },
+  {
+   "id": "Z12",
+   "x": 34,
+   "y": 34,
+   "w": 16,
+   "h": 12,
+   "name_en": "Truck scale and parking",
+   "name_es": "Báscula y parqueadero",
+   "color": "neutral",
+   "note_en": "",
+   "note_es": ""
+  },
+  {
+   "id": "Z13",
+   "x": 50,
+   "y": 34,
+   "w": 6,
+   "h": 12,
+   "name_en": "LPG pad (fenced)",
+   "name_es": "Patio de GLP (cercado)",
+   "color": "lpg",
+   "note_en": "≥ 7.6 m from buildings",
+   "note_es": "≥ 7,6 m de edificaciones"
+  },
+  {
+   "id": "Z14",
+   "x": 56,
+   "y": 34,
+   "w": 18,
+   "h": 12,
+   "name_en": "Effluent treatment",
+   "name_es": "Tratamiento de efluentes",
+   "color": "water",
+   "note_en": "equalization, electrocoagulation, wetland",
+   "note_es": "homogenización, electrocoagulación, humedal"
+  }
+ ],
+ "equipment": [
+  {
+   "id": "bascula_piso",
+   "zone": "Z1",
+   "kind": "box",
+   "x": 1.0,
+   "y": 1.0,
+   "w": 3.0,
+   "h": 3.0,
+   "alto": 0.15,
+   "label_en": "floor scale 3 t",
+   "label_es": "báscula de piso 3 t",
+   "src": "S",
+   "tag": "bascula_piso"
+  },
+  {
+   "id": "descoronado",
+   "zone": "Z1",
+   "kind": "box",
+   "x": 5.5,
+   "y": 1.2,
+   "w": 3.2,
+   "h": 1.2,
+   "alto": 0.9,
+   "label_en": "de-crowning table",
+   "label_es": "mesa de descoronado",
+   "src": "S",
+   "tag": "descoronado"
+  },
+  {
+   "id": "estiba_fruta_0_0",
+   "zone": "Z1",
+   "kind": "pallet",
+   "x": 1.0,
+   "y": 4.6,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 1.6,
+   "label_en": "crate pallets",
+   "label_es": "estibas de canastillas",
+   "src": "S",
+   "tag": "fruta"
+  },
+  {
+   "id": "estiba_fruta_0_1",
+   "zone": "Z1",
+   "kind": "pallet",
+   "x": 3.6,
+   "y": 4.6,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 1.6,
+   "label_en": "crate pallets",
+   "label_es": "estibas de canastillas",
+   "src": "S",
+   "tag": "fruta"
+  },
+  {
+   "id": "estiba_fruta_0_2",
+   "zone": "Z1",
+   "kind": "pallet",
+   "x": 6.2,
+   "y": 4.6,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 1.6,
+   "label_en": "crate pallets",
+   "label_es": "estibas de canastillas",
+   "src": "S",
+   "tag": "fruta"
+  },
+  {
+   "id": "estiba_fruta_0_3",
+   "zone": "Z1",
+   "kind": "pallet",
+   "x": 8.8,
+   "y": 4.6,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 1.6,
+   "label_en": "crate pallets",
+   "label_es": "estibas de canastillas",
+   "src": "S",
+   "tag": "fruta"
+  },
+  {
+   "id": "estiba_fruta_1_0",
+   "zone": "Z1",
+   "kind": "pallet",
+   "x": 1.0,
+   "y": 6.1,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 1.6,
+   "label_en": "crate pallets",
+   "label_es": "estibas de canastillas",
+   "src": "S",
+   "tag": "fruta"
+  },
+  {
+   "id": "estiba_fruta_1_1",
+   "zone": "Z1",
+   "kind": "pallet",
+   "x": 3.6,
+   "y": 6.1,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 1.6,
+   "label_en": "crate pallets",
+   "label_es": "estibas de canastillas",
+   "src": "S",
+   "tag": "fruta"
+  },
+  {
+   "id": "estiba_fruta_1_2",
+   "zone": "Z1",
+   "kind": "pallet",
+   "x": 6.2,
+   "y": 6.1,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 1.6,
+   "label_en": "crate pallets",
+   "label_es": "estibas de canastillas",
+   "src": "S",
+   "tag": "fruta"
+  },
+  {
+   "id": "estiba_fruta_1_3",
+   "zone": "Z1",
+   "kind": "pallet",
+   "x": 8.8,
+   "y": 6.1,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 1.6,
+   "label_en": "crate pallets",
+   "label_es": "estibas de canastillas",
+   "src": "S",
+   "tag": "fruta"
+  },
+  {
+   "id": "estiba_fruta_2_0",
+   "zone": "Z1",
+   "kind": "pallet",
+   "x": 1.0,
+   "y": 7.6,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 1.6,
+   "label_en": "crate pallets",
+   "label_es": "estibas de canastillas",
+   "src": "S",
+   "tag": "fruta"
+  },
+  {
+   "id": "estiba_fruta_2_1",
+   "zone": "Z1",
+   "kind": "pallet",
+   "x": 3.6,
+   "y": 7.6,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 1.6,
+   "label_en": "crate pallets",
+   "label_es": "estibas de canastillas",
+   "src": "S",
+   "tag": "fruta"
+  },
+  {
+   "id": "estiba_fruta_2_2",
+   "zone": "Z1",
+   "kind": "pallet",
+   "x": 6.2,
+   "y": 7.6,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 1.6,
+   "label_en": "crate pallets",
+   "label_es": "estibas de canastillas",
+   "src": "S",
+   "tag": "fruta"
+  },
+  {
+   "id": "estiba_fruta_2_3",
+   "zone": "Z1",
+   "kind": "pallet",
+   "x": 8.8,
+   "y": 7.6,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 1.6,
+   "label_en": "crate pallets",
+   "label_es": "estibas de canastillas",
+   "src": "S",
+   "tag": "fruta"
+  },
+  {
+   "id": "estiba_fruta_3_0",
+   "zone": "Z1",
+   "kind": "pallet",
+   "x": 1.0,
+   "y": 9.1,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 1.6,
+   "label_en": "crate pallets",
+   "label_es": "estibas de canastillas",
+   "src": "S",
+   "tag": "fruta"
+  },
+  {
+   "id": "estiba_fruta_3_1",
+   "zone": "Z1",
+   "kind": "pallet",
+   "x": 3.6,
+   "y": 9.1,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 1.6,
+   "label_en": "crate pallets",
+   "label_es": "estibas de canastillas",
+   "src": "S",
+   "tag": "fruta"
+  },
+  {
+   "id": "estiba_fruta_3_2",
+   "zone": "Z1",
+   "kind": "pallet",
+   "x": 6.2,
+   "y": 9.1,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 1.6,
+   "label_en": "crate pallets",
+   "label_es": "estibas de canastillas",
+   "src": "S",
+   "tag": "fruta"
+  },
+  {
+   "id": "estiba_fruta_3_3",
+   "zone": "Z1",
+   "kind": "pallet",
+   "x": 8.8,
+   "y": 9.1,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 1.6,
+   "label_en": "crate pallets",
+   "label_es": "estibas de canastillas",
+   "src": "S",
+   "tag": "fruta"
+  },
+  {
+   "id": "estiba_fruta_4_0",
+   "zone": "Z1",
+   "kind": "pallet",
+   "x": 1.0,
+   "y": 10.6,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 1.6,
+   "label_en": "crate pallets",
+   "label_es": "estibas de canastillas",
+   "src": "S",
+   "tag": "fruta"
+  },
+  {
+   "id": "estiba_fruta_4_1",
+   "zone": "Z1",
+   "kind": "pallet",
+   "x": 3.6,
+   "y": 10.6,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 1.6,
+   "label_en": "crate pallets",
+   "label_es": "estibas de canastillas",
+   "src": "S",
+   "tag": "fruta"
+  },
+  {
+   "id": "estiba_fruta_4_2",
+   "zone": "Z1",
+   "kind": "pallet",
+   "x": 6.2,
+   "y": 10.6,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 1.6,
+   "label_en": "crate pallets",
+   "label_es": "estibas de canastillas",
+   "src": "S",
+   "tag": "fruta"
+  },
+  {
+   "id": "estiba_fruta_4_3",
+   "zone": "Z1",
+   "kind": "pallet",
+   "x": 8.8,
+   "y": 10.6,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 1.6,
+   "label_en": "crate pallets",
+   "label_es": "estibas de canastillas",
+   "src": "S",
+   "tag": "fruta"
+  },
+  {
+   "id": "estiba_fruta_5_0",
+   "zone": "Z1",
+   "kind": "pallet",
+   "x": 1.0,
+   "y": 12.1,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 1.6,
+   "label_en": "crate pallets",
+   "label_es": "estibas de canastillas",
+   "src": "S",
+   "tag": "fruta"
+  },
+  {
+   "id": "estiba_fruta_5_1",
+   "zone": "Z1",
+   "kind": "pallet",
+   "x": 3.6,
+   "y": 12.1,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 1.6,
+   "label_en": "crate pallets",
+   "label_es": "estibas de canastillas",
+   "src": "S",
+   "tag": "fruta"
+  },
+  {
+   "id": "estiba_fruta_5_2",
+   "zone": "Z1",
+   "kind": "pallet",
+   "x": 6.2,
+   "y": 12.1,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 1.6,
+   "label_en": "crate pallets",
+   "label_es": "estibas de canastillas",
+   "src": "S",
+   "tag": "fruta"
+  },
+  {
+   "id": "estiba_fruta_5_3",
+   "zone": "Z1",
+   "kind": "pallet",
+   "x": 8.8,
+   "y": 12.1,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 1.6,
+   "label_en": "crate pallets",
+   "label_es": "estibas de canastillas",
+   "src": "S",
+   "tag": "fruta"
+  },
+  {
+   "id": "lavadora",
+   "zone": "Z2",
+   "kind": "box",
+   "x": 13.0,
+   "y": 2.4,
+   "w": 5.0,
+   "h": 1.6,
+   "alto": 1.4,
+   "label_en": "washer (rollers + brushes)",
+   "label_es": "lavadora de rodillos y cepillos",
+   "src": "S",
+   "tag": "frente"
+  },
+  {
+   "id": "seleccion",
+   "zone": "Z2",
+   "kind": "box",
+   "x": 18.6,
+   "y": 2.6,
+   "w": 2.8,
+   "h": 1.2,
+   "alto": 0.95,
+   "label_en": "sorting table",
+   "label_es": "mesa de selección",
+   "src": "S",
+   "tag": "frente"
+  },
+  {
+   "id": "peladora_1",
+   "zone": "Z2",
+   "kind": "box",
+   "x": 22.0,
+   "y": 1.6,
+   "w": 2.4,
+   "h": 1.6,
+   "alto": 1.7,
+   "label_en": "peeler-corer",
+   "label_es": "peladora-descorazonadora",
+   "src": "S",
+   "tag": "frente"
+  },
+  {
+   "id": "peladora_2",
+   "zone": "Z2",
+   "kind": "box",
+   "x": 22.0,
+   "y": 3.8,
+   "w": 2.4,
+   "h": 1.6,
+   "alto": 1.7,
+   "label_en": "peeler-corer",
+   "label_es": "peladora-descorazonadora",
+   "src": "S",
+   "tag": "frente"
+  },
+  {
+   "id": "trituradora",
+   "zone": "Z2",
+   "kind": "box",
+   "x": 25.2,
+   "y": 2.7,
+   "w": 1.5,
+   "h": 1.2,
+   "alto": 1.6,
+   "label_en": "crusher",
+   "label_es": "trituradora",
+   "src": "S",
+   "tag": "prensa"
+  },
+  {
+   "id": "macerador",
+   "zone": "Z2",
+   "kind": "tank",
+   "cx": 27.7,
+   "cy": 3.3,
+   "D": 1.01,
+   "H": 1.51,
+   "V": 1.2,
+   "label_en": "jacketed macerator",
+   "label_es": "macerador con camisa",
+   "src": "S",
+   "tag": "prensa",
+   "liquid": "pulp"
+  },
+  {
+   "id": "prensa",
+   "zone": "Z2",
+   "kind": "box",
+   "x": 29.0,
+   "y": 2.4,
+   "w": 4.2,
+   "h": 1.8,
+   "alto": 1.9,
+   "label_en": "belt press 2 t/h (pulp + peel)",
+   "label_es": "prensa de banda 2 t/h (pulpa y cáscara)",
+   "src": "T5.1.0a",
+   "tag": "prensa"
+  },
+  {
+   "id": "lavado_cascara",
+   "zone": "Z2",
+   "kind": "box",
+   "x": 22.0,
+   "y": 7.0,
+   "w": 2.6,
+   "h": 1.4,
+   "alto": 1.1,
+   "label_en": "peel water wash",
+   "label_es": "lavado de cáscara con agua",
+   "src": "T5.1.0a",
+   "tag": "frente"
+  },
+  {
+   "id": "flotador",
+   "zone": "Z2",
+   "kind": "box",
+   "x": 28.6,
+   "y": 6.4,
+   "w": 2.8,
+   "h": 1.4,
+   "alto": 1.8,
+   "label_en": "must flotation 1 m³/h",
+   "label_es": "flotación de mosto 1 m³/h",
+   "src": "T5.1.0a",
+   "tag": "clar"
+  },
+  {
+   "id": "so2",
+   "zone": "Z2",
+   "kind": "box",
+   "x": 32.0,
+   "y": 6.6,
+   "w": 1.0,
+   "h": 1.0,
+   "alto": 1.3,
+   "label_en": "SO₂ doser",
+   "label_es": "dosificador de SO₂",
+   "src": "T5.1.0a",
+   "tag": "clar"
+  },
+  {
+   "id": "pulmon_mosto",
+   "zone": "Z2",
+   "kind": "tank",
+   "cx": 31.0,
+   "cy": 10.6,
+   "D": 2.04,
+   "H": 3.06,
+   "V": 10,
+   "label_en": "must store 10 m³",
+   "label_es": "almacén de mosto 10 m³",
+   "src": "T5.1.0a",
+   "tag": "pulmon_mosto",
+   "liquid": "must"
+  },
+  {
+   "id": "cuarto_frio",
+   "zone": "Z2",
+   "kind": "box",
+   "x": 13.0,
+   "y": 9.6,
+   "w": 3.0,
+   "h": 3.0,
+   "alto": 2.6,
+   "label_en": "cold room (yeast, enzymes)",
+   "label_es": "cuarto frío (levaduras, enzimas)",
+   "src": "TEA",
+   "tag": "cuarto_frio"
+  },
+  {
+   "id": "bandas_residuos",
+   "zone": "Z2",
+   "kind": "box",
+   "x": 17.5,
+   "y": 7.0,
+   "w": 3.2,
+   "h": 1.2,
+   "alto": 0.9,
+   "label_en": "core and reject bins",
+   "label_es": "canecas de corazón y rechazo",
+   "src": "S",
+   "tag": "bandas_residuos"
+  },
+  {
+   "id": "F101",
+   "zone": "Z3",
+   "kind": "tank",
+   "cx": 36.8,
+   "cy": 3.6,
+   "D": 2.04,
+   "H": 3.06,
+   "V": 10,
+   "label_en": "F-101 10 m³",
+   "label_es": "F-101 10 m³",
+   "src": "T5.1.0a",
+   "tag": "bodega",
+   "liquid": "must"
+  },
+  {
+   "id": "F102",
+   "zone": "Z3",
+   "kind": "tank",
+   "cx": 39.8,
+   "cy": 3.6,
+   "D": 2.04,
+   "H": 3.06,
+   "V": 10,
+   "label_en": "F-102 10 m³",
+   "label_es": "F-102 10 m³",
+   "src": "T5.1.0a",
+   "tag": "bodega",
+   "liquid": "must"
+  },
+  {
+   "id": "propagador",
+   "zone": "Z3",
+   "kind": "tank",
+   "cx": 35.6,
+   "cy": 7.0,
+   "D": 0.75,
+   "H": 1.13,
+   "V": 0.5,
+   "label_en": "yeast propagator",
+   "label_es": "propagador de levadura",
+   "src": "TEA",
+   "tag": "bodega",
+   "liquid": null
+  },
+  {
+   "id": "centrifuga",
+   "zone": "Z3",
+   "kind": "box",
+   "x": 42.2,
+   "y": 2.6,
+   "w": 1.6,
+   "h": 1.2,
+   "alto": 1.4,
+   "label_en": "disc centrifuge",
+   "label_es": "centrífuga de discos",
+   "src": "TEA",
+   "tag": "bodega"
+  },
+  {
+   "id": "filtro",
+   "zone": "Z3",
+   "kind": "box",
+   "x": 42.4,
+   "y": 4.4,
+   "w": 1.0,
+   "h": 0.8,
+   "alto": 1.2,
+   "label_en": "cartridge filter",
+   "label_es": "filtro de cartuchos",
+   "src": "TEA",
+   "tag": "bodega"
+  },
+  {
+   "id": "n2",
+   "zone": "Z3",
+   "kind": "box",
+   "x": 44.6,
+   "y": 2.6,
+   "w": 1.4,
+   "h": 1.0,
+   "alto": 1.6,
+   "label_en": "PSA N₂ generator",
+   "label_es": "generador de N₂ (PSA)",
+   "src": "TEA",
+   "tag": "n2"
+  },
+  {
+   "id": "dap",
+   "zone": "Z3",
+   "kind": "box",
+   "x": 44.8,
+   "y": 4.2,
+   "w": 0.8,
+   "h": 0.8,
+   "alto": 1.2,
+   "label_en": "DAP doser",
+   "label_es": "dosificador de DAP",
+   "src": "TEA",
+   "tag": "dap"
+  },
+  {
+   "id": "guarda_vino_0",
+   "zone": "Z3",
+   "kind": "tank",
+   "cx": 38.6,
+   "cy": 9.6,
+   "D": 4.39,
+   "H": 6.59,
+   "V": 100,
+   "label_en": "wine storage 100 m³",
+   "label_es": "guarda de vino 100 m³",
+   "src": "T5.1.0a",
+   "tag": "vino",
+   "liquid": "wine"
+  },
+  {
+   "id": "embotelladora",
+   "zone": "Z3",
+   "kind": "box",
+   "x": 44.0,
+   "y": 10.6,
+   "w": 9.0,
+   "h": 1.8,
+   "alto": 1.9,
+   "label_en": "monobloc bottling line 500 bot/h",
+   "label_es": "embotelladora monobloque 500 botellas/h",
+   "src": "T5.1.0a",
+   "tag": "embot"
+  },
+  {
+   "id": "vidrio_0",
+   "zone": "Z3",
+   "kind": "pallet",
+   "x": 47.4,
+   "y": 2.6,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 1.8,
+   "label_en": "empty glass",
+   "label_es": "vidrio vacío",
+   "src": "S",
+   "tag": "vidrio"
+  },
+  {
+   "id": "vidrio_1",
+   "zone": "Z3",
+   "kind": "pallet",
+   "x": 50.0,
+   "y": 2.6,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 1.8,
+   "label_en": "empty glass",
+   "label_es": "vidrio vacío",
+   "src": "S",
+   "tag": "vidrio"
+  },
+  {
+   "id": "vidrio_2",
+   "zone": "Z3",
+   "kind": "pallet",
+   "x": 52.6,
+   "y": 2.6,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 1.8,
+   "label_en": "empty glass",
+   "label_es": "vidrio vacío",
+   "src": "S",
+   "tag": "vidrio"
+  },
+  {
+   "id": "vidrio_3",
+   "zone": "Z3",
+   "kind": "pallet",
+   "x": 47.4,
+   "y": 5.0,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 1.8,
+   "label_en": "empty glass",
+   "label_es": "vidrio vacío",
+   "src": "S",
+   "tag": "vidrio"
+  },
+  {
+   "id": "vidrio_4",
+   "zone": "Z3",
+   "kind": "pallet",
+   "x": 50.0,
+   "y": 5.0,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 1.8,
+   "label_en": "empty glass",
+   "label_es": "vidrio vacío",
+   "src": "S",
+   "tag": "vidrio"
+  },
+  {
+   "id": "vidrio_5",
+   "zone": "Z3",
+   "kind": "pallet",
+   "x": 52.6,
+   "y": 5.0,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 1.8,
+   "label_en": "empty glass",
+   "label_es": "vidrio vacío",
+   "src": "S",
+   "tag": "vidrio"
+  },
+  {
+   "id": "F201",
+   "zone": "Z4",
+   "kind": "tank",
+   "cx": 58.2,
+   "cy": 3.6,
+   "D": 2.04,
+   "H": 3.06,
+   "V": 10,
+   "label_en": "F-201 10 m³",
+   "label_es": "F-201 10 m³",
+   "src": "T5.1.0a",
+   "tag": "bodega_c",
+   "liquid": "peel"
+  },
+  {
+   "id": "F202",
+   "zone": "Z4",
+   "kind": "tank",
+   "cx": 61.2,
+   "cy": 3.6,
+   "D": 2.04,
+   "H": 3.06,
+   "V": 10,
+   "label_en": "F-202 10 m³",
+   "label_es": "F-202 10 m³",
+   "src": "T5.1.0a",
+   "tag": "bodega_c",
+   "liquid": "peel"
+  },
+  {
+   "id": "panela",
+   "zone": "Z4",
+   "kind": "box",
+   "x": 57.0,
+   "y": 6.4,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 1.1,
+   "label_en": "panela doser",
+   "label_es": "dosificación de panela",
+   "src": "T5.1.0a",
+   "tag": "panela"
+  },
+  {
+   "id": "acetificador",
+   "zone": "Z4",
+   "kind": "tank",
+   "cx": 65.4,
+   "cy": 3.8,
+   "D": 2.0,
+   "H": 3.19,
+   "V": 10,
+   "label_en": "acetifier 10 m³ (Frings)",
+   "label_es": "acetificador 10 m³ (Frings)",
+   "src": "T5.1.0a",
+   "tag": "acet",
+   "liquid": "vinegar"
+  },
+  {
+   "id": "espuma",
+   "zone": "Z4",
+   "kind": "box",
+   "x": 67.8,
+   "y": 2.0,
+   "w": 1.0,
+   "h": 1.0,
+   "alto": 1.4,
+   "label_en": "foam centrifuge",
+   "label_es": "centrífuga de espuma",
+   "src": "T5.1.0a",
+   "tag": "acet"
+  },
+  {
+   "id": "lavador",
+   "zone": "Z4",
+   "kind": "tank",
+   "cx": 68.4,
+   "cy": 4.4,
+   "D": 0.8,
+   "H": 2.8,
+   "V": 0.5,
+   "label_en": "gas scrubber",
+   "label_es": "lavador de gases",
+   "src": "T5.1.0a",
+   "tag": "acet",
+   "liquid": null
+  },
+  {
+   "id": "mf_vinagre",
+   "zone": "Z4",
+   "kind": "box",
+   "x": 67.4,
+   "y": 5.8,
+   "w": 2.4,
+   "h": 1.2,
+   "alto": 1.6,
+   "label_en": "vinegar MF",
+   "label_es": "MF de vinagre",
+   "src": "T5.1.0a",
+   "tag": "acet"
+  },
+  {
+   "id": "chiller_acet",
+   "zone": "Z4",
+   "kind": "box",
+   "x": 70.4,
+   "y": 2.0,
+   "w": 2.2,
+   "h": 1.4,
+   "alto": 1.6,
+   "label_en": "acetifier chiller",
+   "label_es": "chiller del acetificador",
+   "src": "T5.1.0a",
+   "tag": "acet"
+  },
+  {
+   "id": "guarda_vinagre_0",
+   "zone": "Z4",
+   "kind": "tank",
+   "cx": 60.6,
+   "cy": 10.4,
+   "D": 5.54,
+   "H": 6.64,
+   "V": 160,
+   "label_en": "vinegar storage 160 m³",
+   "label_es": "tanque de vinagre 160 m³",
+   "src": "T5.1.0a",
+   "tag": "vinagre",
+   "liquid": "vinegar"
+  },
+  {
+   "id": "guarda_vinagre_1",
+   "zone": "Z4",
+   "kind": "tank",
+   "cx": 66.8,
+   "cy": 10.4,
+   "D": 5.54,
+   "H": 6.64,
+   "V": 160,
+   "label_en": "vinegar storage 160 m³",
+   "label_es": "tanque de vinagre 160 m³",
+   "src": "T5.1.0a",
+   "tag": "vinagre",
+   "liquid": "vinegar"
+  },
+  {
+   "id": "carga_granel",
+   "zone": "Z4",
+   "kind": "box",
+   "x": 69.8,
+   "y": 9.0,
+   "w": 3.2,
+   "h": 1.4,
+   "alto": 1.2,
+   "label_en": "bulk tanker loading",
+   "label_es": "cargue de carrotanque",
+   "src": "S",
+   "tag": "vinagre"
+  },
+  {
+   "id": "pila_corona_0",
+   "zone": "Z5",
+   "kind": "pile",
+   "x": 1.0,
+   "y": 19.4,
+   "w": 2.4,
+   "h": 3.4,
+   "alto": 1.2,
+   "label_en": "crown pile",
+   "label_es": "pila de corona",
+   "src": "S",
+   "tag": "corona"
+  },
+  {
+   "id": "pila_corona_1",
+   "zone": "Z5",
+   "kind": "pile",
+   "x": 4.0,
+   "y": 19.4,
+   "w": 2.4,
+   "h": 3.4,
+   "alto": 1.2,
+   "label_en": "crown pile",
+   "label_es": "pila de corona",
+   "src": "S",
+   "tag": "corona"
+  },
+  {
+   "id": "picadora",
+   "zone": "Z5",
+   "kind": "box",
+   "x": 1.0,
+   "y": 25.4,
+   "w": 4.2,
+   "h": 2.0,
+   "alto": 1.6,
+   "label_en": "chipper + biomass dryer",
+   "label_es": "picadora y secador de biomasa",
+   "src": "T5.1.0a",
+   "tag": "caldera"
+  },
+  {
+   "id": "caldera",
+   "zone": "Z5",
+   "kind": "box",
+   "x": 7.2,
+   "y": 20.0,
+   "w": 3.2,
+   "h": 2.2,
+   "alto": 2.2,
+   "label_en": "crown boiler 100 kWt",
+   "label_es": "caldera de corona 100 kWt",
+   "src": "T5.1.0a",
+   "tag": "caldera"
+  },
+  {
+   "id": "chimenea",
+   "zone": "Z5",
+   "kind": "tank",
+   "cx": 10.6,
+   "cy": 24.2,
+   "D": 0.5,
+   "H": 8.0,
+   "V": 0.1,
+   "label_en": "stack",
+   "label_es": "chimenea",
+   "src": "S",
+   "tag": "caldera",
+   "liquid": null
+  },
+  {
+   "id": "secador",
+   "zone": "Z6",
+   "kind": "box",
+   "x": 13.2,
+   "y": 20.0,
+   "w": 9.0,
+   "h": 2.2,
+   "alto": 2.0,
+   "label_en": "belt dryer 100 kg water/h",
+   "label_es": "secador de banda 100 kg agua/h",
+   "src": "T5.1.0a",
+   "tag": "secador"
+  },
+  {
+   "id": "molino",
+   "zone": "Z6",
+   "kind": "box",
+   "x": 23.4,
+   "y": 20.2,
+   "w": 2.0,
+   "h": 1.6,
+   "alto": 1.8,
+   "label_en": "mill + sieve",
+   "label_es": "molino y tamiz",
+   "src": "T5.1.0a",
+   "tag": "secador"
+  },
+  {
+   "id": "empacadora",
+   "zone": "Z6",
+   "kind": "box",
+   "x": 26.4,
+   "y": 20.2,
+   "w": 2.2,
+   "h": 1.8,
+   "alto": 2.0,
+   "label_en": "bagger 25 kg",
+   "label_es": "empacadora 25 kg",
+   "src": "T5.1.0a",
+   "tag": "secador"
+  },
+  {
+   "id": "harina_0",
+   "zone": "Z6",
+   "kind": "pallet",
+   "x": 14.0,
+   "y": 24.6,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 1.4,
+   "label_en": "flour pallets",
+   "label_es": "estibas de harina",
+   "src": "S",
+   "tag": "harina"
+  },
+  {
+   "id": "harina_1",
+   "zone": "Z6",
+   "kind": "pallet",
+   "x": 16.0,
+   "y": 24.6,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 1.4,
+   "label_en": "flour pallets",
+   "label_es": "estibas de harina",
+   "src": "S",
+   "tag": "harina"
+  },
+  {
+   "id": "harina_2",
+   "zone": "Z6",
+   "kind": "pallet",
+   "x": 18.0,
+   "y": 24.6,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 1.4,
+   "label_en": "flour pallets",
+   "label_es": "estibas de harina",
+   "src": "S",
+   "tag": "harina"
+  },
+  {
+   "id": "harina_3",
+   "zone": "Z6",
+   "kind": "pallet",
+   "x": 20.0,
+   "y": 24.6,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 1.4,
+   "label_en": "flour pallets",
+   "label_es": "estibas de harina",
+   "src": "S",
+   "tag": "harina"
+  },
+  {
+   "id": "harina_4",
+   "zone": "Z6",
+   "kind": "pallet",
+   "x": 22.0,
+   "y": 24.6,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 1.4,
+   "label_en": "flour pallets",
+   "label_es": "estibas de harina",
+   "src": "S",
+   "tag": "harina"
+  },
+  {
+   "id": "harina_5",
+   "zone": "Z6",
+   "kind": "pallet",
+   "x": 24.0,
+   "y": 24.6,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 1.4,
+   "label_en": "flour pallets",
+   "label_es": "estibas de harina",
+   "src": "S",
+   "tag": "harina"
+  },
+  {
+   "id": "harina_6",
+   "zone": "Z6",
+   "kind": "pallet",
+   "x": 26.0,
+   "y": 24.6,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 1.4,
+   "label_en": "flour pallets",
+   "label_es": "estibas de harina",
+   "src": "S",
+   "tag": "harina"
+  },
+  {
+   "id": "harina_7",
+   "zone": "Z6",
+   "kind": "pallet",
+   "x": 14.0,
+   "y": 26.400000000000002,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 1.4,
+   "label_en": "flour pallets",
+   "label_es": "estibas de harina",
+   "src": "S",
+   "tag": "harina"
+  },
+  {
+   "id": "harina_8",
+   "zone": "Z6",
+   "kind": "pallet",
+   "x": 16.0,
+   "y": 26.400000000000002,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 1.4,
+   "label_en": "flour pallets",
+   "label_es": "estibas de harina",
+   "src": "S",
+   "tag": "harina"
+  },
+  {
+   "id": "harina_9",
+   "zone": "Z6",
+   "kind": "pallet",
+   "x": 18.0,
+   "y": 26.400000000000002,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 1.4,
+   "label_en": "flour pallets",
+   "label_es": "estibas de harina",
+   "src": "S",
+   "tag": "harina"
+  },
+  {
+   "id": "harina_10",
+   "zone": "Z6",
+   "kind": "pallet",
+   "x": 20.0,
+   "y": 26.400000000000002,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 1.4,
+   "label_en": "flour pallets",
+   "label_es": "estibas de harina",
+   "src": "S",
+   "tag": "harina"
+  },
+  {
+   "id": "harina_11",
+   "zone": "Z6",
+   "kind": "pallet",
+   "x": 22.0,
+   "y": 26.400000000000002,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 1.4,
+   "label_en": "flour pallets",
+   "label_es": "estibas de harina",
+   "src": "S",
+   "tag": "harina"
+  },
+  {
+   "id": "harina_12",
+   "zone": "Z6",
+   "kind": "pallet",
+   "x": 24.0,
+   "y": 26.400000000000002,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 1.4,
+   "label_en": "flour pallets",
+   "label_es": "estibas de harina",
+   "src": "S",
+   "tag": "harina"
+  },
+  {
+   "id": "harina_13",
+   "zone": "Z6",
+   "kind": "pallet",
+   "x": 26.0,
+   "y": 26.400000000000002,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 1.4,
+   "label_en": "flour pallets",
+   "label_es": "estibas de harina",
+   "src": "S",
+   "tag": "harina"
+  },
+  {
+   "id": "enfriador_jugo",
+   "zone": "Z7",
+   "kind": "box",
+   "x": 31.0,
+   "y": 19.6,
+   "w": 1.8,
+   "h": 1.0,
+   "alto": 1.4,
+   "label_en": "juice chiller 4 °C",
+   "label_es": "enfriador de jugo 4 °C",
+   "src": "T5.1.0a",
+   "tag": "enzima"
+  },
+  {
+   "id": "precip_1",
+   "zone": "Z7",
+   "kind": "tank",
+   "cx": 34.4,
+   "cy": 20.4,
+   "D": 1.19,
+   "H": 1.79,
+   "V": 2.0,
+   "label_en": "precipitation 2 m³",
+   "label_es": "precipitación 2 m³",
+   "src": "T5.1.0a",
+   "tag": "enzima",
+   "liquid": "peel"
+  },
+  {
+   "id": "precip_2",
+   "zone": "Z7",
+   "kind": "tank",
+   "cx": 36.4,
+   "cy": 20.4,
+   "D": 1.19,
+   "H": 1.79,
+   "V": 2.0,
+   "label_en": "precipitation 2 m³",
+   "label_es": "precipitación 2 m³",
+   "src": "T5.1.0a",
+   "tag": "enzima",
+   "liquid": "peel"
+  },
+  {
+   "id": "centrifuga_enz",
+   "zone": "Z7",
+   "kind": "box",
+   "x": 38.4,
+   "y": 19.6,
+   "w": 1.6,
+   "h": 1.2,
+   "alto": 1.4,
+   "label_en": "centrifuge",
+   "label_es": "centrífuga",
+   "src": "T5.1.0a",
+   "tag": "enzima"
+  },
+  {
+   "id": "resusp",
+   "zone": "Z7",
+   "kind": "tank",
+   "cx": 32.0,
+   "cy": 23.6,
+   "D": 0.75,
+   "H": 1.13,
+   "V": 0.5,
+   "label_en": "resuspension",
+   "label_es": "resuspensión",
+   "src": "T5.1.0a",
+   "tag": "enzima",
+   "liquid": null
+  },
+  {
+   "id": "aspersion",
+   "zone": "Z7",
+   "kind": "box",
+   "x": 34.0,
+   "y": 22.8,
+   "w": 2.6,
+   "h": 2.6,
+   "alto": 4.2,
+   "label_en": "spray dryer",
+   "label_es": "secador por aspersión",
+   "src": "T5.1.0a",
+   "tag": "enzima"
+  },
+  {
+   "id": "empaque_enz",
+   "zone": "Z7",
+   "kind": "box",
+   "x": 37.6,
+   "y": 23.0,
+   "w": 2.4,
+   "h": 1.6,
+   "alto": 2.2,
+   "label_en": "packing + freezer",
+   "label_es": "empaque y congelador",
+   "src": "S",
+   "tag": "enzima"
+  },
+  {
+   "id": "lab_enz",
+   "zone": "Z7",
+   "kind": "box",
+   "x": 31.0,
+   "y": 26.4,
+   "w": 4.0,
+   "h": 2.6,
+   "alto": 2.6,
+   "label_en": "QC bench",
+   "label_es": "mesón de control",
+   "src": "S",
+   "tag": "enzima"
+  },
+  {
+   "id": "genset",
+   "zone": "Z8",
+   "kind": "box",
+   "x": 43.0,
+   "y": 19.4,
+   "w": 4.4,
+   "h": 2.0,
+   "alto": 2.2,
+   "label_en": "diesel genset ~105 kWe (enclosed)",
+   "label_es": "grupo electrógeno diésel ~105 kWe (cabinado)",
+   "src": "INV#15",
+   "tag": "genset"
+  },
+  {
+   "id": "ats",
+   "zone": "Z8",
+   "kind": "box",
+   "x": 48.0,
+   "y": 19.6,
+   "w": 1.6,
+   "h": 0.8,
+   "alto": 2.0,
+   "label_en": "ATS + UPS",
+   "label_es": "transferencia + UPS",
+   "src": "5.12.4",
+   "tag": "ats"
+  },
+  {
+   "id": "chiller_bodega",
+   "zone": "Z8",
+   "kind": "box",
+   "x": 51.0,
+   "y": 19.4,
+   "w": 2.2,
+   "h": 1.4,
+   "alto": 1.6,
+   "label_en": "winery chiller",
+   "label_es": "chiller de bodegas",
+   "src": "T5.1.0a",
+   "tag": "chiller_bodega"
+  },
+  {
+   "id": "chiller_bodega_2",
+   "zone": "Z8",
+   "kind": "box",
+   "x": 53.4,
+   "y": 19.4,
+   "w": 2.2,
+   "h": 1.4,
+   "alto": 1.6,
+   "label_en": "winery chiller",
+   "label_es": "chiller de bodegas",
+   "src": "T5.1.0a",
+   "tag": "chiller_bodega_2"
+  },
+  {
+   "id": "agua",
+   "zone": "Z8",
+   "kind": "tank",
+   "cx": 45.2,
+   "cy": 25.8,
+   "D": 3.71,
+   "H": 3.71,
+   "V": 40,
+   "label_en": "process water 40 m³",
+   "label_es": "agua de proceso 40 m³",
+   "src": "S",
+   "tag": "agua",
+   "liquid": "water"
+  },
+  {
+   "id": "trat_agua",
+   "zone": "Z8",
+   "kind": "box",
+   "x": 48.6,
+   "y": 24.6,
+   "w": 2.2,
+   "h": 1.4,
+   "alto": 1.6,
+   "label_en": "water treatment",
+   "label_es": "tratamiento de agua",
+   "src": "S",
+   "tag": "trat_agua"
+  },
+  {
+   "id": "tablero",
+   "zone": "Z8",
+   "kind": "box",
+   "x": 51.6,
+   "y": 24.2,
+   "w": 3.4,
+   "h": 2.4,
+   "alto": 2.6,
+   "label_en": "MCC / electrical room",
+   "label_es": "cuarto eléctrico",
+   "src": "S",
+   "tag": "tablero"
+  },
+  {
+   "id": "vino_pal_0",
+   "zone": "Z9",
+   "kind": "pallet",
+   "x": 57.0,
+   "y": 19.4,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 2.6,
+   "label_en": "bottled wine pallets",
+   "label_es": "estibas de vino embotellado",
+   "src": "S",
+   "tag": "vino_pal"
+  },
+  {
+   "id": "vino_pal_1",
+   "zone": "Z9",
+   "kind": "pallet",
+   "x": 58.9,
+   "y": 19.4,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 2.6,
+   "label_en": "bottled wine pallets",
+   "label_es": "estibas de vino embotellado",
+   "src": "S",
+   "tag": "vino_pal"
+  },
+  {
+   "id": "vino_pal_2",
+   "zone": "Z9",
+   "kind": "pallet",
+   "x": 60.8,
+   "y": 19.4,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 2.6,
+   "label_en": "bottled wine pallets",
+   "label_es": "estibas de vino embotellado",
+   "src": "S",
+   "tag": "vino_pal"
+  },
+  {
+   "id": "vino_pal_3",
+   "zone": "Z9",
+   "kind": "pallet",
+   "x": 62.7,
+   "y": 19.4,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 2.6,
+   "label_en": "bottled wine pallets",
+   "label_es": "estibas de vino embotellado",
+   "src": "S",
+   "tag": "vino_pal"
+  },
+  {
+   "id": "vino_pal_4",
+   "zone": "Z9",
+   "kind": "pallet",
+   "x": 64.6,
+   "y": 19.4,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 2.6,
+   "label_en": "bottled wine pallets",
+   "label_es": "estibas de vino embotellado",
+   "src": "S",
+   "tag": "vino_pal"
+  },
+  {
+   "id": "vino_pal_5",
+   "zone": "Z9",
+   "kind": "pallet",
+   "x": 66.5,
+   "y": 19.4,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 2.6,
+   "label_en": "bottled wine pallets",
+   "label_es": "estibas de vino embotellado",
+   "src": "S",
+   "tag": "vino_pal"
+  },
+  {
+   "id": "vino_pal_6",
+   "zone": "Z9",
+   "kind": "pallet",
+   "x": 57.0,
+   "y": 21.099999999999998,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 2.6,
+   "label_en": "bottled wine pallets",
+   "label_es": "estibas de vino embotellado",
+   "src": "S",
+   "tag": "vino_pal"
+  },
+  {
+   "id": "vino_pal_7",
+   "zone": "Z9",
+   "kind": "pallet",
+   "x": 58.9,
+   "y": 21.099999999999998,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 2.6,
+   "label_en": "bottled wine pallets",
+   "label_es": "estibas de vino embotellado",
+   "src": "S",
+   "tag": "vino_pal"
+  },
+  {
+   "id": "vino_pal_8",
+   "zone": "Z9",
+   "kind": "pallet",
+   "x": 60.8,
+   "y": 21.099999999999998,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 2.6,
+   "label_en": "bottled wine pallets",
+   "label_es": "estibas de vino embotellado",
+   "src": "S",
+   "tag": "vino_pal"
+  },
+  {
+   "id": "vino_pal_9",
+   "zone": "Z9",
+   "kind": "pallet",
+   "x": 62.7,
+   "y": 21.099999999999998,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 2.6,
+   "label_en": "bottled wine pallets",
+   "label_es": "estibas de vino embotellado",
+   "src": "S",
+   "tag": "vino_pal"
+  },
+  {
+   "id": "vino_pal_10",
+   "zone": "Z9",
+   "kind": "pallet",
+   "x": 64.6,
+   "y": 21.099999999999998,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 2.6,
+   "label_en": "bottled wine pallets",
+   "label_es": "estibas de vino embotellado",
+   "src": "S",
+   "tag": "vino_pal"
+  },
+  {
+   "id": "vino_pal_11",
+   "zone": "Z9",
+   "kind": "pallet",
+   "x": 66.5,
+   "y": 21.099999999999998,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 2.6,
+   "label_en": "bottled wine pallets",
+   "label_es": "estibas de vino embotellado",
+   "src": "S",
+   "tag": "vino_pal"
+  },
+  {
+   "id": "vino_pal_12",
+   "zone": "Z9",
+   "kind": "pallet",
+   "x": 57.0,
+   "y": 22.799999999999997,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 2.6,
+   "label_en": "bottled wine pallets",
+   "label_es": "estibas de vino embotellado",
+   "src": "S",
+   "tag": "vino_pal"
+  },
+  {
+   "id": "vino_pal_13",
+   "zone": "Z9",
+   "kind": "pallet",
+   "x": 58.9,
+   "y": 22.799999999999997,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 2.6,
+   "label_en": "bottled wine pallets",
+   "label_es": "estibas de vino embotellado",
+   "src": "S",
+   "tag": "vino_pal"
+  },
+  {
+   "id": "vino_pal_14",
+   "zone": "Z9",
+   "kind": "pallet",
+   "x": 60.8,
+   "y": 22.799999999999997,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 2.6,
+   "label_en": "bottled wine pallets",
+   "label_es": "estibas de vino embotellado",
+   "src": "S",
+   "tag": "vino_pal"
+  },
+  {
+   "id": "vino_pal_15",
+   "zone": "Z9",
+   "kind": "pallet",
+   "x": 62.7,
+   "y": 22.799999999999997,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 2.6,
+   "label_en": "bottled wine pallets",
+   "label_es": "estibas de vino embotellado",
+   "src": "S",
+   "tag": "vino_pal"
+  },
+  {
+   "id": "vino_pal_16",
+   "zone": "Z9",
+   "kind": "pallet",
+   "x": 64.6,
+   "y": 22.799999999999997,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 2.6,
+   "label_en": "bottled wine pallets",
+   "label_es": "estibas de vino embotellado",
+   "src": "S",
+   "tag": "vino_pal"
+  },
+  {
+   "id": "vino_pal_17",
+   "zone": "Z9",
+   "kind": "pallet",
+   "x": 66.5,
+   "y": 22.799999999999997,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 2.6,
+   "label_en": "bottled wine pallets",
+   "label_es": "estibas de vino embotellado",
+   "src": "S",
+   "tag": "vino_pal"
+  },
+  {
+   "id": "vino_pal_18",
+   "zone": "Z9",
+   "kind": "pallet",
+   "x": 57.0,
+   "y": 24.5,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 2.6,
+   "label_en": "bottled wine pallets",
+   "label_es": "estibas de vino embotellado",
+   "src": "S",
+   "tag": "vino_pal"
+  },
+  {
+   "id": "vino_pal_19",
+   "zone": "Z9",
+   "kind": "pallet",
+   "x": 58.9,
+   "y": 24.5,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 2.6,
+   "label_en": "bottled wine pallets",
+   "label_es": "estibas de vino embotellado",
+   "src": "S",
+   "tag": "vino_pal"
+  },
+  {
+   "id": "vino_pal_20",
+   "zone": "Z9",
+   "kind": "pallet",
+   "x": 60.8,
+   "y": 24.5,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 2.6,
+   "label_en": "bottled wine pallets",
+   "label_es": "estibas de vino embotellado",
+   "src": "S",
+   "tag": "vino_pal"
+  },
+  {
+   "id": "vino_pal_21",
+   "zone": "Z9",
+   "kind": "pallet",
+   "x": 62.7,
+   "y": 24.5,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 2.6,
+   "label_en": "bottled wine pallets",
+   "label_es": "estibas de vino embotellado",
+   "src": "S",
+   "tag": "vino_pal"
+  },
+  {
+   "id": "vino_pal_22",
+   "zone": "Z9",
+   "kind": "pallet",
+   "x": 64.6,
+   "y": 24.5,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 2.6,
+   "label_en": "bottled wine pallets",
+   "label_es": "estibas de vino embotellado",
+   "src": "S",
+   "tag": "vino_pal"
+  },
+  {
+   "id": "vino_pal_23",
+   "zone": "Z9",
+   "kind": "pallet",
+   "x": 66.5,
+   "y": 24.5,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 2.6,
+   "label_en": "bottled wine pallets",
+   "label_es": "estibas de vino embotellado",
+   "src": "S",
+   "tag": "vino_pal"
+  },
+  {
+   "id": "vino_pal_24",
+   "zone": "Z9",
+   "kind": "pallet",
+   "x": 57.0,
+   "y": 26.2,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 2.6,
+   "label_en": "bottled wine pallets",
+   "label_es": "estibas de vino embotellado",
+   "src": "S",
+   "tag": "vino_pal"
+  },
+  {
+   "id": "vino_pal_25",
+   "zone": "Z9",
+   "kind": "pallet",
+   "x": 58.9,
+   "y": 26.2,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 2.6,
+   "label_en": "bottled wine pallets",
+   "label_es": "estibas de vino embotellado",
+   "src": "S",
+   "tag": "vino_pal"
+  },
+  {
+   "id": "vino_pal_26",
+   "zone": "Z9",
+   "kind": "pallet",
+   "x": 60.8,
+   "y": 26.2,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 2.6,
+   "label_en": "bottled wine pallets",
+   "label_es": "estibas de vino embotellado",
+   "src": "S",
+   "tag": "vino_pal"
+  },
+  {
+   "id": "vino_pal_27",
+   "zone": "Z9",
+   "kind": "pallet",
+   "x": 62.7,
+   "y": 26.2,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 2.6,
+   "label_en": "bottled wine pallets",
+   "label_es": "estibas de vino embotellado",
+   "src": "S",
+   "tag": "vino_pal"
+  },
+  {
+   "id": "vino_pal_28",
+   "zone": "Z9",
+   "kind": "pallet",
+   "x": 64.6,
+   "y": 26.2,
+   "w": 1.2,
+   "h": 1.0,
+   "alto": 2.6,
+   "label_en": "bottled wine pallets",
+   "label_es": "estibas de vino embotellado",
+   "src": "S",
+   "tag": "vino_pal"
+  },
+  {
+   "id": "frio_enzima",
+   "zone": "Z9",
+   "kind": "box",
+   "x": 69.6,
+   "y": 19.4,
+   "w": 3.0,
+   "h": 2.4,
+   "alto": 2.6,
+   "label_en": "cold store (bromelain)",
+   "label_es": "cuarto frío (bromelaína)",
+   "src": "S",
+   "tag": "frio_enzima"
+  },
+  {
+   "id": "montacargas",
+   "zone": "Z9",
+   "kind": "box",
+   "x": 69.8,
+   "y": 23.0,
+   "w": 2.4,
+   "h": 1.2,
+   "alto": 2.0,
+   "label_en": "forklift",
+   "label_es": "montacargas",
+   "src": "S",
+   "tag": "montacargas"
+  },
+  {
+   "id": "hilera_0",
+   "zone": "Z10",
+   "kind": "pile",
+   "x": 1.2,
+   "y": 37.6,
+   "w": 11.4,
+   "h": 1.4,
+   "alto": 1.2,
+   "label_en": "windrow",
+   "label_es": "hilera",
+   "src": "S",
+   "tag": "compost"
+  },
+  {
+   "id": "hilera_1",
+   "zone": "Z10",
+   "kind": "pile",
+   "x": 1.2,
+   "y": 40.2,
+   "w": 11.4,
+   "h": 1.4,
+   "alto": 1.2,
+   "label_en": "windrow",
+   "label_es": "hilera",
+   "src": "S",
+   "tag": "compost"
+  },
+  {
+   "id": "hilera_2",
+   "zone": "Z10",
+   "kind": "pile",
+   "x": 1.2,
+   "y": 42.800000000000004,
+   "w": 11.4,
+   "h": 1.4,
+   "alto": 1.2,
+   "label_en": "windrow",
+   "label_es": "hilera",
+   "src": "S",
+   "tag": "compost"
+  },
+  {
+   "id": "edif_0",
+   "zone": "Z11",
+   "kind": "room",
+   "x": 15.0,
+   "y": 37.0,
+   "w": 4.3,
+   "h": 6.0,
+   "alto": 3.0,
+   "label_en": "offices",
+   "label_es": "oficinas",
+   "src": "S",
+   "tag": "edif_0"
+  },
+  {
+   "id": "edif_1",
+   "zone": "Z11",
+   "kind": "room",
+   "x": 19.7,
+   "y": 37.0,
+   "w": 4.3,
+   "h": 6.0,
+   "alto": 3.0,
+   "label_en": "laboratory",
+   "label_es": "laboratorio",
+   "src": "S",
+   "tag": "edif_1"
+  },
+  {
+   "id": "edif_2",
+   "zone": "Z11",
+   "kind": "room",
+   "x": 24.4,
+   "y": 37.0,
+   "w": 4.3,
+   "h": 6.0,
+   "alto": 3.0,
+   "label_en": "lockers, toilets",
+   "label_es": "vestidores y baños",
+   "src": "S",
+   "tag": "edif_2"
+  },
+  {
+   "id": "edif_3",
+   "zone": "Z11",
+   "kind": "room",
+   "x": 29.1,
+   "y": 37.0,
+   "w": 4.3,
+   "h": 6.0,
+   "alto": 3.0,
+   "label_en": "dining",
+   "label_es": "comedor",
+   "src": "S",
+   "tag": "edif_3"
+  },
+  {
+   "id": "bascula_camion",
+   "zone": "Z12",
+   "kind": "box",
+   "x": 35.4,
+   "y": 36.6,
+   "w": 13.0,
+   "h": 3.0,
+   "alto": 0.3,
+   "label_en": "truck scale 30 t",
+   "label_es": "báscula camionera 30 t",
+   "src": "S",
+   "tag": "bascula_camion"
+  },
+  {
+   "id": "parqueo_0",
+   "zone": "Z12",
+   "kind": "stall",
+   "x": 36.0,
+   "y": 41.0,
+   "w": 2.0,
+   "h": 4.0,
+   "alto": 0.05,
+   "label_en": "parking",
+   "label_es": "parqueo",
+   "src": "S",
+   "tag": "parqueo_0"
+  },
+  {
+   "id": "parqueo_1",
+   "zone": "Z12",
+   "kind": "stall",
+   "x": 38.4,
+   "y": 41.0,
+   "w": 2.0,
+   "h": 4.0,
+   "alto": 0.05,
+   "label_en": "parking",
+   "label_es": "parqueo",
+   "src": "S",
+   "tag": "parqueo_1"
+  },
+  {
+   "id": "parqueo_2",
+   "zone": "Z12",
+   "kind": "stall",
+   "x": 40.8,
+   "y": 41.0,
+   "w": 2.0,
+   "h": 4.0,
+   "alto": 0.05,
+   "label_en": "parking",
+   "label_es": "parqueo",
+   "src": "S",
+   "tag": "parqueo_2"
+  },
+  {
+   "id": "parqueo_3",
+   "zone": "Z12",
+   "kind": "stall",
+   "x": 43.2,
+   "y": 41.0,
+   "w": 2.0,
+   "h": 4.0,
+   "alto": 0.05,
+   "label_en": "parking",
+   "label_es": "parqueo",
+   "src": "S",
+   "tag": "parqueo_3"
+  },
+  {
+   "id": "parqueo_4",
+   "zone": "Z12",
+   "kind": "stall",
+   "x": 45.6,
+   "y": 41.0,
+   "w": 2.0,
+   "h": 4.0,
+   "alto": 0.05,
+   "label_en": "parking",
+   "label_es": "parqueo",
+   "src": "S",
+   "tag": "parqueo_4"
+  },
+  {
+   "id": "glp",
+   "zone": "Z13",
+   "kind": "tank",
+   "cx": 53.0,
+   "cy": 40.0,
+   "D": 1.1,
+   "H": 2.3,
+   "V": 2.0,
+   "label_en": "LPG 2 m³",
+   "label_es": "GLP 2 m³",
+   "src": "S",
+   "tag": "glp",
+   "liquid": "lpg"
+  },
+  {
+   "id": "homog",
+   "zone": "Z14",
+   "kind": "tank",
+   "cx": 58.6,
+   "cy": 36.6,
+   "D": 3.17,
+   "H": 2.54,
+   "V": 20,
+   "label_en": "equalization 20 m³",
+   "label_es": "homogenización 20 m³",
+   "src": "S",
+   "tag": "homog",
+   "liquid": "water"
+  },
+  {
+   "id": "electrocoag",
+   "zone": "Z14",
+   "kind": "box",
+   "x": 61.6,
+   "y": 35.4,
+   "w": 2.6,
+   "h": 1.6,
+   "alto": 2.0,
+   "label_en": "electrocoagulation",
+   "label_es": "electrocoagulación",
+   "src": "S",
+   "tag": "electrocoag"
+  },
+  {
+   "id": "humedal",
+   "zone": "Z14",
+   "kind": "wetland",
+   "x": 57.0,
+   "y": 39.0,
+   "w": 16.0,
+   "h": 6.6,
+   "alto": 0.4,
+   "label_en": "constructed wetland",
+   "label_es": "humedal construido",
+   "src": "S",
+   "tag": "humedal"
+  }
+ ],
+ "flows": [
+  {
+   "key": "fruit",
+   "pts": [
+    [
+     -3,
+     16
+    ],
+    [
+     4,
+     16
+    ],
+    [
+     4,
+     14.2
+    ]
+   ],
+   "label_en": "fruit",
+   "label_es": "fruta",
+   "at": 0.35,
+   "dash": false
+  },
+  {
+   "key": "fruit",
+   "pts": [
+    [
+     11.6,
+     3.2
+    ],
+    [
+     13.0,
+     3.2
+    ]
+   ],
+   "label_en": "",
+   "label_es": "",
+   "at": 0.5,
+   "dash": false
+  },
+  {
+   "key": "pulp",
+   "pts": [
+    [
+     33.4,
+     3.3
+    ],
+    [
+     34.6,
+     3.3
+    ]
+   ],
+   "label_en": "",
+   "label_es": "",
+   "at": 0.5,
+   "dash": false
+  },
+  {
+   "key": "pulp",
+   "pts": [
+    [
+     31.0,
+     8.0
+    ],
+    [
+     31.0,
+     9.2
+    ]
+   ],
+   "label_en": "",
+   "label_es": "",
+   "at": 0.5,
+   "dash": false
+  },
+  {
+   "key": "pulp",
+   "pts": [
+    [
+     32.2,
+     10.6
+    ],
+    [
+     35.4,
+     10.6
+    ]
+   ],
+   "label_en": "must",
+   "label_es": "mosto",
+   "at": 0.5,
+   "dash": false
+  },
+  {
+   "key": "wine",
+   "pts": [
+    [
+     41.6,
+     9.6
+    ],
+    [
+     43.8,
+     11.2
+    ]
+   ],
+   "label_en": "",
+   "label_es": "",
+   "at": 0.5,
+   "dash": false
+  },
+  {
+   "key": "wine",
+   "pts": [
+    [
+     41.2,
+     6.4
+    ],
+    [
+     41.2,
+     12.8
+    ],
+    [
+     56.2,
+     12.8
+    ],
+    [
+     59.0,
+     12.8
+    ]
+   ],
+   "label_en": "wine to vinegar",
+   "label_es": "vino a vinagre",
+   "at": 0.6,
+   "dash": false
+  },
+  {
+   "key": "wine",
+   "pts": [
+    [
+     53.2,
+     12.6
+    ],
+    [
+     53.2,
+     15.4
+    ],
+    [
+     58.2,
+     15.4
+    ],
+    [
+     58.2,
+     18.8
+    ]
+   ],
+   "label_en": "cased wine",
+   "label_es": "vino en cajas",
+   "at": 0.5,
+   "dash": false
+  },
+  {
+   "key": "peel",
+   "pts": [
+    [
+     24.6,
+     7.7
+    ],
+    [
+     25.6,
+     7.7
+    ],
+    [
+     25.6,
+     16.6
+    ],
+    [
+     31.8,
+     16.6
+    ],
+    [
+     31.8,
+     19.4
+    ]
+   ],
+   "label_en": "peel juice",
+   "label_es": "jugo de cáscara",
+   "at": 0.45,
+   "dash": false
+  },
+  {
+   "key": "peel",
+   "pts": [
+    [
+     40.2,
+     20.2
+    ],
+    [
+     41.6,
+     20.2
+    ],
+    [
+     41.6,
+     16.2
+    ],
+    [
+     58.2,
+     16.2
+    ],
+    [
+     58.2,
+     5.4
+    ]
+   ],
+   "label_en": "juice after enzyme",
+   "label_es": "jugo sin enzima",
+   "at": 0.62,
+   "dash": false
+  },
+  {
+   "key": "vinegar",
+   "pts": [
+    [
+     72.0,
+     10.4
+    ],
+    [
+     73.4,
+     10.4
+    ],
+    [
+     73.4,
+     15.0
+    ],
+    [
+     75.5,
+     15.0
+    ]
+   ],
+   "label_en": "bulk vinegar",
+   "label_es": "vinagre a granel",
+   "at": 0.4,
+   "dash": false
+  },
+  {
+   "key": "cake",
+   "pts": [
+    [
+     30.4,
+     3.8
+    ],
+    [
+     30.4,
+     5.2
+    ],
+    [
+     27.0,
+     5.2
+    ],
+    [
+     27.0,
+     16.9
+    ],
+    [
+     17.0,
+     16.9
+    ],
+    [
+     17.0,
+     19.8
+    ]
+   ],
+   "label_en": "press cake",
+   "label_es": "torta de prensa",
+   "at": 0.7,
+   "dash": false
+  },
+  {
+   "key": "flour",
+   "pts": [
+    [
+     28.6,
+     25.0
+    ],
+    [
+     29.6,
+     25.0
+    ],
+    [
+     29.6,
+     31.0
+    ],
+    [
+     62.0,
+     31.0
+    ],
+    [
+     62.0,
+     29.8
+    ]
+   ],
+   "label_en": "flour",
+   "label_es": "harina",
+   "at": 0.25,
+   "dash": false
+  },
+  {
+   "key": "crown",
+   "pts": [
+    [
+     7.2,
+     2.4
+    ],
+    [
+     7.2,
+     9.0
+    ],
+    [
+     9.6,
+     9.0
+    ],
+    [
+     9.6,
+     17.0
+    ],
+    [
+     4.0,
+     17.0
+    ],
+    [
+     4.0,
+     19.2
+    ]
+   ],
+   "label_en": "crown",
+   "label_es": "corona",
+   "at": 0.8,
+   "dash": false
+  },
+  {
+   "key": "enzyme",
+   "pts": [
+    [
+     40.0,
+     23.8
+    ],
+    [
+     41.0,
+     23.8
+    ],
+    [
+     41.0,
+     32.4
+    ],
+    [
+     71.0,
+     32.4
+    ],
+    [
+     71.0,
+     22.0
+    ]
+   ],
+   "label_en": "bromelain",
+   "label_es": "bromelaína",
+   "at": 0.8,
+   "dash": false
+  },
+  {
+   "key": "heat",
+   "pts": [
+    [
+     10.4,
+     21.0
+    ],
+    [
+     13.0,
+     21.0
+    ]
+   ],
+   "label_en": "heat",
+   "label_es": "calor",
+   "at": 0.5,
+   "dash": true
+  },
+  {
+   "key": "waste",
+   "pts": [
+    [
+     19.0,
+     8.2
+    ],
+    [
+     19.0,
+     15.6
+    ],
+    [
+     0.6,
+     15.6
+    ],
+    [
+     0.6,
+     33.0
+    ],
+    [
+     6.0,
+     33.0
+    ],
+    [
+     6.0,
+     37.2
+    ]
+   ],
+   "label_en": "core, rejects",
+   "label_es": "corazón, rechazo",
+   "at": 0.85,
+   "dash": true
+  },
+  {
+   "key": "water",
+   "pts": [
+    [
+     33.0,
+     13.6
+    ],
+    [
+     33.0,
+     14.6
+    ],
+    [
+     73.0,
+     14.6
+    ],
+    [
+     73.0,
+     33.6
+    ],
+    [
+     66.0,
+     33.6
+    ],
+    [
+     66.0,
+     35.8
+    ]
+   ],
+   "label_en": "wastewater",
+   "label_es": "aguas residuales",
+   "at": 0.55,
+   "dash": true
+  },
+  {
+   "key": "dispatch",
+   "pts": [
+    [
+     73.6,
+     24.0
+    ],
+    [
+     76.0,
+     24.0
+    ]
+   ],
+   "label_en": "dispatch",
+   "label_es": "despacho",
+   "at": 0.4,
+   "dash": false
+  }
+ ]
+}

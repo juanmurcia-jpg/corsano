@@ -2012,7 +2012,7 @@ Each year the base case receives 5,629 t of fruit and no leaves, presses 1,704.9
 | 12        | 471.2         | 138.4         | 135.0            |
 | **Year**  | **5,629**     | **1,653.8**   | **3,000**        |
 
-The dynamic and hourly checks of this schedule (thermal stability of the fermenters and the acetifier, aeration cuts, peak-May dispatch under the 95 kW genset cap) are reported in Section 5.12.4. Figure 5.2.0a gives the block flow diagram with the annual mass and energy balance, and Figure 5.2.0b the monthly reception and production. ⟦PENDING: plant layout of the base case: the conceptual layout was drawn by hand for an earlier design from approximate footprints and has not been redrawn for the base-case equipment; a site layout needs the footprint and site data of the detailed engineering (WP8)⟧
+The dynamic and hourly checks of this schedule (thermal stability of the fermenters and the acetifier, aeration cuts, peak-May dispatch under the 95 kW genset cap) are reported in Section 5.12.4. Figure 5.2.0a gives the block flow diagram with the annual mass and energy balance, and Figure 5.2.0b the monthly reception and production.
 
 <img src="../figs/en/fig_v15_13_base_flows.png" style="width:6.25in;height:3.26618in" />
 
@@ -2021,6 +2021,12 @@ The dynamic and hourly checks of this schedule (thermal stability of the ferment
 <img src="../figs/en/fig_v15_14_base_schedule.png" style="width:6.25in;height:2.56757in" />
 
 *Figure 5.2.0b. Primary base case: monthly fruit reception and wine and vinegar production (annual schedule of the MILP, Table 5.2.0).*
+
+Figure 5.2.0c gives the conceptual plant layout of the base case, drawn to scale from the equipment of Table 5.1.0a on a 74 × 46 m site (3,404 m², of which 2,812 m² in 14 zones between two internal truck roads). Wet material moves west to east without crossings (fruit reception, wet processing hall, wine cellar and bottling, peel juice and vinegar); the peel juice passes the cold bromelain module before its fermenters; the crown boiler sits next to the peel-cake dryer, its largest heat user; and the acetifier, the cellar chillers and the genset with its UPS are close together, so that aeration and cooling ride through a power cut. Storage follows the tank-size rule of the model: wine 1×100 m³ and vinegar 2×160 m³. Reception holds one peak day (20.5 t/day) in crates and the finished-goods store one month of output. The equipment footprints, separations, stores, roads, offices and parking are assumptions \[S\]; the constructed wetland (about 106 m²) still has to be sized with measured COD, the LPG separation (at least 7.6 m under NFPA 58 \[S\]) checked against Colombian rules and the supplier, and the orientation set from the prevailing wind, so a site plan still needs the site and footprint data of the detailed engineering (WP8). It replaces, for the base case, the hand-drawn layout of the earlier design (Figure 5.5).
+
+<img src="../figs/en/fig_v15_17_base_layout.png" style="width:6.25in;height:7.24864in" />
+
+*Figure 5.2.0c. Primary base case: conceptual plant layout (plan view, to scale). Numbers identify the equipment listed below the plan; grey numbers and \[S\] mark assumed items or footprints.*
 
 *Comparison scenario: earlier design. The rest of this section documents the earlier superstructure, which still converted leaf juice into vinegar with panela and bought about a fifth of the fruit (in its original evaluation 1,276 t/year of fruit, 3,746 t/year of leaves, an NPV of 5,273 MM COP and an MIRR of 13.4 %). Re-evaluated with the current model (endogenous storage and the exact statutory excise), that design is variant R1 of Table 5.12.2, with 1,255 t/year of fruit, 4,026 t/year of leaves and an NPV of +5,545.0 MM COP; it is no longer a candidate because pineapple-leaf vinegar has no market (Section 5.12.2). Its figures are kept for comparison and for the structural lessons on the pulp, peel and wine lines; they do not describe the primary base case.*
 
@@ -3495,7 +3501,7 @@ A single unified three-phase engineering and validation roadmap bridges the curr
 
 - **Fruit price and supply.** All fruit is priced at 400 COP/kg, a reject-fruit price, although the plant buys 92 % of the harvest; buying that share needs purchase agreements whose price is not yet known; the NPV is zero at 565 COP/kg, against regional production costs of 548 to 1,084 COP/kg (UPRA, 2023).
 
-- **Base-case analyses not yet run.** Several analyses exist only for the comparison or exploratory designs and are marked in Sections 5.1–5.11: balance and layout figures, the scale sweep, the demand map, the margin–GWP front, the life-cycle inventory, the hot spots by section, the value retained in the territory and the SuperPro verification.
+- **Base-case checks still open.** Two results are still marked in Chapter 5: the SuperPro verification of the base case and the intermediate optimal points of the margin–GWP front (H3), which with the corrected baseline are only bounded. The plant layout of Figure 5.2.0c is conceptual: footprints, separations and site data are assumptions until the detailed engineering (WP8).
 
 ### 6.7 Future Work
 
