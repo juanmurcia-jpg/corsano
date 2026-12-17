@@ -120,8 +120,10 @@ def derivadas(d):
 EN_LA_TESIS = [
     ("6 161", "6,161 MM COP"),
     ("84 MM COP", "at most 84 MM COP"),
-    ("241 132", "241,132 and 652,124"),
-    ("652 124", "652,124 COP/t"),
+    ("68 945", "68,945–227,158"),
+    ("227 158", "68,945–227,158 COP/t"),
+    ("673 539", "673,539 COP/t"),
+    ("421 170", "421,170 COP/t"),
     ("23,56 %", "23.56"),
 ]
 
@@ -154,7 +156,7 @@ def main() -> int:
 
     pendientes = len(re.findall("⟦PENDING", tesis))
     citas = len(re.findall(r"cited by (Ebrahimi|Iakovchenko|Murcia Palacios|Quesada Salas)", tesis))
-    for etiqueta, n, texto in [("Marcas PENDING en la tesis", pendientes, f"{pendientes} marcas"),
+    for etiqueta, n, texto in [("Marcas PENDING en la tesis", pendientes, f"{pendientes} marca{'' if pendientes == 1 else 's'}"),
                                 ("Citas secundarias", citas, f"{citas} citas secundarias")]:
         revisar(f"{etiqueta} ({n})", texto)
 

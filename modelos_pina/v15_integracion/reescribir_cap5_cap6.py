@@ -388,7 +388,53 @@ def rewrite_chapters_5_6(doc, ins, db):
                    if all(k["rows"][x]["free"].get("design") == k["rows"][x]["fixed"].get("design")
                           for x in k["rows"] if k["rows"][x]["free"].get("feasible")) else ""))
 
+    _UNIT_EN = {"Extractora hojas": "a leaf extractor", "Módulo corazón": "a core bromelain module",
+                "Bodega etanol": "an ethanol fermentation cellar", "Destilación": "a distillation column",
+                "Secador bagazo": "a bagasse dryer", "Gasificador CHP": "a gasifier CHP unit",
+                "Caldera de corona": "a crown boiler"}
+
+    def _h3w_txt(c):
+        """Frente de H3 con puntos soportados (suma ponderada margen − precio·GWP neto)."""
+        f1 = c["first"]
+        fr = c["front"]
+        mid = [r for r in fr if 0 < r["frac"] < 1]
+        mm_p = fr[0].get("prices_COP_t", [])
+        gaps = [r["gap_pct"] for r in fr if r["frac"] < 1]
+        segs = c["segs"]
+        return (f"The margin–net GWP front was re-optimized with that baseline, capping the fruit credit at the "
+                f"{_f(c['cap_t'])} t of reject fruit (Table 5.9.0a, Figure 5.9.0). The net GWP runs from "
+                f"{_s(c['g0'], 0)} t CO₂e/year at the economic optimum to {_s(c['gmin'], 0)} t at the minimum-GWP "
+                f"design, which buys only reject fruit and all the leaves and has NPV "
+                f"{_s(fr[-1]['NPV_MM'], 0)} MM COP. The epsilon solves between the two ends did not close (gaps of "
+                + "–".join(f"{g:.1f}" for g in sorted(c["eps_old_gaps"])[::max(1, len(c["eps_old_gaps"]) - 1)])
+                + " %), so the intermediate points were computed instead by maximizing the margin minus a carbon "
+                f"price times the net GWP, at {len(c['prices'])} prices from {_f(min(c['prices']), 0)} to "
+                f"{_f(max(c['prices']), 0)} COP/t CO₂e. Each such solution is a supported point of the front, and the "
+                f"price is the slope of the front there. Every solve closed with a gap of {max(gaps):.2f} % or less. "
+                + (f"Up to {_f(max(mm_p), 0)} COP/t the economic optimum does not move. " if mm_p else "")
+                + f"The front has {len(mid)} supported intermediate point{'s' if len(mid) != 1 else ''}: "
+                + "; ".join(f"{_s(r['gwp_net_t'], 0)} t CO₂e/year at {', '.join(_f(x, 0) for x in r['prices_COP_t'])}"
+                            f" COP/t (NPV {_s(r['NPV_MM'], 0)} MM COP, {_f(r['leaves_t'], 0)} t of leaves)" for r in mid)
+                + ". Points between supported points cannot be found by a carbon price; the segments between them "
+                "are bounds on the front, not designs. "
+                + (f"A solve at the slope of the first segment ({_f(c['nise_first'], 0)} COP/t) returns one of its "
+                   "ends, so no other supported point lies on it. " if c.get("nise_first") else "")
+                + f"The first segment abates {_f(f1['abated_cap_t'], 0)} t CO₂e/year by adding "
+                + " and ".join(f"{_UNIT_EN.get(k, k)} ({v[1].replace('agua', 'water')})"
+                               for k, v in mid[0].get("design_changes", {}).items())
+                + f", at an incumbent cost of {_f(f1['mac_margin_COP_t'], 0)} COP/t; with the dual bounds its cost is "
+                f"between {_f(f1['mac_lo_COP_t'], 0)} and {_f(f1['mac_hi_COP_t'], 0)} COP/t on the annual margin, "
+                + ("below" if f1["mac_hi_COP_t"] < 250000 else "not resolved against")
+                + " the 250,000 COP/t threshold (adopted as an assumption because no official source was found for "
+                f"it). On the NPV of the TEA the same segment costs {_f(c['npv_first'], 0)} COP/t, because the "
+                f"NPV is after income tax and working capital, which the MILP margin leaves out: the extra revenue "
+                f"of the segment is taxed, while its equipment is paid up front. "
+                + (f"The next segment, to {_s(mid[1]['gwp_net_t'] if len(mid) > 1 else fr[-1]['gwp_net_t'], 0)} t, "
+                   f"costs {_f(segs[1]['mac_margin_COP_t'], 0)} COP/t on the margin. " if len(segs) > 1 else ""))
+
     def _h3c_txt(c):
+        if c.get("method") == "weighted_sum":
+            return _h3w_txt(c)
         f1 = c["first"]
         eg = c["eps_gaps"]
         res = (f"Its bounds place the first segment between {_f(f1['mac_lo_COP_t'], 0)} and "
@@ -966,23 +1012,32 @@ def rewrite_chapters_5_6(doc, ins, db):
         _c = _h3["corr"]
         _sb = {sg["to"]: sg for sg in _c["segs"]}
         _lab = lambda f: "Maximum margin" if f <= 0 else ("Minimum GWP" if f >= 1 else f"ε = {f*100:.0f} %")
+        if _c.get("method") == "weighted_sum":
+            _lab = lambda f: ("Maximum margin" if f <= 0 else ("Minimum GWP" if f >= 1 else
+                              "Price " + ", ".join(f"{x/1000:,.0f}k" for x in next(
+                                  r for r in _c["front"] if r["frac"] == f)["prices_COP_t"]) + " COP/t"))
         _rows = []
         for r in _c["front"]:
             sg = _sb.get(r["frac"])
-            _rows.append([_lab(r["frac"]), _s(r["gwp_net_t"], 0), _f(r["ledger_margin_MM"]),
+            _rows.append([(f"{len(_rows) + 1}. " if _c.get("method") == "weighted_sum" else "") + _lab(r["frac"]), _s(r["gwp_net_t"], 0), _f(r["ledger_margin_MM"]),
                           (_f(r["dual_MM"]) if r["frac"] < 1 else "—"), f"{r['gap_pct']:.2f} %",
                           _s(r["NPV_MM"], 0), _f(r["fruit_t"], 0), _f(r["leaves_t"], 0),
                           (f"{_f(sg['mac_lo_COP_t'], 0)}–{_f(sg['mac_hi_COP_t'], 0)}" if sg else "—")])
         ins.insert_table(a, "Table 5.9.0a. H3 on the primary base case: margin–net GWP front re-optimized with the "
                          "corrected baseline (fruit credit capped at the reject fruit). The last column bounds the "
-                         "marginal abatement cost of the segment that ends at each point.",
+                         "marginal abatement cost of the segment that ends at each point."
+                         + (" Intermediate points maximize the margin minus a carbon price times the net GWP; their "
+                            "dual bound is the bound on the margin at their net GWP (dual bound of the solve plus "
+                            "price × net GWP)." if _c.get("method") == "weighted_sum" else ""),
                          ["Point", "Net GWP (t CO₂e/yr)", "Margin (MM/yr)", "Dual bound (MM/yr)", "MIP gap",
                           "NPV (MM)", "Fruit (t/yr)", "Leaves (t/yr)", "Segment cost (COP/t)"],
                          _rows, right_align_cols=[1, 2, 3, 4, 5, 6, 7, 8])
         ins.insert_figure(a, "fig_v15_15_h3_front.png",
                           "Figure 5.9.0. H3 on the primary base case: margin–net GWP front with the corrected "
                           "baseline; vertical bars run from the incumbent margin to the dual bound of each "
-                          "epsilon solve.", width_in=6.0)
+                          + ("solve; (a) the whole front, numbered as the rows of Table 5.9.0a; (b) the first "
+                             "segment against a slope of 250,000 COP/t." if _c.get("method") ==
+                             "weighted_sum" else "epsilon solve."), width_in=6.5)
     _h4 = HY["h4"]
     ins.insert_p(
         a,
@@ -1382,10 +1437,14 @@ def rewrite_chapters_5_6(doc, ins, db):
                                      + (f"; the NPV is zero at {_f(ttr['fruit']['zero_NPV_threshold'], 0)} COP/kg, "
                                         "against regional production costs of 548 to 1,084 COP/kg (UPRA, 2023)."
                                         if ttr else ".")),
-        ("Base-case checks still open. ", "Two results are still marked in Chapter 5: the SuperPro "
+        ("Base-case checks still open. ", ("One result is still marked in Chapter 5: the SuperPro "
+                                           "verification of the base case. The intermediate points of the H3 front "
+                                           "are supported points only; the front between them is bounded, not "
+                                           "located. " if (_h3.get("corr") or {}).get("method") == "weighted_sum" else
+                                           "Two results are still marked in Chapter 5: the SuperPro "
                                           "verification of the base case and the intermediate optimal points of "
                                           "the margin–GWP front (H3), which with the corrected baseline are only "
-                                          "bounded. The plant layout of Figure 5.2.0c is conceptual: footprints, "
+                                          "bounded. ") + "The plant layout of Figure 5.2.0c is conceptual: footprints, "
                                           "separations and site data are assumptions until the detailed "
                                           "engineering (WP8)."),
     ):

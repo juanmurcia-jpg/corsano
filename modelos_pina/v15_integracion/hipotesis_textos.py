@@ -157,7 +157,18 @@ def build(db):
                            g0=fr_c[0]["gwp_net_t"], gmin=fr_c[-1]["gwp_net_t"], cap_t=WH["credit_fruit_cap_t"],
                            eps_gaps=[r["gap_pct"] for r in fr_c if 0 < r["frac"] < 1],
                            dropped=WH.get("dropped_eps", []), loose=WH.get("loose_eps", []),
-                           max_gap=WH.get("max_gap_kept_pct"))
+                           max_gap=WH.get("max_gap_kept_pct"), method=WH.get("method", "epsilon"),
+                           prices=WH.get("prices_COP_t", []),
+                           eps_old_gaps=[r["gap_pct"] for r in WH.get("eps_superseded", []) if r.get("feasible")],
+                           npv_first=segs_c[0].get("mac_npv_COP_t"), nise_first=WH.get("nise_first_COP_t"))
+                # La NPV de cada punto se calcula después con la TEA (Sección 3.12.3); si el primer tramo cumple el
+                # umbral sobre el margen pero no sobre la NPV, el veredicto lo dice en vez de elegir una de las dos.
+                f1c = segs_c[0]
+                if (h3c["verdict"] == "Supported" and h3c["npv_first"] is not None
+                        and h3c["npv_first"] > CO2_THRESHOLD):
+                    h3c["verdict"] = (f"Supported on the annual margin the front is built on (first segment "
+                                      f"{f1c['mac_lo_COP_t']:,.0f}–{f1c['mac_hi_COP_t']:,.0f} COP/t), not on the NPV "
+                                      f"of the TEA ({h3c['npv_first']:,.0f} COP/t)")
                 v = h3c["verdict"]
         decomp = H3["decomp_sensitivity"]
         g0_corr = gmin_corr = None
