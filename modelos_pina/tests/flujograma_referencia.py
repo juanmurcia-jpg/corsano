@@ -29,6 +29,7 @@ def _unidad(u):
     return dict(electricidad_kwh_lote=u.electricity_kwh_batch, calor_gj_lote=u.heating_gj_batch,
                 frio_gj_lote=u.cooling_gj_batch, biomasa_gj_lote=u.biomass_heat_supplied_gj_batch,
                 agua_cip_kg_lote=u.water_cip_kg_batch, utilizacion=u.size_utilization,
+                duracion_dinamica_h=getattr(u.dynamic_result, "duration_h", None),
                 ciclo_h=u.cycle_duration_h, operaciones=[[o.name, o.op_type, o.duration_h, o.power_kw,
                                                           o.cooling_kw, o.heating_kw] for o in u.operations],
                 salidas={k: _corriente(s) for k, s in u.outlets.items()})
@@ -37,10 +38,10 @@ def _unidad(u):
 def construir():
     from biopro_sim.termo import build_pineapple_registry
     from biopro_sim.corrientes import Stream, Reaction
-    from biopro_sim.units.mechanical import WashingSplitter, Grinder, BeltFilterPress
-    from biopro_sim.units.reactors import BlendingTank, BatchFermentor, SubmergedAcetifier, FillingLine
-    from biopro_sim.units.separation import DiskStackCentrifuge, Microfiltration, DeadEndFilter
-    from biopro_sim.units.thermal_ptar import BeltDryer, CrownScrewPress, BiomassBoiler
+    from biopro_sim.unidades.mecanicas import WashingSplitter, Grinder, BeltFilterPress
+    from biopro_sim.unidades.reactores import BlendingTank, BatchFermentor, SubmergedAcetifier, FillingLine
+    from biopro_sim.unidades.separacion import DiskStackCentrifuge, Microfiltration, Ultrafiltration, DeadEndFilter
+    from biopro_sim.unidades.termicas import BeltDryer, CrownScrewPress, BiomassBoiler
 
     reg = build_pineapple_registry()
     out = {"componentes": {n: [reg.get(n).phase, reg.get(n).mw, reg.get(n).density_kg_m3, reg.get(n).cp_kj_kg_k,
@@ -90,6 +91,17 @@ def construir():
     ac = SubmergedAcetifier("P-301", "Acetificador", "300", vessel_volume_m3=10.0)
     vin, gas, aire = ac.run(vino_base, acet, "S-302", "Vinagre", "S-303", "Gases")
 
+    ac_d = SubmergedAcetifier("P-302", "Acetificador (dinámico)", "300", vessel_volume_m3=10.0, model_mode="dynamic")
+    vin_d, gas_d, aire_d = ac_d.run(vino_base.copy("S-304", "Vino base"), acet, "S-305", "Vinagre", "S-306", "Gases")
+    mf_d = Microfiltration("P-107", "Microfiltración (dinámica)", "200", area_m2=20.0, flux_lmh=40.0,
+                           concentration_factor=10.0, model_mode="dynamic",
+                           rejections={"Cellulose": 1.0, "Biomass": 1.0, "Pectin_HMW": 0.9, "Bromelain": 0.3})
+    mf_d.run(sob, "S-112", "Permeado", "S-113", "Retenido")
+    uf_d = Ultrafiltration("P-402", "Ultrafiltración (dinámica)", "400", area_m2=10.0, flux_lmh=20.0,
+                           concentration_factor=8.0, model_mode="dynamic",
+                           rejections={"Bromelain": 0.95, "Pectin_HMW": 0.98, "Cellulose": 1.0})
+    uf_d.run(perm, "S-403", "Permeado UF", "S-404", "Retenido UF")
+
     sec = BeltDryer("P-401", "Secador de banda", "500")
     harina, vap = sec.run(torta, "S-401", "Harina", "S-402", "Vapor")
     tornillo = CrownScrewPress("P-601", "Prensa de corona", "600")
@@ -97,7 +109,7 @@ def construir():
     cal = BiomassBoiler("P-602", "Caldera de corona", "600")
     ceniza, humos = cal.run(cake, "S-603", "S-604")
 
-    unidades = [lav, moli, prensa, cen, mf, mez, f_est, f_din, filt, emb, ac, sec, tornillo, cal]
+    unidades = [lav, moli, prensa, cen, mf, mez, f_est, f_din, filt, emb, ac, ac_d, mf_d, uf_d, sec, tornillo, cal]
     out["unidades"] = {u.id: _unidad(u) for u in unidades}
     out["corrientes_sueltas"] = {s.id: _corriente(s) for s in (aire, ceniza, humos)}
     return json.loads(json.dumps(out, default=float))

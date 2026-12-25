@@ -3,9 +3,9 @@ from itertools import combinations
 from typing import Callable, Dict, List, Tuple
 import numpy as np
 
-from ..dynamics.acetification_ode import AcetificationODEParams, solve_acetification_ode
-from ..dynamics.membrane_fouling import MembraneFoulingParams, UF2_10KDA_DEFAULTS, solve_membrane_fouling_ode
-from ..dynamics.microfiltration_ode import MicrofiltrationODEParams, MF_MUST_02UM_DEFAULTS, solve_microfiltration_ode
+from ..fenomenos.acetification_ode import AcetificationODEParams, solve_acetification_ode
+from ..fenomenos.membrane_fouling import MembraneFoulingParams, UF2_10KDA_DEFAULTS, solve_membrane_fouling_ode
+from ..fenomenos.microfiltration_ode import MicrofiltrationODEParams, MF_MUST_02UM_DEFAULTS, solve_microfiltration_ode
 
 
 @dataclass

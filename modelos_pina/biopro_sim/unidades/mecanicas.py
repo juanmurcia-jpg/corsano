@@ -23,7 +23,7 @@ class WashingSplitter(UnitProcedure):
         self.specific_power_kwh_t = specific_power_kwh_t
         self.wash_water_m3_per_t = wash_water_m3_per_t
 
-    def run(
+    def _run(
         self,
         feed: Stream,
         fraction_specs: Dict[str, Tuple[str, str, float, Dict[str, float]]],
@@ -79,7 +79,7 @@ class Grinder(UnitProcedure):
         self.capacity_kg_h = capacity_kg_h
         self.specific_power_kwh_t = specific_power_kwh_t
 
-    def run(self, feed: Stream, out_id: str, out_name: str, n_batches: int = 265, aot_cont_h: float = 7889.0) -> Stream:
+    def _run(self, feed: Stream, out_id: str, out_name: str, n_batches: int = 265, aot_cont_h: float = 7889.0) -> Stream:
         self.inlets = {"feed": feed}
         out = feed.copy(out_id, out_name, section=self.section)
         out.temp_c = self.temp_c
@@ -129,7 +129,7 @@ class BeltFilterPress(UnitProcedure):
         self.specific_power_kwh_t = specific_power_kwh_t
         self.cip_hours = cip_hours
 
-    def run(
+    def _run(
         self,
         feed: Stream,
         juice_id: str,

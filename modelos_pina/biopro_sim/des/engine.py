@@ -5,8 +5,8 @@ import numpy as np
 from .kernel import DESEnvironment, FiniteBuffer, PriorityPool, StateInterval
 from .calendar import ShiftCalendar, generate_may_peak_arrivals
 from .dispatch_rules import DispatchConfig
-from ..dynamics.fermentation_ode import MonodKineticParams, solve_alcoholic_fermentation_ode
-from ..dynamics.acetification_ode import solve_acetification_ode
+from ..fenomenos.fermentation_ode import MonodKineticParams, solve_alcoholic_fermentation_ode
+from ..fenomenos.acetification_ode import solve_acetification_ode
 
 _CACHED_ACET_SURVIVAL: Optional[Tuple[np.ndarray, np.ndarray]] = None
 

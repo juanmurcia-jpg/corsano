@@ -1,8 +1,9 @@
 from typing import Dict, Optional, Tuple
 import numpy as np
 from ..corrientes import Stream
-from ..dynamics.membrane_fouling import MembraneFoulingParams, solve_membrane_fouling_ode
-from ..dynamics.microfiltration_ode import MicrofiltrationODEParams, solve_microfiltration_ode
+from ..fenomenos.membrane_fouling import MembraneFoulingParams
+from ..fenomenos.microfiltration_ode import MicrofiltrationODEParams
+from ..fenomenos.membranas import EnsuciamientoUF, Microfiltracion4R
 from .base import Operation, UnitProcedure
 
 
@@ -31,7 +32,7 @@ class DiskStackCentrifuge(UnitProcedure):
         self.specific_power_kwh_m3 = specific_power_kwh_m3
         self.cip_hours = cip_hours
 
-    def run(
+    def _run(
         self,
         feed: Stream,
         sup_id: str,
@@ -120,18 +121,22 @@ class _CrossFlowMembrane(UnitProcedure):
         self.model_mode = model_mode
         self.fouling_params = fouling_params
         self.mf_params = mf_params
+        self.modelo = self._crear_modelo() if model_mode == "dynamic" else None
         self.foulant_component = foulant_component
+
+    def _crear_modelo(self):
+        return EnsuciamientoUF(self.fouling_params)
 
     def _run_dynamic_kernel(self, feed: Stream):
         Cb0_gL = feed.mass_of(self.foulant_component) / feed.volume_m3 if feed.volume_m3 > 0 else 10.0
         r_sol = self.rejections.get(self.foulant_component, 0.96)
-        return solve_membrane_fouling_ode(
-            V0_L=feed.volume_L, area_m2=self.area_m2, concentration_factor=self.cf,
-            tmp_bar=self.tmp_bar, Cb0_gL=max(1.0, Cb0_gL), R_solute=r_sol,
-            params=self.fouling_params
-        )
+        return self.modelo.resolver(
+            {"V0_L": feed.volume_L, "Cb0_gL": max(1.0, Cb0_gL)},
+            {"area_m2": self.area_m2, "factor_concentracion": self.cf, "ptm_bar": self.tmp_bar,
+             "rechazo_soluto": r_sol},
+        ).crudo
 
-    def run(
+    def _run(
         self,
         feed: Stream,
         perm_id: str,
@@ -163,7 +168,7 @@ class _CrossFlowMembrane(UnitProcedure):
 
         self.water_cip_kg_batch = self.area_m2 * 15.0
 
-        if self.model_mode == "dynamic":
+        if self.modelo is not None:
             dyn = self._run_dynamic_kernel(feed)
             self.dynamic_result = dyn
             t_h = dyn.duration_h
@@ -195,14 +200,17 @@ class Ultrafiltration(_CrossFlowMembrane):
 
 class Microfiltration(_CrossFlowMembrane):
     """Cross-flow Microfiltration (0.2 um ceramic or hollow-fiber) with 4-resistance + backflush ODE."""
+    def _crear_modelo(self):
+        return Microfiltracion4R(self.mf_params)
+
     def _run_dynamic_kernel(self, feed: Stream):
         Cb0_gL = feed.mass_of(self.foulant_component) / feed.volume_m3 if feed.volume_m3 > 0 else 0.0
         r_sol = self.rejections.get(self.foulant_component, 0.50)
-        return solve_microfiltration_ode(
-            V0_L=feed.volume_L, area_m2=self.area_m2, concentration_factor=self.cf,
-            tmp_bar=self.tmp_bar, Cb0_gL=Cb0_gL, R_solute=r_sol,
-            params=self.mf_params
-        )
+        return self.modelo.resolver(
+            {"V0_L": feed.volume_L, "Cb0_gL": Cb0_gL},
+            {"area_m2": self.area_m2, "factor_concentracion": self.cf, "ptm_bar": self.tmp_bar,
+             "rechazo_soluto": r_sol},
+        ).crudo
 
 
 class DeadEndFilter(UnitProcedure):
@@ -223,7 +231,7 @@ class DeadEndFilter(UnitProcedure):
         self.capacity_m3_h = capacity_m3_h
         self.specific_power_kwh_m3 = specific_power_kwh_m3
 
-    def run(self, feed: Stream, out_id: str, out_name: str, waste_id: str, waste_name: str) -> Tuple[Stream, Stream]:
+    def _run(self, feed: Stream, out_id: str, out_name: str, waste_id: str, waste_name: str) -> Tuple[Stream, Stream]:
         self.inlets = {"feed": feed}
         reg = feed.registry
         out_m, waste_m = {}, {}

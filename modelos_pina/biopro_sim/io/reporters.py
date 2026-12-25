@@ -7,7 +7,7 @@ from openpyxl.formatting.rule import CellIsRule
 from openpyxl.chart import BarChart, Reference
 
 from ..corrientes import Stream
-from ..units.base import UnitProcedure
+from ..unidades.base import UnitProcedure
 from ..scheduling.scheduler import BottleneckReport
 
 FILL_HDR = PatternFill("solid", fgColor="1B4D3E")

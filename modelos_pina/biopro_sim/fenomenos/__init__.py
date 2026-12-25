@@ -1,3 +1,14 @@
+"""Phenomena layer: kinetic and transport models, independent of the equipment that uses them.
+
+The Fenomeno classes (base.py) are the contract units use; each wraps one of the solvers below, which stay as they
+were so results do not move.
+"""
+from .base import Fenomeno, Trayectoria
+from .fermentacion import FermentacionAlcoholica
+from .fermentacion_jugos import FermentacionGlucosaXilosa
+from .acetificacion import Acetificacion
+from .membranas import EnsuciamientoUF, Microfiltracion4R
+from .degradacion_termica import EstabilidadTermica, auditoria_i2f
 from .fermentation_ode import MonodKineticParams, FermentationODEResult, solve_alcoholic_fermentation_ode
 from .acetification_ode import AcetificationODEParams, AcetificationODEResult, solve_acetification_ode, simulate_zni_power_outage_suite
 from .membrane_fouling import MembraneFoulingParams, MembraneODEResult, UF1_75KDA_DEFAULTS, UF2_10KDA_DEFAULTS, solve_membrane_fouling_ode

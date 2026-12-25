@@ -72,7 +72,7 @@ def test_pci_igual_a_la_caldera_de_biomasa():
     from biopro_sim.termo import propiedades as P
     from biopro_sim.termo import build_pineapple_registry
     from biopro_sim.corrientes import Stream
-    from biopro_sim.units.thermal_ptar import BiomassBoiler
+    from biopro_sim.unidades.termicas import BiomassBoiler
     reg = build_pineapple_registry()
     corona = Stream("C", "Corona", reg, {"Water": 500.0, "Cellulose": 480.0, "Ash": 20.0})
     cal = BiomassBoiler("B", "Caldera", "600", use_rigorous_lhv=True)
@@ -100,7 +100,7 @@ def test_vistas_por_hora_y_propiedades_de_una_corriente():
 
 
 # ----------------------------------------------------------------------------- layer order
-ORDEN = ["registro", "termo", "corrientes"]
+ORDEN = ["registro", "termo", "corrientes", "fenomenos", "unidades"]
 
 
 def _imports_del_paquete(carpeta):

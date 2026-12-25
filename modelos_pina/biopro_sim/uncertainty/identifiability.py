@@ -3,7 +3,7 @@ from typing import Dict, List, Tuple
 import numpy as np
 from scipy.integrate import solve_ivp
 from scipy.optimize import brentq
-from ..dynamics.fermentation_ode import MonodKineticParams, FermentationODEResult, solve_alcoholic_fermentation_ode
+from ..fenomenos.fermentation_ode import MonodKineticParams, FermentationODEResult, solve_alcoholic_fermentation_ode
 
 
 @dataclass
