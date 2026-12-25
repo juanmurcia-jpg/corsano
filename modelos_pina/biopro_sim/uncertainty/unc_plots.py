@@ -1,7 +1,7 @@
 from typing import List
 import numpy as np
 import matplotlib.pyplot as plt
-from .identifiability import IdentifiabilityResult
+from ..incertidumbre.identificabilidad import IdentifiabilityResult
 from .tornado import TornadoResult
 from .monte_carlo import MonteCarloScenarioResult
 

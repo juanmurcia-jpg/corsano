@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 from .pinch import PinchAnalysisResult
 from .multicriteria_lca_evei import MulticriteriaLCAResult
 from .coupled_tea import CoupledScenarioTEAResult
-from ..uncertainty.collinearity import CollinearityAuditResult
+from ..incertidumbre.colinealidad import CollinearityAuditResult
 
 
 def plot_major_fixes_v53_dashboard(

@@ -164,36 +164,17 @@ def _tea_eval(case, base_brom_kg, v):
     return ev["NPV"] / 1e6, ev["MIRR"] * 100.0
 
 
-def _pert(u, lo, mo, hi, lam=4.0):
-    if hi <= lo:
-        return np.full_like(u, lo)
-    a = 1.0 + lam * (mo - lo) / (hi - lo)
-    b = 1.0 + lam * (hi - mo) / (hi - lo)
-    return lo + (hi - lo) * beta_dist.ppf(np.clip(u, 1e-6, 1 - 1e-6), a, b)
+# v7: one sampler for the v15 analyses, in biopro_sim/incertidumbre/modelo.py (same algorithm as before)
+from biopro_sim.incertidumbre import Modelo, Parametro, ppf_pert as _pert  # noqa: E402,F401
 
 
 def monte_carlo(case, base_brom_kg, extended, n_iter=1000, seed=2026):
     specs = [(lab, lo, mo, hi) for lab, lo, mo, hi in AGG]
     if extended:
         specs += [(k, lo, mo, hi) for k, lo, mo, hi in MC_EXTRA]
-    U = qmc.LatinHypercube(d=len(specs), seed=seed).random(n=n_iter)
-    rng = np.random.default_rng(seed)                      # Iman-Conover rho = 0.45 on prices/inputs, as before
-    z0 = rng.standard_normal(n_iter)
-    z1 = 0.45 * z0 + math.sqrt(1.0 - 0.45 ** 2) * rng.standard_normal(n_iter)
-    U[:, 0] = np.sort(U[:, 0])[np.argsort(np.argsort(z0))]
-    U[:, 1] = np.sort(U[:, 1])[np.argsort(np.argsort(z1))]
-    X = np.column_stack([_pert(U[:, j], lo, mo, hi) for j, (_, lo, mo, hi) in enumerate(specs)])
-    npv = np.array([_tea_eval(case, base_brom_kg, {specs[j][0]: X[k, j] for j in range(len(specs))})[0]
-                    for k in range(n_iter)])
-    srt = np.sort(npv)
-    # rank correlation of NPV with each input (Spearman), to rank the drivers of the spread
-    rk = lambda a: np.argsort(np.argsort(a)).astype(float)
-    rho = {specs[j][0]: round(float(np.corrcoef(rk(X[:, j]), rk(npv))[0, 1]), 3) for j in range(len(specs))}
-    return dict(n_iter=n_iter, seed=seed, params=[s[0] for s in specs],
-                mean_MM=round(float(npv.mean()), 1), median_MM=round(float(np.median(npv)), 1),
-                std_MM=round(float(npv.std(ddof=1)), 1), P_pos=round(float((npv > 0).mean()), 4),
-                P5_MM=round(float(np.percentile(npv, 5)), 1), P95_MM=round(float(np.percentile(npv, 95)), 1),
-                CVaR5_MM=round(float(srt[:max(1, int(0.05 * n_iter))].mean()), 1), spearman=rho)
+    modelo = Modelo(lambda v: _tea_eval(case, base_brom_kg, v)[0],      # Iman-Conover rho = 0.45 on prices/inputs
+                    [Parametro(lab, lo, mo, hi) for lab, lo, mo, hi in specs], correlacion_par=(0, 1, 0.45))
+    return modelo.evaluar(n=n_iter, seed=seed)
 
 
 # ----------------------------------------------------------------------------- phases

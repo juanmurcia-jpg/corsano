@@ -12,8 +12,8 @@ for _p in (ROOT, PKG_ROOT):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from biopro_sim.synthesis.milp_optimizer import SynthesisParams, solve_superstructure_milp
-from biopro_sim.synthesis.pyomo_mirror import verify_pyomo_milp_spec_parity
+from biopro_sim.optimizacion.milp_optimizer import SynthesisParams, solve_superstructure_milp
+from biopro_sim.optimizacion.pyomo_mirror import verify_pyomo_milp_spec_parity
 
 
 class TestBioproSimV64Reviewer2Closures(unittest.TestCase):

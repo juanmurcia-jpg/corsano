@@ -1,0 +1,103 @@
+{
+ "mc8": {
+  "n_iter": 1000,
+  "seed": 2026,
+  "params": [
+   "Product prices (mult)",
+   "Feedstock & inputs (mult)",
+   "CAPEX / FCI (mult)",
+   "ZNI electricity (COP/kWh)",
+   "LPG heat (COP/MJ)",
+   "Production / demand (mult)",
+   "Discount rate r (real)",
+   "Tax / logistics cost (mult)"
+  ],
+  "mean_MM": 1505.3,
+  "median_MM": 1291.7,
+  "std_MM": 4972.8,
+  "P_pos": 0.615,
+  "P5_MM": -6754.2,
+  "P95_MM": 9893.5,
+  "CVaR5_MM": -8243.4,
+  "spearman": {
+   "Product prices (mult)": 0.757,
+   "Feedstock & inputs (mult)": 0.223,
+   "CAPEX / FCI (mult)": -0.419,
+   "ZNI electricity (COP/kWh)": -0.063,
+   "LPG heat (COP/MJ)": -0.032,
+   "Production / demand (mult)": 0.357,
+   "Discount rate r (real)": -0.177,
+   "Tax / logistics cost (mult)": -0.114
+  }
+ },
+ "mc12": {
+  "n_iter": 1000,
+  "seed": 2026,
+  "params": [
+   "Product prices (mult)",
+   "Feedstock & inputs (mult)",
+   "CAPEX / FCI (mult)",
+   "ZNI electricity (COP/kWh)",
+   "LPG heat (COP/MJ)",
+   "Production / demand (mult)",
+   "Discount rate r (real)",
+   "Tax / logistics cost (mult)",
+   "fruit",
+   "freight",
+   "byield",
+   "bprice"
+  ],
+  "mean_MM": -5902.7,
+  "median_MM": -5254.2,
+  "std_MM": 7042.9,
+  "P_pos": 0.199,
+  "P5_MM": -18406.2,
+  "P95_MM": 4596.3,
+  "CVaR5_MM": -21365.0,
+  "spearman": {
+   "Product prices (mult)": 0.564,
+   "Feedstock & inputs (mult)": 0.272,
+   "CAPEX / FCI (mult)": -0.318,
+   "ZNI electricity (COP/kWh)": -0.037,
+   "LPG heat (COP/MJ)": -0.044,
+   "Production / demand (mult)": 0.301,
+   "Discount rate r (real)": -0.089,
+   "Tax / logistics cost (mult)": -0.181,
+   "fruit": -0.507,
+   "freight": -0.233,
+   "byield": 0.045,
+   "bprice": 0.245
+  }
+ },
+ "mc8_n200_s7": {
+  "n_iter": 200,
+  "seed": 7,
+  "params": [
+   "Product prices (mult)",
+   "Feedstock & inputs (mult)",
+   "CAPEX / FCI (mult)",
+   "ZNI electricity (COP/kWh)",
+   "LPG heat (COP/MJ)",
+   "Production / demand (mult)",
+   "Discount rate r (real)",
+   "Tax / logistics cost (mult)"
+  ],
+  "mean_MM": 1505.4,
+  "median_MM": 1244.7,
+  "std_MM": 4834.5,
+  "P_pos": 0.63,
+  "P5_MM": -6033.1,
+  "P95_MM": 9854.1,
+  "CVaR5_MM": -7093.6,
+  "spearman": {
+   "Product prices (mult)": 0.771,
+   "Feedstock & inputs (mult)": 0.268,
+   "CAPEX / FCI (mult)": -0.409,
+   "ZNI electricity (COP/kWh)": -0.037,
+   "LPG heat (COP/MJ)": -0.083,
+   "Production / demand (mult)": 0.34,
+   "Discount rate r (real)": -0.132,
+   "Tax / logistics cost (mult)": -0.052
+  }
+ }
+}

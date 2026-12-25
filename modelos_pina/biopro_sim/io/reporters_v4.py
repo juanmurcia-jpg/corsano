@@ -5,7 +5,7 @@ from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
 from openpyxl.formatting.rule import CellIsRule
 
-from ..uncertainty.identifiability import IdentifiabilityResult
+from ..incertidumbre.identificabilidad import IdentifiabilityResult
 from ..uncertainty.tornado import TornadoResult
 from ..uncertainty.monte_carlo import MonteCarloScenarioResult
 
