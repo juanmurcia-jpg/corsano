@@ -87,7 +87,7 @@ class BatchScheduler:
         for pid in self.proc_order:
             proc = self.procedures[pid]
             if proc.mode == "continuous":
-                op = proc.operations[0]
+                op = proc.receta()[0]
                 events.append(ScheduledEvent(
                     batch_num=0, proc_id=pid, equip_label=f"{pid} (24/7)",
                     section=proc.section, op_name=op.name, op_type=op.op_type,
@@ -99,7 +99,7 @@ class BatchScheduler:
                 cyc_idx = 1
                 while t_cur < horizon_h:
                     op_t = t_cur
-                    for op in proc.operations:
+                    for op in proc.receta():
                         if op_t >= horizon_h:
                             break
                         events.append(ScheduledEvent(
@@ -118,7 +118,7 @@ class BatchScheduler:
                     unit_slot = b % proc.total_units
                     label = pid if unit_slot == 0 else f"STG{unit_slot:02d}>>{pid}"
                     op_t = base_start[pid] + b * rct
-                    for op in proc.operations:
+                    for op in proc.receta():
                         events.append(ScheduledEvent(
                             batch_num=b + 1, proc_id=pid, equip_label=label,
                             section=proc.section, op_name=op.name, op_type=op.op_type,

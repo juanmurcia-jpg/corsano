@@ -6,8 +6,8 @@ from openpyxl.utils import get_column_letter
 from openpyxl.formatting.rule import CellIsRule
 
 from ..corrientes import Stream
-from ..scheduling.scheduler import BottleneckReport
-from ..scheduling.seasonal import SeasonalSimulationResult
+from ..operacion.scheduler import BottleneckReport
+from ..operacion.seasonal import SeasonalSimulationResult
 from ..evaluation.tea import EquipmentCostItem, TEAScenarioResult
 from ..evaluation.heinzle_lca import HeinzleResult, LCAResult
 

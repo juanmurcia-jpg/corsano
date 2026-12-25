@@ -37,7 +37,7 @@ sys.path.insert(0, HERE)
 import milp_v15 as mv
 import etapa2_dinamica_v15 as e2
 import tea_burk as tb
-from biopro_sim.des import DispatchConfig, run_des_monte_carlo_suite
+from biopro_sim.operacion import DispatchConfig, run_des_monte_carlo_suite
 
 RES_JSON = os.path.join(PARENT, "results", "v15", "cifras_v15.json")
 

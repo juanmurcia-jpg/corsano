@@ -28,7 +28,7 @@ from biopro_sim.fenomenos.thermal_stability import (
     solve_i2f_17c_thermal_audit,
 )
 from biopro_sim.fenomenos.acetification_ode import simulate_zni_power_outage_suite
-from biopro_sim.des import DispatchConfig, run_des_monte_carlo_suite
+from biopro_sim.operacion import DispatchConfig, run_des_monte_carlo_suite
 import tea_burk as tb
 import milp_v15 as mv
 
