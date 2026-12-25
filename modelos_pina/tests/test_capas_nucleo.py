@@ -100,7 +100,7 @@ def test_vistas_por_hora_y_propiedades_de_una_corriente():
 
 
 # ----------------------------------------------------------------------------- layer order
-ORDEN = ["registro", "termo", "corrientes", "fenomenos", "unidades", "operacion", "evaluacion", "sistema", "cad"]
+ORDEN = ["registro", "termo", "corrientes", "fenomenos", "unidades", "operacion", "evaluacion", "sistema", "cad", "incertidumbre", "optimizacion"]
 
 
 def _imports_del_paquete(carpeta):

@@ -14,7 +14,7 @@ from scipy.stats.qmc import LatinHypercube
 import matplotlib.pyplot as plt
 
 from .monte_carlo import PertVariable, _pert_ppf, _iman_conover_correlate
-from ..synthesis.milp_optimizer import (
+from ..optimizacion.milp_optimizer import (
     UNIT_BLOCKS, MEM_PEC_FRAC, REF_FRUIT, REF_PULP, REF_CC, REF_CROWN, REF_CAKE, REF_VIN_M3,
     SynthesisParams, SynthesisSolution, _exact_10yr_dcf, _wine_unit_economics, solve_superstructure_milp
 )

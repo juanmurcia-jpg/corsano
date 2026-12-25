@@ -99,11 +99,7 @@ def _tea_mc_prcc_tornado(case: dict, extra_wc: float = 0.0, n_iter: int = 1000, 
         ("Tax / logistics cost (mult)", 0.90, 1.00, 1.25),
     ]
 
-    def _pert(u, lo, mo, hi, lam=4.0):
-        from scipy.stats import beta as beta_dist
-        a = 1.0 + lam * (mo - lo) / (hi - lo)
-        b = 1.0 + lam * (hi - mo) / (hi - lo)
-        return lo + (hi - lo) * beta_dist.ppf(np.clip(u, 1e-6, 1 - 1e-6), a, b)
+    from biopro_sim.incertidumbre import Modelo, Parametro   # v7: one sampler for the v15 analyses
 
     # Tornado OAT
     tornado = []
@@ -137,18 +133,8 @@ def _tea_mc_prcc_tornado(case: dict, extra_wc: float = 0.0, n_iter: int = 1000, 
     tornado.sort(key=lambda x: -x["range_MM"])
 
     # Correlated LHS (Iman-Conover rho=0.45 between col 0 prices & col 1 raw)
-    sampler = qmc.LatinHypercube(d=len(specs), seed=seed)
-    U = sampler.random(n=n_iter)
-    # Apply Iman-Conover rank correlation on (0, 1) with rho=0.45
-    rng = np.random.default_rng(seed)
-    z0 = rng.standard_normal(n_iter)
-    z1 = 0.45 * z0 + math.sqrt(1.0 - 0.45 ** 2) * rng.standard_normal(n_iter)
-    U[:, 0] = np.sort(U[:, 0])[np.argsort(np.argsort(z0))]
-    U[:, 1] = np.sort(U[:, 1])[np.argsort(np.argsort(z1))]
-
-    X = np.zeros_like(U)
-    for j, (_, lo, mo, hi) in enumerate(specs):
-        X[:, j] = _pert(U[:, j], lo, mo, hi)
+    X = Modelo(None, [Parametro(lab, lo, mo, hi) for lab, lo, mo, hi in specs],
+               correlacion_par=(0, 1, 0.45)).muestra(n_iter, seed)
 
     npvs = np.zeros(n_iter)
     mirrs = np.zeros(n_iter)
