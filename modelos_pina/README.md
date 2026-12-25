@@ -1,5 +1,12 @@
 # Modelos tipo Corsano adaptados a la biorrefinería de piña del Bajo Atrato
 
+> **Versión vigente de la tesis.** La tesis vigente es `respuesta_comite/Tesis_v3_Unificada_EN.docx`
+> (con su copia generada `Tesis_v3_Unificada_EN.md`), y la respuesta al comité es
+> `respuesta_comite/Respuesta_al_Comite.md`. Se generan con `v15_integracion/evolucionar_tesis_v3_completa.py`
+> y `v15_integracion/exportar_md.py` a partir de `results/v15/cifras_v15.json`. Las demás versiones
+> (v2, la v3 del generador viejo, la rama `tesis-v3-unificada`, el PDF v10) están inventariadas en
+> `respuesta_comite/VERSIONES.md`. Los modelos descritos abajo (v8–v14) son los antecedentes de esa tesis.
+
 Implementación en Python (CasADi + IPOPT/Bonmin) de los cuatro marcos de modelado de
 Corsano, Montagna, Iribarren y Aguirre, adaptados a la tesis *Biorrefinería de piña – Bajo Atrato*.
 
@@ -37,7 +44,7 @@ Corsano, Montagna, Iribarren y Aguirre, adaptados a la tesis *Biorrefinería de 
 | `multiobjetivo.py` | Bertran et al. (2022); Liao et al. (2026) | Frente de Pareto margen–GWP por ε-restricción (Fig. 43) |
 | `puntos_calientes.py` | Bertran et al. (2022), etapa 3 | Puntos calientes por sección y objetivos de mejora (Fig. 44) |
 | `superpro_paquete.py` | Foo (2023), caps. 10–11 | Paquete de verificación en SuperPro Designer (`superpro/`): procedimientos, corrientes, indicadores con tolerancia |
-| `html2blocks.py`, `make_docx.js` | — | Conversión del informe HTML a Word (`Informe_Corsano_Moresi_TEA_pina_v12.docx`) |
+| `html2blocks.py`, `make_docx.js` | — | Conversión del informe HTML a Word (`Informe_Corsano_Moresi_TEA_pina_v12.docx`, archivado en `../historico/`) |
 | `revisor_v13.py`, `revisor_v13_post.py` | Kenkel (2022, OUTDOOR); Kenkel et al. (2022); Arpagaus et al. (2018) | v13, respuesta al revisor: líneas base con la misma superestructura (flujos promedio y secuencial por fracciones, H1), malla de demanda botellas × vinagre con pulido cruzado (H4), bomba de calor del acetificador al secador y barrido de energía fósil (H2), frente margen–huella neta con la pulpa de hojas devuelta al campo y diseños de compromiso por distancia ponderada al ideal (H3); resultados en `results/v13/`, Figs. 48–49 |
 | `multiescala_v14.py`, `multiescala_v14_post.py` | Grossmann y Westerberg (2000); Maravelias (2021); Corsano et al. (2004, 2006a); Krishnan et al. (1999) | v14, análisis multiescala: banda cinética no identificable llevada al MILP (U), STN cíclica horaria de la semana pico con los tamaños del óptimo (D1; abril y festivo en dos semanas), modelo 1 al flujo del óptimo (D2) y configuraciones de acopio (T); tabla del valor de cada acople y Figs. 50–51; resultados en `results/v14/` |
 | `fig_en.py`, `fig_en_dict.json` | — | Versión en inglés de las figuras: con `FIG_LANG=en`, `figuras.save()` y el dibujo a mano alzada traducen cada texto con el diccionario y guardan en `figs/en/`; meses y días por contexto (`fig_en.months()`, `fig_en.days()`); las cadenas sin entrada quedan en `figs/en/_missing.txt` |
@@ -76,7 +83,7 @@ python revisor_v13_post.py                         # TEA de los diseños v13 y F
 for g in U T D2 D1; do python multiescala_v14.py $g; done   # v14 (en paralelo); luego D1b abril y D1b festivo2
 python multiescala_v14_post.py                     # tabla de acoples y Figs. 50–51
 FIG_LANG=en python figuras.py   # y los demás scripts de figuras: versión en inglés en figs/en/ (ver fig_en.py)
-python html2blocks.py informe.html blocks.json && node make_docx.js blocks.json Informe_Corsano_Moresi_TEA_pina_v12.docx
+python html2blocks.py informe.html blocks.json && node make_docx.js blocks.json ../historico/Informe_Corsano_Moresi_TEA_pina_v12.docx
 ```
 
 ## Advertencia sobre los parámetros
