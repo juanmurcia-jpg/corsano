@@ -30,15 +30,15 @@ Corsano, Montagna, Iribarren y Aguirre, adaptados a la tesis *Biorrefinería de 
 | `anual_continuo.py` | Maravelias (2021), cap. 7.3, 8.2, 9 y 10 | Programa anual en tiempo continuo con estacionalidad mensual: reparto de prensa, cambios de modo, inventarios |
 | `dimensionamiento.py` | Grossmann (2021), cap. 7, 10 y 14; Maravelias (2021); Moresi (1989b); Morata (2022); Quesada Salas (2013); Emde (2017); Bekatorou (2020); Seguí y Fito (2018); Campos et al. (2020) | Dimensionamiento óptimo de equipos acoplado al programa anual, con superestructura del mosto (prensa o decantadora; MF, flotación o centrífuga; MF de lías; HTST, SO₂ o UHPH), lías y retenidos a harina y rutas de vinagre (vino desviado y jugo de cáscara, acetificador Frings), caldera de corona (v8); pretratamiento de la cáscara con cal y bromelaína del jugo de cáscara por precipitación o UF, con rendimientos de cáscara medidos (v9); barrido de precios vino–vinagre; tamaños de catálogo, almacén aséptico, tercer turno; barrido por escala y versión estocástica |
 | `tea_dimensionado.py` | Burk (TEA de asaí y coco) | TEA completo con los tamaños óptimos y la producción del programa anual: referencia vs óptimo, con y sin bromelaína, regla por escala; libros Excel verificados |
-| `figuras.py`, `figuras_v2.py`, `figuras_v3.py`, `figuras_v4.py`, `gen_informe_v2.py` | — | Figuras 1-47 (incl. Gantt anual, de bodega y del diseño óptimo, TEA dimensionado) e informe HTML (v12) |
+| `figuras.py`, `gen_informe_v2.py` | — | Figuras 1-47 (incl. Gantt anual, de bodega y del diseño óptimo, TEA dimensionado) e informe HTML (v12) (`figuras_v2.py` a `figuras_v4.py` se retiraron en la v7; están en el historial de Git) |
 | `superestructura_dibujo.py`, `balance_dibujo.py`, `balance_energia_dibujo.py`, `pfd_dibujo.py`, `layout_dibujo.py`, `gantt_dibujo.py` | — | Ilustraciones a mano alzada (figs. 33–38): superestructura, balances de masa y de energía, diagrama de flujo del proceso, layout de la planta y diagrama de Gantt |
-| `pulido_v9.py`, `comparativo_v8_v9.py` | Seguí y Fito (2018); Campos et al. (2020) | Pulido de soluciones con tamaños fijos (caldera, cal y enzima) y comparación v8–v9: descomposición del margen, variantes, precio de equilibrio de la bromelaína, Fig. 39 |
+| `pulido_v9.py`, `comparativo_v8_v9.py` | Seguí y Fito (2018); Campos et al. (2020) | Pulido de soluciones con tamaños fijos (caldera, cal y enzima) y comparación v8–v9: descomposición del margen, variantes, precio de equilibrio de la bromelaína, Fig. 39. Retirado en la v7 del paquete (está en el historial de Git); sus resultados siguen en `results/` y `figs/`. |
 | `datos.py`, `datos/parametros.csv` | Bertran, Tula y Gani (2022); Heinzle et al. (2006) | Registro único de parámetros (valor, rango, distribución, etiqueta [T]/[C]/[L]/[S], fuente); `python datos.py check` compara con las constantes del código. Desde la v7 del paquete el lector está en `biopro_sim/registro/parametros.py` y `datos.py` lo reexporta |
 | `cinetica_jugos.py` | Krishnan et al. (1999); Murcia Palacios (2013); Seguí y Fito (2018); Chen et al. (2020) | Cinética glucosa–xilosa de los jugos de cáscara y de hojas, calibrada; tiempo de proceso de la bodega de jugos (Fig. 41) |
 | `localizacion.py` | Bertran et al. (2022, sec. 5.1); Liao et al. (2026) | MILP estilizado de localización: planta central o depósitos de extracción para las hojas; costo de acopio (Fig. 42) |
-| `pulido_v10.py`, `comparativo_v9_v10.py` | — | Pulido v10 con tamaños vecinos y comparación v9–v10 (Fig. 45) |
-| `pulido_v11.py`, `comparativo_v10_v11.py` | Ebrahimi (2026); Iakovchenko (2026); Ahamed y Li (2026) | v11: panela añadida a los jugos, tope de demanda de vinagre (E8), xantana con residuo de piña, efluentes; pulido y comparación v10–v11 (Fig. 46). Los resultados y figuras de la v10 quedan en `results/v10/` y `figs/v10/` |
-| `pulido_v12.py`, `comparativo_v11_v12.py` | Ley 1816 de 2016; Ley 1819 de 2016 (ZOMAC); Palacios et al. (2019) | v12: vino embotellado con impuesto al consumo e IVA, línea de embotellado, tope de demanda de botellas (E9), renta por año según el tamaño de la empresa y el régimen ZOMAC; regla de tiempo máximo de llenado de la bodega (llenado directo en ≤ `tau_llenado_max` o carga desde el almacén de mosto, disyunción por periodo; `check_fill()` revisa soluciones guardadas); pulido y comparación v11–v12 (Fig. 47). Los resultados y figuras de la v11 quedan en `results/v11/` y `figs/v11/` |
+| `pulido_v10.py`, `comparativo_v9_v10.py` | — | Pulido v10 con tamaños vecinos y comparación v9–v10 (Fig. 45). Retirado en la v7 del paquete (está en el historial de Git); sus resultados siguen en `results/` y `figs/`. |
+| `pulido_v11.py`, `comparativo_v10_v11.py` | Ebrahimi (2026); Iakovchenko (2026); Ahamed y Li (2026) | v11: panela añadida a los jugos, tope de demanda de vinagre (E8), xantana con residuo de piña, efluentes; pulido y comparación v10–v11 (Fig. 46). Los resultados y figuras de la v10 quedan en `results/v10/` y `figs/v10/`. Retirado en la v7 del paquete (está en el historial de Git); sus resultados siguen en `results/` y `figs/`. |
+| `pulido_v12.py`, `comparativo_v11_v12.py` | Ley 1816 de 2016; Ley 1819 de 2016 (ZOMAC); Palacios et al. (2019) | v12: vino embotellado con impuesto al consumo e IVA, línea de embotellado, tope de demanda de botellas (E9), renta por año según el tamaño de la empresa y el régimen ZOMAC; regla de tiempo máximo de llenado de la bodega (llenado directo en ≤ `tau_llenado_max` o carga desde el almacén de mosto, disyunción por periodo; `check_fill()` revisa soluciones guardadas); pulido y comparación v11–v12 (Fig. 47). Los resultados y figuras de la v11 quedan en `results/v11/` y `figs/v11/`. Retirado en la v7 del paquete (está en el historial de Git); sus resultados siguen en `results/` y `figs/`. |
 | `acv.py` | Heinzle et al. (2006); IPCC AR6 | ACV de la cuna a la puerta: GWP100, energía fósil, agua, MP evitado, línea base sin planta, expansión del sistema, asignación económica (Fig. 40) |
 | `social.py` | Heinzle et al. (2006, cap. 4.4) | Empleos, pagos a productores y valor que queda en el territorio |
 | `multiobjetivo.py` | Bertran et al. (2022); Liao et al. (2026) | Frente de Pareto margen–GWP por ε-restricción (Fig. 43) |
@@ -66,19 +66,20 @@ python figuras.py
 python moresi_experimentos.py && python moresi_pina.py
 python capacidad.py && python tea_lineas.py && python tea_excel_run.py
 python planificacion_milp.py && python programacion_stn.py
-python figuras_v2.py
+# (retirado en la v7) python figuras_v2.py
 python estocastico.py && python anual_continuo.py   # ~10 min (SCIP)
 python datos.py check                               # v10: registro de parámetros frente a las constantes del código
-python -m pytest -q tests                           # v7: regresión del caso base y capas del paquete (~2 s; requiere pyscipopt)
+python -m pytest -q tests                           # v7: regresión del caso base y capas del paquete (~5 s; requiere pyscipopt)
+python -m biopro_sim.informes.regenerar --lista    # v7: pasos para regenerar las cifras v15 (--comprobar, --todo, --desde ID)
 python cinetica_jugos.py && python localizacion.py  # v10: tiempos de la bodega de jugos y costo de acopio de hojas
 python dimensionamiento.py E1 E2 E3 E4 E5 E6 E7 E8 E9 # ~3 h en serie; en paralelo: DIM_OUT=archivo python dimensionamiento.py E2 (y fusionar)
-python pulido_v12.py                                # pulido con tamaños vecinos (acepta grupos: FIJOS E1 E2 ...); en paralelo, DIM_OUT por grupo
-CRUCE=1 python pulido_v12.py                        # segunda pasada: cada caso con los mejores diseños de E1 (sin vecinos)
+# (retirado en la v7) python pulido_v12.py                                # pulido con tamaños vecinos (acepta grupos: FIJOS E1 E2 ...); en paralelo, DIM_OUT por grupo
+# (retirado en la v7) CRUCE=1 python pulido_v12.py                        # segunda pasada: cada caso con los mejores diseños de E1 (sin vecinos)
 python tea_dimensionado.py                          # TEA con tamaños óptimos + libros Excel
 python acv.py && python social.py && python puntos_calientes.py && python superpro_paquete.py && NODE_PATH=$(npm root -g) node superpro_docx.js superpro superpro/Paquete_SuperPro_v12.docx
 python multiobjetivo.py                             # frente de Pareto margen–GWP (~40 min)
-python comparativo_v11_v12.py decomp && python comparativo_v11_v12.py compare # descomposición v11 → v12 y Fig. 47 (lee results/v11/)
-python figuras_v3.py && python figuras_v4.py
+# (retirado en la v7) python comparativo_v11_v12.py decomp && python comparativo_v11_v12.py compare # descomposición v11 → v12 y Fig. 47 (lee results/v11/)
+# (retirado en la v7) python figuras_v3.py && python figuras_v4.py
 for f in superestructura balance balance_energia pfd layout gantt; do NODE_PATH=$(npm root -g) python ${f}_dibujo.py; done
 python gen_informe_v2.py
 for g in H1 H1b H1c H4a H4b H2 H2p; do python revisor_v13.py $g; done   # v13 (en paralelo por grupo); luego H4q 0/1/2 y H3b
