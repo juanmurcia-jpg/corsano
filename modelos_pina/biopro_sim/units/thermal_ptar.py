@@ -1,5 +1,5 @@
 from typing import Dict, Tuple
-from ..core.stream import Stream
+from ..corrientes import Stream
 from .base import Operation, UnitProcedure
 
 

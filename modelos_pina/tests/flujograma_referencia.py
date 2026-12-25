@@ -35,7 +35,8 @@ def _unidad(u):
 
 
 def construir():
-    from biopro_sim.core import build_pineapple_registry, Stream, Reaction
+    from biopro_sim.termo import build_pineapple_registry
+    from biopro_sim.corrientes import Stream, Reaction
     from biopro_sim.units.mechanical import WashingSplitter, Grinder, BeltFilterPress
     from biopro_sim.units.reactors import BlendingTank, BatchFermentor, SubmergedAcetifier, FillingLine
     from biopro_sim.units.separation import DiskStackCentrifuge, Microfiltration, DeadEndFilter

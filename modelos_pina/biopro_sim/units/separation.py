@@ -1,6 +1,6 @@
 from typing import Dict, Optional, Tuple
 import numpy as np
-from ..core.stream import Stream
+from ..corrientes import Stream
 from ..dynamics.membrane_fouling import MembraneFoulingParams, solve_membrane_fouling_ode
 from ..dynamics.microfiltration_ode import MicrofiltrationODEParams, solve_microfiltration_ode
 from .base import Operation, UnitProcedure

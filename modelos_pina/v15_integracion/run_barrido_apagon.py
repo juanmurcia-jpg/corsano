@@ -18,6 +18,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 PARENT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
+sys.path.insert(0, PARENT)      # biopro_sim lives in modelos_pina/ since v7
 OUT_JSON = os.path.join(PARENT, "results", "v15", "cifras_v15.json")
 
 from biopro_sim.dynamics.acetification_ode import solve_acetification_ode  # noqa: E402

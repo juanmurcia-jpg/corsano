@@ -7,8 +7,10 @@ import sys
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if ROOT not in sys.path:
-    sys.path.insert(0, ROOT)
+PKG_ROOT = os.path.dirname(ROOT)          # modelos_pina/, where biopro_sim lives since v7
+for _p in (ROOT, PKG_ROOT):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
 from biopro_sim.synthesis.milp_optimizer import SynthesisParams, solve_superstructure_milp
 from biopro_sim.synthesis.pyomo_mirror import verify_pyomo_milp_spec_parity
