@@ -4,7 +4,7 @@ from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
 from openpyxl.formatting.rule import CellIsRule
-from ..des.engine import DESSimulationResult
+from ..operacion.engine import DESSimulationResult
 
 FILL_HDR = PatternFill("solid", fgColor="1B4D3E")
 FILL_SUB = PatternFill("solid", fgColor="2C6E58")
@@ -169,7 +169,7 @@ def export_des_v5_excel(output_path: str, scenarios: List[DESSimulationResult]) 
 
 def export_mc_des_v51_excel(output_path: str, mc_results) -> str:
     """Exports a 3-tab INOSIM-grade Monte Carlo DES statistical workbook (95% CIs, CRN paired tests, raw replications)."""
-    from ..des.mc_des import KPI_META
+    from ..operacion.mc_des import KPI_META
     wb = Workbook()
 
     # --- TAB 1: Resumen Estadístico (Media, DE, IC 95 %, P50, P95) y Confiabilidad ---

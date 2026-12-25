@@ -8,7 +8,7 @@ from openpyxl.chart import BarChart, Reference
 
 from ..corrientes import Stream
 from ..unidades.base import UnitProcedure
-from ..scheduling.scheduler import BottleneckReport
+from ..operacion.scheduler import BottleneckReport
 
 FILL_HDR = PatternFill("solid", fgColor="1B4D3E")
 FILL_SUB = PatternFill("solid", fgColor="2C6E58")

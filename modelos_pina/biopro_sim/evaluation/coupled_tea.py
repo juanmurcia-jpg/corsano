@@ -5,7 +5,7 @@ from scipy.stats import t as student_t
 import matplotlib.pyplot as plt
 
 from .tea import EquipmentCostItem, TEAParameters, TEAScenarioResult, build_escala_b_catalog, run_tea_analysis, _compute_irr, _compute_mirr
-from ..des.mc_des import MCScenarioDESResult
+from ..operacion.mc_des import MCScenarioDESResult
 
 
 @dataclass
