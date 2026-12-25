@@ -22,12 +22,12 @@ for p in (HERE, PARENT):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from biopro_sim.dynamics.thermal_stability import (
+from biopro_sim.fenomenos.thermal_stability import (
     solve_p206_thermal_stability,
     solve_p404_thermal_stability,
     solve_i2f_17c_thermal_audit,
 )
-from biopro_sim.dynamics.acetification_ode import simulate_zni_power_outage_suite
+from biopro_sim.fenomenos.acetification_ode import simulate_zni_power_outage_suite
 from biopro_sim.des import DispatchConfig, run_des_monte_carlo_suite
 import tea_burk as tb
 import milp_v15 as mv

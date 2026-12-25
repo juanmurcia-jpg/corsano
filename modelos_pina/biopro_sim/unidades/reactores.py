@@ -2,8 +2,10 @@ from typing import Dict, List, Optional, Tuple
 import numpy as np
 from ..corrientes import Stream
 from ..corrientes import Reaction, ReactionSet
-from ..dynamics.fermentation_ode import MonodKineticParams, solve_alcoholic_fermentation_ode
-from ..dynamics.acetification_ode import AcetificationODEParams, solve_acetification_ode
+from ..fenomenos.fermentation_ode import MonodKineticParams
+from ..fenomenos.acetification_ode import AcetificationODEParams
+from ..fenomenos.fermentacion import FermentacionAlcoholica
+from ..fenomenos.acetificacion import Acetificacion
 from .base import Operation, UnitProcedure
 
 
@@ -34,7 +36,7 @@ class BlendingTank(UnitProcedure):
         self.power_kw = power_kw
         self.residence_hours = residence_hours
 
-    def run(
+    def _run(
         self,
         feeds: List[Stream],
         out_id: str,
@@ -86,7 +88,7 @@ class StorageTank(UnitProcedure):
         self.discharge_hours = discharge_hours
         self.pump_kw = pump_kw
 
-    def run(self, feed: Stream, out_id: str, out_name: str) -> Stream:
+    def _run(self, feed: Stream, out_id: str, out_name: str) -> Stream:
         self.inlets = {"feed": feed}
         out = feed.copy(out_id, out_name, section=self.section)
         out.temp_c = self.temp_c
@@ -133,8 +135,10 @@ class BatchFermentor(UnitProcedure):
         self.agitation_kw_m3 = agitation_kw_m3
         self.model_mode = model_mode
         self.kinetic_params = kinetic_params
+        # v7: the kinetic model is the unit's Fenomeno (read once here from model_mode)
+        self.modelo = FermentacionAlcoholica(kinetic_params) if model_mode == "dynamic" else None
 
-    def run(
+    def _run(
         self,
         feed: Stream,
         reactions: List[Reaction],
@@ -150,7 +154,7 @@ class BatchFermentor(UnitProcedure):
         dyn_res = None
         ferm_dur = self.ferment_hours
         eff_reactions = reactions
-        if self.model_mode == "dynamic":
+        if self.modelo is not None:
             # Total hexose-equivalent sugar concentration [g/L]
             sug_mass_kg = (
                 feed.mass_of("Sucrose") * (360.3118 / 342.2965)
@@ -158,7 +162,7 @@ class BatchFermentor(UnitProcedure):
                 + feed.mass_of("Fructose")
             )
             S0_gL = sug_mass_kg / feed.volume_m3 if feed.volume_m3 > 0 else 0.0
-            dyn_res = solve_alcoholic_fermentation_ode(S0_gL, feed.volume_m3, params=self.kinetic_params)
+            dyn_res = self.modelo.resolver({"S0_gL": S0_gL}, {"volumen_m3": feed.volume_m3}).crudo
             self.dynamic_result = dyn_res
             ferm_dur = dyn_res.duration_h
             # Synchronize stoichiometric conversion with dynamic ODE conversion for exact mass closure
@@ -252,8 +256,9 @@ class SubmergedAcetifier(UnitProcedure):
         self.model_mode = model_mode
         self.acet_params = acet_params
         self.outage_duration_s = outage_duration_s
+        self.modelo = Acetificacion(acet_params) if model_mode == "dynamic" else None
 
-    def run(
+    def _run(
         self,
         wine_base: Stream,
         acet_reaction: Reaction,
@@ -301,7 +306,7 @@ class SubmergedAcetifier(UnitProcedure):
 
         ferm_dur = self.ferment_hours
         dyn_res = None
-        if self.model_mode == "dynamic":
+        if self.modelo is not None:
             v_work = 0.80 * self.vessel_volume_m3
             # Mix incoming wine base (V_in) into active mother heel (v_work - V_in)
             v_in = min(wine_base.volume_m3, v_work * 0.80)
@@ -309,10 +314,10 @@ class SubmergedAcetifier(UnitProcedure):
             E_feed_gL = wine_base.mass_of("Ethanol") / wine_base.volume_m3
             E0_gL = (v_in * E_feed_gL + v_heel * 2.7) / v_work
             A0_gL = (v_heel * 55.0) / v_work
-            dyn_res = solve_acetification_ode(
-                E0_gL=E0_gL, A0_gL=A0_gL, working_volume_m3=v_work,
-                params=self.acet_params, outage_duration_s=self.outage_duration_s
-            )
+            dyn_res = self.modelo.resolver(
+                {"E0_gL": E0_gL, "A0_gL": A0_gL},
+                {"volumen_trabajo_m3": v_work, "apagon_s": self.outage_duration_s},
+            ).crudo
             self.dynamic_result = dyn_res
             ferm_dur = dyn_res.duration_h
 
@@ -360,7 +365,7 @@ class FillingLine(UnitProcedure):
         self.power_kw = power_kw
         self.bottles_per_batch: float = 0.0
 
-    def run(self, feed: Stream, out_id: str, out_name: str) -> Stream:
+    def _run(self, feed: Stream, out_id: str, out_name: str) -> Stream:
         self.inlets = {"feed": feed}
         out = feed.copy(out_id, out_name, section=self.section)
         out.density_override_kg_m3 = 992.0

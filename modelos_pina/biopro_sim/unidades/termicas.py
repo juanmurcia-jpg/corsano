@@ -25,7 +25,7 @@ class FreezeDryer(UnitProcedure):
         self.cycle_hours = cycle_hours
         self.kwh_per_kg_water = kwh_per_kg_water
 
-    def run(self, feed: Stream, dry_id: str, dry_name: str, vap_id: str, vap_name: str) -> Tuple[Stream, Stream]:
+    def _run(self, feed: Stream, dry_id: str, dry_name: str, vap_id: str, vap_name: str) -> Tuple[Stream, Stream]:
         self.inlets = {"feed": feed}
         reg = feed.registry
         water_in = feed.mass_of("Water")
@@ -72,7 +72,7 @@ class BeltDryer(UnitProcedure):
         self.specific_heat_mj_per_kg_water = specific_heat_mj_per_kg_water
         self.fan_power_kwh_per_t_water = fan_power_kwh_per_t_water
 
-    def run(
+    def _run(
         self,
         feed: Stream,
         dry_id: str,
@@ -136,7 +136,7 @@ class CrownScrewPress(UnitProcedure):
         self.solids_retention = solids_retention
         self.specific_power_kwh_t = specific_power_kwh_t
 
-    def run(
+    def _run(
         self,
         crown_feed: Stream,
         cake_id: str,
@@ -214,7 +214,7 @@ class BiomassBoiler(UnitProcedure):
         self.max_feasible_moisture = max_feasible_moisture
         self.thermo_audit: Dict = {}
 
-    def run(
+    def _run(
         self,
         crown_feed: Stream,
         ash_id: str,
@@ -290,7 +290,7 @@ class Electrocoagulation(UnitProcedure):
         self.cod_out_kg_batch: float = 0.0
         self.effluent_m3_batch: float = 0.0
 
-    def run(self, effluent_m3_batch: float, cod_kg_m3: float = 3.0) -> Tuple[float, float]:
+    def _run(self, effluent_m3_batch: float, cod_kg_m3: float = 3.0) -> Tuple[float, float]:
         self.effluent_m3_batch = effluent_m3_batch
         self.cod_in_kg_batch = effluent_m3_batch * cod_kg_m3
         self.cod_removed_kg_batch = self.cod_in_kg_batch * self.cod_removal
@@ -326,7 +326,7 @@ class ConstructedWetland(UnitProcedure):
         self.cod_out_kg_batch: float = 0.0
         self.ch4_kg_batch: float = 0.0
 
-    def run(self, effluent_m3_batch: float, cod_in_kg_batch: float) -> Tuple[float, float]:
+    def _run(self, effluent_m3_batch: float, cod_in_kg_batch: float) -> Tuple[float, float]:
         self.cod_in_kg_batch = cod_in_kg_batch
         self.cod_removed_kg_batch = cod_in_kg_batch * self.cod_removal
         self.cod_out_kg_batch = cod_in_kg_batch - self.cod_removed_kg_batch

@@ -18,42 +18,20 @@ Salida: results/cinetica_jugos.json y figs/fig41_cinetica_jugos.png.
 """
 import json, os
 import numpy as np
-from scipy.integrate import solve_ivp
 import datos as D
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RES = os.path.join(HERE, "results")
 
 
-def params(s):
-    g = lambda k: D.val(f"kin_{k}_{s}")
-    return {k: g(k) for k in ("mu_m", "nu_m", "Ks", "Ks_p", "Ki", "Ki_p", "Pm", "Pm_p", "beta", "gamma", "m", "Yps", "Yxs")}
+# v7: the model lives in biopro_sim/fenomenos/fermentacion_jugos.py; this script keeps the calibration, the output
+# file and the figure, and uses that single implementation.
+from biopro_sim.fenomenos.fermentacion_jugos import FermentacionGlucosaXilosa, parametros_registro as params
 
-
-PG, PX = params("glu"), params("xil")
-
-
-def rhs(t, y):
-    X, G, Xy, P = (max(v, 0.0) for v in y)
-    inh = lambda p_, Pm, e: max(0.0, 1 - (p_ / Pm) ** e) if p_ < Pm else 0.0
-    mu = lambda S, q: q["mu_m"] * S / (q["Ks"] + S + S * S / q["Ki"]) * inh(P, q["Pm"], q["beta"])
-    nu = lambda S, q: q["nu_m"] * S / (q["Ks_p"] + S + S * S / q["Ki_p"]) * inh(P, q["Pm_p"], q["gamma"])
-    tot = G + Xy
-    wg, wx = (G / tot, Xy / tot) if tot > 1e-9 else (0.0, 0.0)
-    mu_t = wg * mu(G, PG) + wx * mu(Xy, PX)
-    ng, nx = nu(G, PG), nu(Xy, PX)
-    return [mu_t * X, -ng * X / PG["Yps"], -nx * X / PX["Yps"], (ng + nx) * X]
-
-
-def batch(G0, X0y, X0=1.0, t_end=96.0):
-    sol = solve_ivp(rhs, (0, t_end), [X0, G0, X0y, 0.0], method="LSODA", max_step=0.25, dense_output=True, rtol=1e-7, atol=1e-9)
-    t = np.linspace(0, t_end, 961)
-    Y = sol.sol(t)
-    S0 = G0 + X0y
-    left = Y[1] + Y[2]
-    i95 = int(np.argmax(left <= 0.05 * S0)) if np.any(left <= 0.05 * S0) else len(t) - 1
-    return dict(t=t, X=Y[0], G=Y[1], Xy=Y[2], P=Y[3], t95=float(t[i95]), P95=float(Y[3][i95]),
-                Y_model=float(Y[3][i95] / (S0 - left[i95])) if S0 - left[i95] > 0 else 0.0, S0=S0)
+MODELO = FermentacionGlucosaXilosa()
+PG, PX = MODELO.PG, MODELO.PX
+rhs = MODELO.derivadas
+batch = MODELO.lote
 
 
 X0 = 0.5   # g/L de inóculo [S] (≈ 10⁷ células/mL)

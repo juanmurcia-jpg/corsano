@@ -74,7 +74,7 @@ class TestBioproSimV64Reviewer2Closures(unittest.TestCase):
 
     def test_07_step3_des_specialties_and_i2f_thermal_audit(self):
         from biopro_sim.des import DispatchConfig, run_des_peak_month
-        from biopro_sim.dynamics import solve_i2f_17c_thermal_audit
+        from biopro_sim.fenomenos import solve_i2f_17c_thermal_audit
         ia = solve_i2f_17c_thermal_audit()
         self.assertGreater(ia["duration_h"], 40.0)
         self.assertGreater(ia["nf_moresi_full_pulp"], 4.0)
