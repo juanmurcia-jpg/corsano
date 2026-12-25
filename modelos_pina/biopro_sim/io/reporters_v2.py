@@ -5,7 +5,7 @@ from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
 from openpyxl.formatting.rule import CellIsRule
 
-from ..core.stream import Stream
+from ..corrientes import Stream
 from ..scheduling.scheduler import BottleneckReport
 from ..scheduling.seasonal import SeasonalSimulationResult
 from ..evaluation.tea import EquipmentCostItem, TEAScenarioResult

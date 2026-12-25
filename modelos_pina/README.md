@@ -33,7 +33,7 @@ Corsano, Montagna, Iribarren y Aguirre, adaptados a la tesis *Biorrefinería de 
 | `figuras.py`, `figuras_v2.py`, `figuras_v3.py`, `figuras_v4.py`, `gen_informe_v2.py` | — | Figuras 1-47 (incl. Gantt anual, de bodega y del diseño óptimo, TEA dimensionado) e informe HTML (v12) |
 | `superestructura_dibujo.py`, `balance_dibujo.py`, `balance_energia_dibujo.py`, `pfd_dibujo.py`, `layout_dibujo.py`, `gantt_dibujo.py` | — | Ilustraciones a mano alzada (figs. 33–38): superestructura, balances de masa y de energía, diagrama de flujo del proceso, layout de la planta y diagrama de Gantt |
 | `pulido_v9.py`, `comparativo_v8_v9.py` | Seguí y Fito (2018); Campos et al. (2020) | Pulido de soluciones con tamaños fijos (caldera, cal y enzima) y comparación v8–v9: descomposición del margen, variantes, precio de equilibrio de la bromelaína, Fig. 39 |
-| `datos.py`, `datos/parametros.csv` | Bertran, Tula y Gani (2022); Heinzle et al. (2006) | Registro único de parámetros (valor, rango, distribución, etiqueta [T]/[C]/[L]/[S], fuente); `python datos.py check` compara con las constantes del código |
+| `datos.py`, `datos/parametros.csv` | Bertran, Tula y Gani (2022); Heinzle et al. (2006) | Registro único de parámetros (valor, rango, distribución, etiqueta [T]/[C]/[L]/[S], fuente); `python datos.py check` compara con las constantes del código. Desde la v7 del paquete el lector está en `biopro_sim/registro/parametros.py` y `datos.py` lo reexporta |
 | `cinetica_jugos.py` | Krishnan et al. (1999); Murcia Palacios (2013); Seguí y Fito (2018); Chen et al. (2020) | Cinética glucosa–xilosa de los jugos de cáscara y de hojas, calibrada; tiempo de proceso de la bodega de jugos (Fig. 41) |
 | `localizacion.py` | Bertran et al. (2022, sec. 5.1); Liao et al. (2026) | MILP estilizado de localización: planta central o depósitos de extracción para las hojas; costo de acopio (Fig. 42) |
 | `pulido_v10.py`, `comparativo_v9_v10.py` | — | Pulido v10 con tamaños vecinos y comparación v9–v10 (Fig. 45) |
@@ -48,7 +48,9 @@ Corsano, Montagna, Iribarren y Aguirre, adaptados a la tesis *Biorrefinería de 
 | `revisor_v13.py`, `revisor_v13_post.py` | Kenkel (2022, OUTDOOR); Kenkel et al. (2022); Arpagaus et al. (2018) | v13, respuesta al revisor: líneas base con la misma superestructura (flujos promedio y secuencial por fracciones, H1), malla de demanda botellas × vinagre con pulido cruzado (H4), bomba de calor del acetificador al secador y barrido de energía fósil (H2), frente margen–huella neta con la pulpa de hojas devuelta al campo y diseños de compromiso por distancia ponderada al ideal (H3); resultados en `results/v13/`, Figs. 48–49 |
 | `multiescala_v14.py`, `multiescala_v14_post.py` | Grossmann y Westerberg (2000); Maravelias (2021); Corsano et al. (2004, 2006a); Krishnan et al. (1999) | v14, análisis multiescala: banda cinética no identificable llevada al MILP (U), STN cíclica horaria de la semana pico con los tamaños del óptimo (D1; abril y festivo en dos semanas), modelo 1 al flujo del óptimo (D2) y configuraciones de acopio (T); tabla del valor de cada acople y Figs. 50–51; resultados en `results/v14/` |
 | `fig_en.py`, `fig_en_dict.json` | — | Versión en inglés de las figuras: con `FIG_LANG=en`, `figuras.save()` y el dibujo a mano alzada traducen cada texto con el diccionario y guardan en `figs/en/`; meses y días por contexto (`fig_en.months()`, `fig_en.days()`); las cadenas sin entrada quedan en `figs/en/_missing.txt` |
-| `params.py` | — | Base de diseño con la procedencia de cada parámetro: [T] tesis, [C] Corsano, [L] literatura, [S] supuesto |
+| `params.py` | — | Base de diseño con la procedencia de cada parámetro: [T] tesis, [C] Corsano, [L] literatura, [S] supuesto. Desde la v7 vive en `biopro_sim/registro/base_diseno.py`; `import params` devuelve ese mismo módulo |
+| `biopro_sim/` | BioSTEAM (Cortés-Peña et al., 2020) como referencia de organización, sin depender de él | Paquete por capas (v7, en migración): `registro/` (parámetros y base de diseño), `termo/` (componentes y propiedades de alimentos: Cp y densidad de Choi y Okos, actividad de agua de Norrish, °Brix, PCI), `corrientes/` (corrientes por lote y por hora, reacciones); las capas siguientes (`dynamics/`, `units/`, `des/`, `evaluation/`, …) se migran por fases. Antes estaba en `v15_integracion/biopro_sim/` |
+| `tests/` | — | Pruebas de regresión del caso base (VPN +3 436,3 MM COP, TIRM 11,82 %, P(VPN>0) 61,5 %, verificación independiente, biblioteca de unidades) que cada fase de la migración debe pasar sin cambios, y pruebas de las capas nuevas |
 
 ## Reproducir
 
@@ -67,6 +69,7 @@ python planificacion_milp.py && python programacion_stn.py
 python figuras_v2.py
 python estocastico.py && python anual_continuo.py   # ~10 min (SCIP)
 python datos.py check                               # v10: registro de parámetros frente a las constantes del código
+python -m pytest -q tests                           # v7: regresión del caso base y capas del paquete (~2 s; requiere pyscipopt)
 python cinetica_jugos.py && python localizacion.py  # v10: tiempos de la bodega de jugos y costo de acopio de hojas
 python dimensionamiento.py E1 E2 E3 E4 E5 E6 E7 E8 E9 # ~3 h en serie; en paralelo: DIM_OUT=archivo python dimensionamiento.py E2 (y fusionar)
 python pulido_v12.py                                # pulido con tamaños vecinos (acepta grupos: FIJOS E1 E2 ...); en paralelo, DIM_OUT por grupo

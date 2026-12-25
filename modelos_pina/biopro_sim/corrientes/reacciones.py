@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from typing import Dict, List, Tuple
-from .components import ComponentRegistry
+from ..termo.componentes import ComponentRegistry
 
 
 @dataclass
@@ -94,3 +94,8 @@ class ReactionSet:
             cooling_kj += (-rxn.delta_h_kj_per_mol_ref) * moles_ref
 
         return out, cooling_kj
+
+
+# Spanish names of the layered package (same classes)
+Reaccion = Reaction
+ConjuntoReacciones = ReactionSet

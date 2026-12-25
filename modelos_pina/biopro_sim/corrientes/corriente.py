@@ -1,5 +1,6 @@
 from typing import Dict, Optional
-from .components import ComponentRegistry
+from ..termo.componentes import ComponentRegistry
+from ..termo import propiedades as _prop
 
 
 class Stream:
@@ -114,6 +115,47 @@ class Stream:
     def annual_volume_m3(self, n_batches: int) -> float:
         return self.volume_m3 * n_batches
 
+    # ------------------------------------------------------------------ per-hour basis (v7)
+    def flujo_kg_h(self, tiempo_ciclo_h: float) -> float:
+        """Average mass flow [kg/h] when one batch of this stream is delivered every `tiempo_ciclo_h` hours."""
+        if tiempo_ciclo_h <= 0:
+            raise ValueError(f"cycle time must be positive, got {tiempo_ciclo_h}")
+        return self.total_mass_kg / tiempo_ciclo_h
+
+    def masas_kg_h(self, tiempo_ciclo_h: float) -> Dict[str, float]:
+        """Average component flows [kg/h] for one batch every `tiempo_ciclo_h` hours."""
+        if tiempo_ciclo_h <= 0:
+            raise ValueError(f"cycle time must be positive, got {tiempo_ciclo_h}")
+        return {c: m / tiempo_ciclo_h for c, m in self.masses.items()}
+
+    def flujo_m3_h(self, tiempo_ciclo_h: float) -> float:
+        """Average volumetric flow [m3/h] for one batch every `tiempo_ciclo_h` hours."""
+        return self.volume_m3 / tiempo_ciclo_h if tiempo_ciclo_h > 0 else float("nan")
+
+    # ------------------------------------------------------------------ food-stream properties (v7)
+    @property
+    def solidos_solubles_kg(self) -> float:
+        """Dissolved solids [kg/batch]: sugars, minerals, bromelain and pectin."""
+        return sum(self.masses.get(c, 0.0) for c in _prop.SOLUTOS_SOLUBLES)
+
+    @property
+    def brix(self) -> float:
+        """Soluble solids, mass % of the liquid phase (°Brix approximation)."""
+        return _prop.brix(self.masses, self.registry)
+
+    @property
+    def acidez_g_L(self) -> float:
+        """Acetic acid concentration [g/L] (vinegar acidity; 40 g/L = 4 % w/v)."""
+        return self.mass_of("Acetic Acid") * 1000.0 / self.volume_L if self.volume_L > 0 else 0.0
+
+    def cp_kj_kg_k(self, temp_c: Optional[float] = None) -> float:
+        """Heat capacity of the condensed phase by Choi & Okos (1986) [kJ/(kg K)], at the stream temperature."""
+        return _prop.cp_mezcla(self.masses, self.temp_c if temp_c is None else temp_c, self.registry)
+
+    def actividad_agua(self) -> float:
+        """Water activity of the liquid phase by the Norrish equation (sugar solutes only)."""
+        return _prop.actividad_agua(self.masses, self.registry)
+
     def copy(self, new_id: str, new_name: Optional[str] = None, section: Optional[str] = None) -> "Stream":
         return Stream(
             new_id,
@@ -128,3 +170,7 @@ class Stream:
 
     def __repr__(self) -> str:
         return f"Stream({self.id}: {self.name}, {self.total_mass_kg:,.1f} kg/batch, {self.volume_L:,.1f} L, {self.temp_c:.1f}°C)"
+
+
+# Spanish name of the layered package (same class)
+Corriente = Stream

@@ -6,7 +6,7 @@ from openpyxl.utils import get_column_letter
 from openpyxl.formatting.rule import CellIsRule
 from openpyxl.chart import BarChart, Reference
 
-from ..core.stream import Stream
+from ..corrientes import Stream
 from ..units.base import UnitProcedure
 from ..scheduling.scheduler import BottleneckReport
 

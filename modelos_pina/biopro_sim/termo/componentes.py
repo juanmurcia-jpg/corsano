@@ -69,3 +69,9 @@ def build_pineapple_registry() -> ComponentRegistry:
     for c in comps:
         reg.register(c)
     return reg
+
+
+# Spanish names of the layered package (same objects)
+Componente = Component
+PaqueteComponentes = ComponentRegistry
+crear_componentes_pina = build_pineapple_registry

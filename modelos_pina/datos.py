@@ -6,46 +6,13 @@ Cada parámetro tiene valor, rango (mínimo, moda, máximo), distribución, unid
 social, cinética, localización) leen sus valores de aquí; los módulos anteriores conservan sus constantes y
 `python datos.py check` verifica que coincidan con el registro, de modo que el anexo de datos de la tesis y el
 código no se separen.
+
+v7 del paquete: el lector vive en biopro_sim/registro/parametros.py. Este módulo lo reexporta (mismas funciones,
+mismo diccionario compartido en memoria) y conserva las pruebas de coherencia con el código.
 """
-import csv, math, os, sys
+import math, sys
 
-PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "datos", "parametros.csv")
-_REG = None
-
-
-def registro():
-    global _REG
-    if _REG is None:
-        with open(PATH, encoding="utf-8") as fh:
-            _REG = {r["clave"]: r for r in csv.DictReader(fh)}
-    return _REG
-
-
-def val(clave):
-    """Valor central (float)."""
-    return float(registro()[clave]["valor"])
-
-
-def tri(clave):
-    """(mínimo, moda, máximo); si el registro no trae rango, el valor central tres veces."""
-    r = registro()[clave]
-    v = float(r["valor"])
-    f = lambda s, d: float(s) if s not in ("", None) else d
-    return f(r["minimo"], v), f(r["moda"], v), f(r["maximo"], v)
-
-
-def fuente(clave):
-    r = registro()[clave]
-    return f"[{r['etiqueta']}] {r['fuente']}"
-
-
-def set_val(clave, v):
-    """Cambia un valor en memoria (barridos de sensibilidad); no escribe el archivo."""
-    registro()[clave]["valor"] = str(v)
-
-
-def tabla(grupo=None):
-    return [r for r in registro().values() if grupo is None or r["grupo"] == grupo]
+from biopro_sim.registro.parametros import RUTA_PARAMETROS as PATH, fuente, registro, set_val, tabla, tri, val
 
 
 # ----------------------------------------------------------------------------- coherencia con el código

@@ -1,7 +1,7 @@
 from typing import Dict, List, Optional, Tuple
 import numpy as np
-from ..core.stream import Stream
-from ..core.reactions import Reaction, ReactionSet
+from ..corrientes import Stream
+from ..corrientes import Reaction, ReactionSet
 from ..dynamics.fermentation_ode import MonodKineticParams, solve_alcoholic_fermentation_ode
 from ..dynamics.acetification_ode import AcetificationODEParams, solve_acetification_ode
 from .base import Operation, UnitProcedure
