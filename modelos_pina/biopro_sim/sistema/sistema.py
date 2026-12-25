@@ -81,6 +81,16 @@ class Sistema:
         return {a.codigo: dict(entradas={k: f[k] for k in a.entradas if k in f},
                                salidas={k: f[k] for k in a.salidas if k in f}) for a in self.areas}
 
+    def tea(self):
+        """The Burk TEA of the simulated system, bound to the case the MILP handed to it (evaluacion.TEA)."""
+        from ..evaluacion import TEA
+        return TEA(self._r().tea["case"])
+
+    def indicadores_ambientales(self) -> Dict[str, float]:
+        """Cradle-to-gate indicators the MILP computes from the same flows [per year]."""
+        f = self._r().flujos
+        return {k: f[k] for k in ("gwp_proc_t", "gwp_base_t", "gwp_net_t", "fossil_GJ", "water_t") if k in f}
+
     def servicios(self) -> Dict[str, float]:
         """Utility demand and supply of the plant [per year], area 600."""
         f = self._r().flujos

@@ -30,18 +30,8 @@ WINE_PRICE = dm.WINE_PRICE
 C_VEND = lambda: tb.COMMON["vendido"]   # v12: el impuesto y el empaque se pagan por botella vendida
 
 
-def size_class(revenue):
-    """v12: tamaño de empresa por ingresos ordinarios en UVT (Decreto 957 de 2019, manufactura; verificar el sector)."""
-    uvt = revenue / DT.val("uvt_2026")
-    return "micro o pequeña" if uvt <= DT.val("tope_uvt_pequena") else ("mediana" if uvt <= DT.val("tope_uvt_mediana") else "grande")
-
-
-def zomac_rates(size, N=None, prorroga=False):
-    """v12: tarifa de renta por año de operación (año 0 = construcción). Ley 1819 de 2016, art. 237: tarifa plena desde 2028;
-    con arranque en 2030 no hay beneficio. Escenario prorroga: PL 435 de 2025 (MiPymes al 25 % de la general hasta 2033) [S]."""
-    N = N or tb.COMMON["anios"]; y0 = int(DT.val("anio_arranque")) - 1; g = DT.val("renta_general")
-    f = lambda yr: (DT.val("zomac_mipyme_prorroga") if (prorroga and size != "grande" and yr <= 2033) else 1.0)
-    return [g * f(y0 + t) for t in range(N + 1)]
+# v7: company size and income tax by year live in biopro_sim/evaluacion/tea_colombia.py (one copy)
+from biopro_sim.evaluacion.tea_colombia import size_class, zomac_rates  # noqa: E402
 
 
 def E(cat, need, name):

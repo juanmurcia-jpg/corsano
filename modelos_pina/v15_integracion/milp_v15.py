@@ -179,14 +179,8 @@ EF_PTAR_M3 = (DT.val("dqo_efluente_kg_m3") * (1.0 - DT.val("remocion_dqo_ec"))
               * DT.val("remocion_dqo_humedal") * DT.val("bo_ch4_dqo")
               * DT.val("mcf_humedal") * DT.val("gwp_ch4"))                   # wetland CH4 per m3 effluent
 
-# Fiscal regimes (verified chronology: Law 1816, Auto 082/2026, Ruling C-079/2026, DIAN Oficio 4031/2026, 2026 Bill)
-FISCAL_REGIMES = {
-    "law_1816":     dict(label="Current (Law 1816/2016; 2026 rate)",        e=243.0, av=0.20, iva=0.05),
-    "spec_x3":      dict(label="Specific component tripled (729; 20%; 5%)", e=729.0, av=0.20, iva=0.05),
-    "d1474_iva5":   dict(label="Decree 1474/2025 rates, 5% VAT",            e=750.0, av=0.30, iva=0.05),
-    "d1474_iva19":  dict(label="Decree 1474/2025 rates, 19% VAT",           e=750.0, av=0.30, iva=0.19),
-    "bill_2026":    dict(label="2026 fiscal-rescue bill (750; 35%; 19%)",   e=750.0, av=0.35, iva=0.19),
-}
+# Fiscal regimes and wine excise: one copy, in biopro_sim/evaluacion/tea_colombia.py (v7)
+from biopro_sim.evaluacion.tea_colombia import FISCAL_REGIMES, wine_fiscal  # noqa: E402
 
 
 def buy_cop(cat: str, need: float) -> float:
@@ -213,33 +207,6 @@ def make_cop_eq(name: str, purchase_cop: float) -> dict:
 
 def ferm_cost_cop(n: int) -> float:
     return tb.equipment_cost(dict(qty=n, size=VF, ref_size=VF, ref_USD=pt.fermenter_moresi(VF, True), n=1.0), C)[0]
-
-
-def wine_fiscal(regime: str = "law_1816", pvp: float = 16000.0, dist_margin: float = 0.35, pack_bot: float = 2400.0) -> dict:
-    """Departmental excise + VAT for 750 mL wine (8.3% v/v) AND equivalent per-liter rate for BiB (NO exemption!).
-
-    Law 1816/2016 art. 19 sets the ad valorem base as the retail price per 750 cc "sin incluir el impuesto al consumo"
-    (and art. 20, for wines, "sin incluir los impuestos"), so the base excludes VAT AND the excise itself:
-        T = e*g + a*(PVP/(1+iva) - T)   =>   T = (e*g + a*PVP/(1+iva)) / (1 + a)        (thesis Eq. 2.6 = Eq. 3.34)
-    Until DANE certifies a price for pineapple wine, the plant's own retail price PVP [S] stands in for it.
-    (Corrected 2026-12: the earlier code taxed a*PVP/(1+iva), i.e. it left the excise inside its own base.)
-    """
-    reg = FISCAL_REGIMES[regime]
-    deg = DT.val("grado_vino")        # 8.3% v/v
-    pvp_no_iva = pvp / (1.0 + reg["iva"])
-    excise_bot = (reg["e"] * deg + reg["av"] * pvp_no_iva) / (1.0 + reg["av"])
-    factory_bot = pvp_no_iva / (1.0 + dist_margin)
-    net_bot = factory_bot - excise_bot - pack_bot
-    return dict(
-        regime=regime, label=reg["label"], pvp=pvp,
-        e=reg["e"], av=reg["av"], iva=reg["iva"],
-        factory_bot=factory_bot, excise_bot=excise_bot, pack_bot=pack_bot, net_bot=net_bot,
-        factory_L=factory_bot / 0.75, excise_L=excise_bot / 0.75, pack_L=pack_bot / 0.75, net_L=net_bot / 0.75,
-        # BiB (5 L) pays IDENTICAL departmental excise per liter (Law 1816 Art. 19-20)! Only pack drops (600 COP/L).
-        bib_factory_L=(pvp_no_iva / (1.0 + dist_margin) / 0.75) * 0.85,  # 15% bulk retail discount
-        bib_excise_L=excise_bot / 0.75,
-        bib_pack_L=600.0,
-    )
 
 
 # Reformulación 2026-12: por defecto la superestructura reformulada es el Caso Base de la tesis (sin vinagre de jugo de
