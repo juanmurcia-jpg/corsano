@@ -11,7 +11,7 @@ read them (independent verification, layout, MGA, figures). Run from modelos_pin
 
 Two order constraints that are easy to break: run_revisor2_v4_campaign.py (N) re-solves the base case and rewrites
 H_stage2_dynamic, so the outage sweep (apagon) runs after it; and the W phases that apply the exploratory scenario
-keep that sweep, so they run after it too. The U and W phases cache their pieces and solver jobs; each run of this
+keep that sweep, so they run after it too. Each W phase is its own process (see FASES_W). The U and W phases cache their pieces and solver jobs; each run of this
 command gives them fresh folders (results/v15/_hyp_pieces/<start time>, results/v15/_mp_pieces/<start time>), so
 nothing from an earlier run is reused. Their solver time limits are the ones the saved results record
 (U_hipotesis_caso_base.meta.free_time_limit_s = 600 s; W h3c epsilon points 1,200 s), not the scripts' defaults.
@@ -42,6 +42,22 @@ class Paso:
     entorno: Tuple[Tuple[str, str], ...] = ()
 
 
+# One process per phase, so --desde can resume at a phase (each phase saves its own piece). run_marcas_pendientes.py
+# spawns its workers: a pool forked after a HiGHS solve in the same process never returns from h.run().
+FASES_W = [
+    ("h3c", "W piece h3c (margin-GWP front, corrected baseline)"),
+    ("explo", "W piece explo (exploratory scenario re-optimized)"),
+    ("supply", "W piece supply (fruit-supply scale sweep)"),
+    ("gourmet", "W piece gourmet (gourmet cap sweep)"),
+    ("kin", "W piece kin (process-time band)"),
+    ("post", "W piece post (base case post-processing)"),
+    ("explo_post", "W piece explo_post (Stage 2, MC, social for the exploratory design)"),
+    ("apply_explo", "cifras_v15.json A_core.central_v15, H, I, J, N5 with the exploratory design"),
+    ("genset", "W piece post: genset capital"),
+    ("bridge_explo", "W piece post: private-social bridge of the exploratory design"),
+    ("merge", "cifras_v15.json W_marcas_pendientes"),
+]
+
 PASOS: List[Paso] = [
     Paso("A-K", V15, ("run_v15_campaign.py",), "cifras_v15.json A_core … K_excel_workbooks (base case, H1–H4, MC, Excel)"),
     Paso("R", V15, ("run_reformulacion_v15.py",), "cifras_v15.json R_reformulation"),
@@ -53,10 +69,10 @@ PASOS: List[Paso] = [
          (("V15_HYP_S", "600"), ("V15_HYP_PIECES", PIEZAS_U))),
     Paso("V", V15, ("puente_social_acv.py",), "cifras_v15.json V_alcance_acv_social"),
     Paso("apagon", V15, ("run_barrido_apagon.py",), "cifras_v15.json H_stage2_dynamic.central_v15.anoxic_sweep"),
-    Paso("W", V15, ("run_marcas_pendientes.py", "h3c", "explo", "supply", "gourmet", "kin", "post", "explo_post",
-                    "apply_explo", "genset", "bridge_explo", "merge"),
-         "cifras_v15.json W_marcas_pendientes; exploratory scenario in A_core, H, I, J, N5",
-         (("V15_MP_PIECES", PIEZAS_W), ("V15_MP_EPS_S", "1200"))),
+] + [
+    Paso(f"W-{fase}", V15, ("run_marcas_pendientes.py", fase), escribe, (("V15_MP_PIECES", PIEZAS_W), ("V15_MP_EPS_S", "1200")))
+    for fase, escribe in FASES_W
+] + [
     Paso("ver-ref", VERIF, ("extraer_referencia.py",), "results/v15/referencia_modelo_principal.json"),
     Paso("ver", VERIF, ("verificar.py",), "results/v15/verificacion_independiente.json, VERIFICACION.md"),
     Paso("plano", PLANTA, ("layout_caso_base_spec.py", "../../results/v15/cifras_v15.json",

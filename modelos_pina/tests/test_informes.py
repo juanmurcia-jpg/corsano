@@ -22,14 +22,16 @@ def test_orden_de_las_fases_que_reescriben_bloques():
     sweep and needs its post-processing phases, or merge carries the earlier pieces forward unchanged."""
     from biopro_sim.informes.regenerar import PASOS
     ids = [p.id for p in PASOS]
-    assert ids.index("N") < ids.index("apagon") < ids.index("W")
-    w = next(p for p in PASOS if p.id == "W")
-    fases = list(w.orden[1:])
+    w = [p for p in PASOS if p.id.startswith("W-")]
+    assert ids.index("N") < ids.index("apagon") < ids.index(w[0].id)
+    fases = [p.orden[1] for p in w]
+    assert all(len(p.orden) == 2 for p in w)       # one phase per process
     for f in ("post", "genset", "kin", "explo_post", "apply_explo", "bridge_explo"):
         assert f in fases, f
     assert fases.index("explo") < fases.index("explo_post") < fases.index("apply_explo") < fases.index("genset")
     assert fases.index("apply_explo") < fases.index("bridge_explo") and fases[-1] == "merge"
-    assert dict(w.entorno).get("V15_MP_PIECES") and dict(w.entorno)["V15_MP_EPS_S"] == "1200"
+    for p in w:
+        assert dict(p.entorno).get("V15_MP_PIECES") and dict(p.entorno)["V15_MP_EPS_S"] == "1200"
     u = next(p for p in PASOS if p.id == "U")
     assert dict(u.entorno)["V15_HYP_S"] == "600" and dict(u.entorno).get("V15_HYP_PIECES")
 
