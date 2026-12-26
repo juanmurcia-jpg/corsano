@@ -36,6 +36,13 @@ def test_orden_de_las_fases_que_reescriben_bloques():
     assert dict(u.entorno)["V15_HYP_S"] == "600" and dict(u.entorno).get("V15_HYP_PIECES")
 
 
+def test_el_caso_base_se_pule_despues_de_cada_corrida_libre():
+    from biopro_sim.informes.regenerar import PASOS
+    ids = [p.id for p in PASOS]
+    assert ids.index("A-K") + 1 == ids.index("pulir-A") < ids.index("R")
+    assert ids.index("N") + 1 == ids.index("pulir-N") < ids.index("T")
+
+
 def test_la_lista_se_imprime():
     out = subprocess.run([sys.executable, "-m", "biopro_sim.informes.regenerar", "--lista"], cwd=RAIZ,
                          capture_output=True, text=True, check=True).stdout

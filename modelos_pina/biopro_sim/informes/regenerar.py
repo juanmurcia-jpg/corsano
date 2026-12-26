@@ -9,7 +9,10 @@ Each step is a script of the repository run as its own process, with the argumen
 folder it expects; the order follows the sections of results/v15/cifras_v15.json (A to W) and then the outputs that
 read them (independent verification, layout, MGA, figures). Run from modelos_pina/.
 
-Two order constraints that are easy to break: run_revisor2_v4_campaign.py (N) re-solves the base case and rewrites
+The free solves of the base case (block A and the re-solve in N) stop at a 0.5 % gap with a dispatch that can sit
+slightly below the best one for the same design; pulir_caso_base.py runs after each of them and re-optimizes the
+operation with the design fixed (SCIP, 0.1 % gap, as the tornado and the regression suite), keeping the free run's
+dual bound. Two order constraints that are easy to break: run_revisor2_v4_campaign.py (N) re-solves the base case and rewrites
 H_stage2_dynamic, so the outage sweep (apagon) runs after it; and the W phases that apply the exploratory scenario
 keep that sweep, so they run after it too. Each W phase is its own process (see FASES_W). The U and W phases cache their pieces and solver jobs; each run of this
 command gives them fresh folders (results/v15/_hyp_pieces/<start time>, results/v15/_mp_pieces/<start time>), so
@@ -60,9 +63,11 @@ FASES_W = [
 
 PASOS: List[Paso] = [
     Paso("A-K", V15, ("run_v15_campaign.py",), "cifras_v15.json A_core … K_excel_workbooks (base case, H1–H4, MC, Excel)"),
+    Paso("pulir-A", V15, ("pulir_caso_base.py",), "cifras_v15.json A_core.central_no_spec (operation with the design fixed)"),
     Paso("R", V15, ("run_reformulacion_v15.py",), "cifras_v15.json R_reformulation"),
     Paso("M", V15, ("run_reviewer2_hardening.py",), "cifras_v15.json M_reviewer2_hardening"),
     Paso("N", V15, ("run_revisor2_v4_campaign.py",), "cifras_v15.json N_revisor2_v4_campaign"),
+    Paso("pulir-N", V15, ("pulir_caso_base.py",), "cifras_v15.json A_core.central_no_spec (operation with the design fixed)"),
     Paso("L", V15, ("generar_paquetes_transferencia_v15.py",), "cifras_v15.json L_mga_social_summary, superpro_v15/"),
     Paso("T", V15, ("run_tornado_caso_base.py", "all"), "cifras_v15.json T_tornado_caso_base, Fig. tornado"),
     Paso("U", V15, ("run_hipotesis_caso_base.py", "all"), "cifras_v15.json U_hipotesis_caso_base",
