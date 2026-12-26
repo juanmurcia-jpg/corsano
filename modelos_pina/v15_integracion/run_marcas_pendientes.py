@@ -11,7 +11,11 @@ Fases (cada una guarda una pieza en V15_MP_PIECES y 'merge' las lleva a cifras_v
 Uso: python run_marcas_pendientes.py FASE [FASE ...]
 """
 import os, sys, json, time, copy, math
-from multiprocessing import Pool
+import multiprocessing
+
+# Worker processes are spawned, not forked: a HiGHS solve in this process (a single job runs here) starts HiGHS's
+# thread pool, and a worker forked after it never returns from h.run(), not even at its time limit.
+Pool = multiprocessing.get_context("spawn").Pool
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PARENT = os.path.dirname(HERE)
